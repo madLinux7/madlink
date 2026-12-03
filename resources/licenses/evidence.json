@@ -1,0 +1,2335 @@
+{
+  "schema_version": 2,
+  "composer_lock_sha256": "68d51ac66e2a3762b71cb17d972f804d084ac4938f254144ed7c931bc1531d08",
+  "frontend_production_dependencies": {
+    "pnpm-lock.yaml": {
+      "sha256": "4a3d1650a4000a2d6ce7540807b099e2c5d830e48d5755661f70f979d1e8ae2b",
+      "packages": [
+        {
+          "id": "npm:@vue/reactivity@3.5.46",
+          "name": "@vue/reactivity",
+          "version": "3.5.46",
+          "integrity": "sha512-+FHtYTvGxgFoX3oRs7soz6JHizGv50Q26WJN6PWtXuTLXRfkfUpDUTRuoTA/kiZVVt8NMeMpsPQLh9h++ReUjQ=="
+        },
+        {
+          "id": "npm:@vue/shared@3.5.46",
+          "name": "@vue/shared",
+          "version": "3.5.46",
+          "integrity": "sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g=="
+        },
+        {
+          "id": "npm:alpinejs@3.17.5",
+          "name": "alpinejs",
+          "version": "3.17.5",
+          "integrity": "sha512-XewMqRC6zjy8iaUPn86dxjvooAsNai3hUtQbdn0A5H2w7Jt10xHGZ1SczN5+Dvp3UKkuSEt9moy/UaUWOwKdnQ=="
+        }
+      ]
+    },
+    "dashboard/pnpm-lock.yaml": {
+      "sha256": "9a1589dcde5caefd429ca50ceaaebeb552b123a38ff5a07f52d3c272537e9bdc",
+      "packages": [
+        {
+          "id": "npm:@babel/helper-string-parser@7.29.15",
+          "name": "@babel/helper-string-parser",
+          "version": "7.29.15",
+          "integrity": "sha512-C2FuapQ2Kh1OnVHAoLi5rD3GBJ8COb9Q609T6HEpLqaBAo560PDP5OxBE5dCI/h951MBO/+bCUYU5SZ+8ZlV+w=="
+        },
+        {
+          "id": "npm:@babel/helper-string-parser@8.1.3",
+          "name": "@babel/helper-string-parser",
+          "version": "8.1.3",
+          "integrity": "sha512-5HTuREtgj0xIc345zU4gtD2+3vIPkZpJw7wUYytt/mzBTQN2mWpGr1nxYiocYa2E8sWggRkrSg/k7BK51pAxIg=="
+        },
+        {
+          "id": "npm:@babel/helper-validator-identifier@7.29.7",
+          "name": "@babel/helper-validator-identifier",
+          "version": "7.29.7",
+          "integrity": "sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg=="
+        },
+        {
+          "id": "npm:@babel/helper-validator-identifier@8.0.6",
+          "name": "@babel/helper-validator-identifier",
+          "version": "8.0.6",
+          "integrity": "sha512-HYx0YmuchRxRSpnjvcNffnPS8DCauKNmnumIuHG3jnQAVewRA7kfJGwF13ayEpSZs7s4R/oBH4eppuXcAQd5JQ=="
+        },
+        {
+          "id": "npm:@babel/parser@7.29.15",
+          "name": "@babel/parser",
+          "version": "7.29.15",
+          "integrity": "sha512-RpKWyisHoP81twtSCgmE02iU0RnPcq1DN5bBEbpUePrjA9Q3wXhufnCJrrayPpoZieqFh3zyZQqwtSK0gGccRA=="
+        },
+        {
+          "id": "npm:@babel/parser@8.1.3",
+          "name": "@babel/parser",
+          "version": "8.1.3",
+          "integrity": "sha512-v3ck2WN7jn8gEJlEfIDEwTM8dCBjOac1CZjolvB6/r0O1ome6E7xS2cDQEOQqESRQZWWrLrhnjxD0qjmZ8QBgg=="
+        },
+        {
+          "id": "npm:@babel/types@7.29.15",
+          "name": "@babel/types",
+          "version": "7.29.15",
+          "integrity": "sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ=="
+        },
+        {
+          "id": "npm:@babel/types@8.1.3",
+          "name": "@babel/types",
+          "version": "8.1.3",
+          "integrity": "sha512-eBREGwDHRPHtdsg44t071GE2KRDEuJrf0J2uT5/qvJPB2+pfPZOKlx93dMZOFkE7QW5G0JWoczySD7a01Jf0iw=="
+        },
+        {
+          "id": "npm:@cropper/element-canvas@2.3.1",
+          "name": "@cropper/element-canvas",
+          "version": "2.3.1",
+          "integrity": "sha512-UH3VMyjn58PdwYkPiTHuvRUjGzmyKr6E2pYWxTxN/04wnjgYLA77B5u5c1HhV6vD1ZKSvxJ/i9TkiySR9P1D6A=="
+        },
+        {
+          "id": "npm:@cropper/element-crosshair@2.3.1",
+          "name": "@cropper/element-crosshair",
+          "version": "2.3.1",
+          "integrity": "sha512-Vz2heRwr2nd2rZ161vKyE4JwYV3eSodGCGGZq39TR0LICGOOeggLq0R664Af/eFB9PU8+tfJ42lWLoUdxQlVJQ=="
+        },
+        {
+          "id": "npm:@cropper/element-grid@2.3.1",
+          "name": "@cropper/element-grid",
+          "version": "2.3.1",
+          "integrity": "sha512-6LDaUDxH2xdA7biTcqnihPQVHjlT4bXysA403s9rU4jo5f4pPnFHtNbB+FQTYKNz5EKun52WgVtR+6oWbmbxlg=="
+        },
+        {
+          "id": "npm:@cropper/element-handle@2.3.1",
+          "name": "@cropper/element-handle",
+          "version": "2.3.1",
+          "integrity": "sha512-ygLw89PWu9k8SuKW7rjRBpD6ZfmtVr5ayWux9YKHU7PxX0SeL5kbCD+PpOxQB1ycW4UcyH0tHt77EWnsdSoOHw=="
+        },
+        {
+          "id": "npm:@cropper/element-image@2.3.1",
+          "name": "@cropper/element-image",
+          "version": "2.3.1",
+          "integrity": "sha512-rPE7OX/BPTw66+DjpN5aOuPb1xSAjQMgAJZXdRgmeJnn0YcDDhfGQm8VwcL8/PMLxtWFcKEM+aUiezbO01j4fg=="
+        },
+        {
+          "id": "npm:@cropper/element-selection@2.3.1",
+          "name": "@cropper/element-selection",
+          "version": "2.3.1",
+          "integrity": "sha512-b8sabaFbHeQYY459uItDIeDY0IisZBO/wF+SYhKvAgI8TExj/f2mNcBZXjPHYCkWel2+1BSUTTNZxy+tR8sDEA=="
+        },
+        {
+          "id": "npm:@cropper/element-shade@2.3.1",
+          "name": "@cropper/element-shade",
+          "version": "2.3.1",
+          "integrity": "sha512-X5ceZsy7iBxuIRhsL05H9+cPYzxZuvM7/9j5irXIbNsDiNwTedxIHdjhEhPbUYa+FaNn9wsKId24AEyH43JTGw=="
+        },
+        {
+          "id": "npm:@cropper/element-viewer@2.3.1",
+          "name": "@cropper/element-viewer",
+          "version": "2.3.1",
+          "integrity": "sha512-EdrYDbnkj0IOl/kyWKzzvcDRobr7Tfzho7FkVu8mpSk1ILDHmVf8pfZrYVwou8l4znLqp8ZqwuabAezJPfC2Yg=="
+        },
+        {
+          "id": "npm:@cropper/element@2.3.1",
+          "name": "@cropper/element",
+          "version": "2.3.1",
+          "integrity": "sha512-CgrLOx0qERWlfJK1Ed6ePq7SXcB6gLHtj3mtDVypyzti70fJdmNxrFm5Ucbq8vpp2Yo3tW2L6uDI0IBDoiT17A=="
+        },
+        {
+          "id": "npm:@cropper/elements@2.3.1",
+          "name": "@cropper/elements",
+          "version": "2.3.1",
+          "integrity": "sha512-+D5rFlfFlWSL1lp0vPYI59/R6XM2vMnTSX0/B1zKRvmkc0t0N0m9lxVsaDb+9RkHx6PwAkBBNPZSRUeau33jMg=="
+        },
+        {
+          "id": "npm:@cropper/utils@2.3.1",
+          "name": "@cropper/utils",
+          "version": "2.3.1",
+          "integrity": "sha512-b5qFTwws/osx0asIGLK1V//hdL08frGvfpi6s+p6zj5XH05ofVcz0Xl+Tot7sUx12pbfhhAlsquQTOJ1IsOoFw=="
+        },
+        {
+          "id": "npm:@floating-ui/core@1.8.0",
+          "name": "@floating-ui/core",
+          "version": "1.8.0",
+          "integrity": "sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ=="
+        },
+        {
+          "id": "npm:@floating-ui/dom@1.8.0",
+          "name": "@floating-ui/dom",
+          "version": "1.8.0",
+          "integrity": "sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg=="
+        },
+        {
+          "id": "npm:@floating-ui/utils@0.2.12",
+          "name": "@floating-ui/utils",
+          "version": "0.2.12",
+          "integrity": "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="
+        },
+        {
+          "id": "npm:@floating-ui/vue@2.0.1",
+          "name": "@floating-ui/vue",
+          "version": "2.0.1",
+          "integrity": "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="
+        },
+        {
+          "id": "npm:@formkit/auto-animate@0.9.0",
+          "name": "@formkit/auto-animate",
+          "version": "0.9.0",
+          "integrity": "sha512-VhP4zEAacXS3dfTpJpJ88QdLqMTcabMg0jwpOSxZ/VzfQVfl3GkZSCZThhGC5uhq/TxPHPzW0dzr4H9Bb1OgKA=="
+        },
+        {
+          "id": "npm:@internationalized/date@3.12.4",
+          "name": "@internationalized/date",
+          "version": "3.12.4",
+          "integrity": "sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ=="
+        },
+        {
+          "id": "npm:@internationalized/number@3.6.9",
+          "name": "@internationalized/number",
+          "version": "3.6.9",
+          "integrity": "sha512-GgWy2caO/+hV9sT/oCTWGHvbjmJMPT9kkXzoKRLnkEq7adghhR7UprhvY9sXrKfrp3NcDfhF6QQHXR1KfQbB8g=="
+        },
+        {
+          "id": "npm:@intlify/core-base@11.4.24",
+          "name": "@intlify/core-base",
+          "version": "11.4.24",
+          "integrity": "sha512-lFEs4lR28ek9FP4AUoPQch5H2m4Jbf9jOUnIpHmapDda9ZNQueRGqac9hiIrQC2AxUXMMxSNceUhn9mNe/FuCQ=="
+        },
+        {
+          "id": "npm:@intlify/devtools-types@11.4.24",
+          "name": "@intlify/devtools-types",
+          "version": "11.4.24",
+          "integrity": "sha512-ffL2YMfN3+yKxPs4f2jp9H7crgTHi0okIDhYD/ygoE86WC+jcL6VTpGdL4Wx7qktSRo6M43jZnoUqXGRlVK4HQ=="
+        },
+        {
+          "id": "npm:@intlify/message-compiler@11.4.24",
+          "name": "@intlify/message-compiler",
+          "version": "11.4.24",
+          "integrity": "sha512-RrA+avo7TIUI4RXh410RbZ8L5W9J/clVOesrjvBQXb/zzHadwW1ZoKRJAYZb6F8mHkt3CpmZwD73FVykT8QDiA=="
+        },
+        {
+          "id": "npm:@intlify/shared@11.4.24",
+          "name": "@intlify/shared",
+          "version": "11.4.24",
+          "integrity": "sha512-EHpLWIRIp6OkrvXSGlvSnNmtiTQofV5pPqc0eyvA1YrbOLMSzTnVnZUoDexT8DPGOxsaAXq28oxB4jkqgh+2xQ=="
+        },
+        {
+          "id": "npm:@jridgewell/gen-mapping@0.3.13",
+          "name": "@jridgewell/gen-mapping",
+          "version": "0.3.13",
+          "integrity": "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="
+        },
+        {
+          "id": "npm:@jridgewell/remapping@2.3.5",
+          "name": "@jridgewell/remapping",
+          "version": "2.3.5",
+          "integrity": "sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ=="
+        },
+        {
+          "id": "npm:@jridgewell/resolve-uri@3.1.3",
+          "name": "@jridgewell/resolve-uri",
+          "version": "3.1.3",
+          "integrity": "sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g=="
+        },
+        {
+          "id": "npm:@jridgewell/sourcemap-codec@1.6.0",
+          "name": "@jridgewell/sourcemap-codec",
+          "version": "1.6.0",
+          "integrity": "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="
+        },
+        {
+          "id": "npm:@jridgewell/trace-mapping@0.3.31",
+          "name": "@jridgewell/trace-mapping",
+          "version": "0.3.31",
+          "integrity": "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="
+        },
+        {
+          "id": "npm:@laravel/passkeys@0.2.0",
+          "name": "@laravel/passkeys",
+          "version": "0.2.0",
+          "integrity": "sha512-K+owv26weKrYaoTJutqU40UsJZpwYkqB9jdlz5Bv/C54nxj2+Py9jbVwxASWg21fLsPhn3ngPKZE5RnfakCQKg=="
+        },
+        {
+          "id": "npm:@lucide/vue@1.84.0",
+          "name": "@lucide/vue",
+          "version": "1.84.0",
+          "integrity": "sha512-vZ3zqp8djXeuphloLxcFuQ2ehHdorPBIHXUy6H70Z62zxUoufQOqqo+pFyQRgMiZSvVtr5oCUeF45WynvBJfbw=="
+        },
+        {
+          "id": "npm:@phosphor-icons/vue@2.2.1",
+          "name": "@phosphor-icons/vue",
+          "version": "2.2.1",
+          "integrity": "sha512-3RNg1utc2Z5RwPKWFkW3eXI/0BfQAwXgtFxPUPeSzi55jGYUq16b+UqcgbKLazWFlwg5R92OCLKjDiJjeiJcnA=="
+        },
+        {
+          "id": "npm:@rolldown/pluginutils@1.1.1",
+          "name": "@rolldown/pluginutils",
+          "version": "1.1.1",
+          "integrity": "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="
+        },
+        {
+          "id": "npm:@simplewebauthn/browser@13.3.0",
+          "name": "@simplewebauthn/browser",
+          "version": "13.3.0",
+          "integrity": "sha512-BE/UWv6FOToAdVk0EokzkqQQDOWtNydYlY6+OrmiZ5SCNmb41VehttboTetUM3T/fr6EAFYVXjz4My2wg230rQ=="
+        },
+        {
+          "id": "npm:@swc/helpers@0.5.24",
+          "name": "@swc/helpers",
+          "version": "0.5.24",
+          "integrity": "sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg=="
+        },
+        {
+          "id": "npm:@tanstack/virtual-core@3.19.16",
+          "name": "@tanstack/virtual-core",
+          "version": "3.19.16",
+          "integrity": "sha512-bdHBFIYGLvR/yb7slnoR+PdbgxBnLG2emsjxpOrXBbY9scz6hNyCYJqA2oXEF/xOYcy8iyxO413qMgBbwkBjmQ=="
+        },
+        {
+          "id": "npm:@tanstack/vue-virtual@3.13.57",
+          "name": "@tanstack/vue-virtual",
+          "version": "3.13.57",
+          "integrity": "sha512-XLTd6In/rEZpt4UHmlioWd7ZjNNDRzXf/SAAsiEa5bRLfnbGYmI5ZiTMK+dDQoQkBLPFNC/P/kSDydhdOvo/wg=="
+        },
+        {
+          "id": "npm:@types/estree@1.0.11",
+          "name": "@types/estree",
+          "version": "1.0.11",
+          "integrity": "sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg=="
+        },
+        {
+          "id": "npm:@types/web-bluetooth@0.0.21",
+          "name": "@types/web-bluetooth",
+          "version": "0.0.21",
+          "integrity": "sha512-oIQLCGWtcFZy2JW77j9k8nHzAOpqMHLQejDA48XXMWH6tjCQHz5RCFz1bzsmROyL6PUm+LLnUiI4BCn221inxA=="
+        },
+        {
+          "id": "npm:@vue-macros/common@3.1.4",
+          "name": "@vue-macros/common",
+          "version": "3.1.4",
+          "integrity": "sha512-/5Fv+6DgIcM9ajY05ZmKBv+LMX1M9A0X+IUwDRVdt67ciw8OV9bvG2r34p3RiEadlsQybjhKPRKNXDC8Bp23cw=="
+        },
+        {
+          "id": "npm:@vue/compiler-core@3.5.46",
+          "name": "@vue/compiler-core",
+          "version": "3.5.46",
+          "integrity": "sha512-yb+N8/mgBcoeqCJPVyJI/D3OphLrSMXnB3ZQUNmRLU/1fsMW4bFfdJWNi9oIj7+EA3ULKKkP7b/VCpcYQYeiuQ=="
+        },
+        {
+          "id": "npm:@vue/compiler-dom@3.5.46",
+          "name": "@vue/compiler-dom",
+          "version": "3.5.46",
+          "integrity": "sha512-Bj3lCSw3DQnDRDxw115XqdLDd0+18Nftlgd8OXSGG+ud74hxJIE17eYrM+VWgQrTMsvJbLh9Hzf2MkwAzru36Q=="
+        },
+        {
+          "id": "npm:@vue/compiler-sfc@3.5.46",
+          "name": "@vue/compiler-sfc",
+          "version": "3.5.46",
+          "integrity": "sha512-hjUvMxGh+QIgegwksfp6BRBYleE/a8veZHvTR6sa+o+bM4HU+WnrUZlhN0X+pDcsl8Lhwmbu72xPvLMk3XUwog=="
+        },
+        {
+          "id": "npm:@vue/compiler-ssr@3.5.46",
+          "name": "@vue/compiler-ssr",
+          "version": "3.5.46",
+          "integrity": "sha512-qebChL3aP0m1k+TlSf+fZWvOwAf3flBCi5o+n01ykR3DX4mTIWheFltmoiQ12+z66/4cGeXqbB2P7sPWkGhQNQ=="
+        },
+        {
+          "id": "npm:@vue/devtools-api@6.6.4",
+          "name": "@vue/devtools-api",
+          "version": "6.6.4",
+          "integrity": "sha512-sGhTPMuXqZ1rVOk32RylztWkfXTRhuS7vgAKv0zjqk8gbsHkJ7xfFf+jbySxt7tWObEJwyKaHMikV/WGDiQm8g=="
+        },
+        {
+          "id": "npm:@vue/devtools-api@7.7.10",
+          "name": "@vue/devtools-api",
+          "version": "7.7.10",
+          "integrity": "sha512-KxtEpUOOpFz/qOGRrAwA36QF7DqIA+FXgCYit9mk9wjbaZt0sXOFz81ElOZtKA4HbWHUdwNjZHBFsFFyp5BZiA=="
+        },
+        {
+          "id": "npm:@vue/devtools-api@8.2.1",
+          "name": "@vue/devtools-api",
+          "version": "8.2.1",
+          "integrity": "sha512-6u4vXBlIBAC1wMplIZgpyPn7uh/s4Bf6F5bMzvLv+EdJ0aHs/+4B7Ygv864EStQSjRbsRzTko/kUG1A1IejQ3A=="
+        },
+        {
+          "id": "npm:@vue/devtools-kit@7.7.10",
+          "name": "@vue/devtools-kit",
+          "version": "7.7.10",
+          "integrity": "sha512-3WNi2Kq4tbpVbmhml7RiphmAt0279oh3fKNeWMQIrltfX8Q91b4i5PL8DtyNKdwmcsGrV4fg+erwWOmD05CLIw=="
+        },
+        {
+          "id": "npm:@vue/devtools-kit@8.2.1",
+          "name": "@vue/devtools-kit",
+          "version": "8.2.1",
+          "integrity": "sha512-FIGIuq3AWReEpbAHY/cRGeHDfI0qOb8OCQ3YjbEAX04uaxIDbGc9rhkbVcG7rnfHPXE3RsU5KrWOu9V/okd8AQ=="
+        },
+        {
+          "id": "npm:@vue/devtools-shared@7.7.10",
+          "name": "@vue/devtools-shared",
+          "version": "7.7.10",
+          "integrity": "sha512-wOPslzB8vTvpxwdaOcR2qAbwmuSP0L+rhpoC6Cf56V3Jip+HWb7PQQXOUPgBNQARpXsbQX/+mvi8kKucmBGRwQ=="
+        },
+        {
+          "id": "npm:@vue/devtools-shared@8.2.1",
+          "name": "@vue/devtools-shared",
+          "version": "8.2.1",
+          "integrity": "sha512-Fkac7lUdGReh6pVOi3AYPRGe82LQqRmAfThW7RRligOAP0ZA/Z1z9XLHDM9dv34pV2HRc79DK8uKPeG2fLnA/g=="
+        },
+        {
+          "id": "npm:@vue/reactivity@3.5.46",
+          "name": "@vue/reactivity",
+          "version": "3.5.46",
+          "integrity": "sha512-+FHtYTvGxgFoX3oRs7soz6JHizGv50Q26WJN6PWtXuTLXRfkfUpDUTRuoTA/kiZVVt8NMeMpsPQLh9h++ReUjQ=="
+        },
+        {
+          "id": "npm:@vue/runtime-core@3.5.46",
+          "name": "@vue/runtime-core",
+          "version": "3.5.46",
+          "integrity": "sha512-eJUzKAUaHAmtnys/l9qduPzUnBrYMkmsCU7TN+vbSOSpm8kcETT7nacKxIO4MBej/XiOraVzq+lSeZv7o1//jQ=="
+        },
+        {
+          "id": "npm:@vue/runtime-dom@3.5.46",
+          "name": "@vue/runtime-dom",
+          "version": "3.5.46",
+          "integrity": "sha512-6L7lbBvXTYBFFjIt25a0pgdpmn3Ns8RqUnNVibRzF4bgyiWJvqOhKEV5MXYWKlCttZE3aGeJN8mveo+6IrIKXA=="
+        },
+        {
+          "id": "npm:@vue/server-renderer@3.5.46",
+          "name": "@vue/server-renderer",
+          "version": "3.5.46",
+          "integrity": "sha512-4mc0YWREc6OZ5pDCigvKPDzIUV+aciiH92yvyTS6xaHHxW/80rMceQQn11pYe7OEEBt2YQgYWR9zF8QF30GJUQ=="
+        },
+        {
+          "id": "npm:@vue/shared@3.5.46",
+          "name": "@vue/shared",
+          "version": "3.5.46",
+          "integrity": "sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g=="
+        },
+        {
+          "id": "npm:@vueuse/core@14.4.0",
+          "name": "@vueuse/core",
+          "version": "14.4.0",
+          "integrity": "sha512-X4WHz1HlCzCBoYXesUkifzzWBAcZgXG8Fi5iNPQg/epdzOB3gu8Fawj3hvuwYR1nGcXGnvxwYYcUC/71++svtQ=="
+        },
+        {
+          "id": "npm:@vueuse/metadata@14.4.0",
+          "name": "@vueuse/metadata",
+          "version": "14.4.0",
+          "integrity": "sha512-swx/255R6JyHZFJhx845iz5CRWDZdCfvkZOpACWc5+c5WHcG24mv8gUT1WIdFQaHt6dq79rvILd9QnCWiyVm9g=="
+        },
+        {
+          "id": "npm:@vueuse/shared@14.4.0",
+          "name": "@vueuse/shared",
+          "version": "14.4.0",
+          "integrity": "sha512-JRgY90Sz8DDtPMsaDflvPMp9xYk69JZAmbuDvAquUVXKr2gEjqtzGNTTthLfckH0BzBqvnu31gb4a8TGLRe79g=="
+        },
+        {
+          "id": "npm:acorn@8.19.0",
+          "name": "acorn",
+          "version": "8.19.0",
+          "integrity": "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="
+        },
+        {
+          "id": "npm:agent-base@6.0.2",
+          "name": "agent-base",
+          "version": "6.0.2",
+          "integrity": "sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ=="
+        },
+        {
+          "id": "npm:argparse@2.0.1",
+          "name": "argparse",
+          "version": "2.0.1",
+          "integrity": "sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q=="
+        },
+        {
+          "id": "npm:aria-hidden@1.2.6",
+          "name": "aria-hidden",
+          "version": "1.2.6",
+          "integrity": "sha512-ik3ZgC9dY/lYVVM++OISsaYDeg1tb0VtP5uL3ouh1koGOaUMDPpbFIei4JkFimWUFPn90sbMNMXQAIVOlnYKJA=="
+        },
+        {
+          "id": "npm:ast-kit@2.2.0",
+          "name": "ast-kit",
+          "version": "2.2.0",
+          "integrity": "sha512-m1Q/RaVOnTp9JxPX+F+Zn7IcLYMzM8kZofDImfsKZd8MbR+ikdOzTeztStWqfrqIxZnYWryyI9ePm3NGjnZgGw=="
+        },
+        {
+          "id": "npm:ast-kit@3.0.1",
+          "name": "ast-kit",
+          "version": "3.0.1",
+          "integrity": "sha512-fCGiQvmHghhf858e/SVGh2aUo/FsbtB5qB8bifo6ygHK5OMcGna56FUvS0IrYvo+unYwIi1nCklEh/KUaOKVmg=="
+        },
+        {
+          "id": "npm:ast-walker-scope@0.10.0",
+          "name": "ast-walker-scope",
+          "version": "0.10.0",
+          "integrity": "sha512-KzvoxDfXNz2Gm8KYLh47K3qcY3Zza3WKOuh2xoqa7LBu6MDKWAZLovJtU9DuAd/Er+rhQHCRn619lHS5U+qmhw=="
+        },
+        {
+          "id": "npm:asynckit@0.4.0",
+          "name": "asynckit",
+          "version": "0.4.0",
+          "integrity": "sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q=="
+        },
+        {
+          "id": "npm:axios@1.21.1",
+          "name": "axios",
+          "version": "1.21.1",
+          "integrity": "sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ=="
+        },
+        {
+          "id": "npm:birpc@2.9.0",
+          "name": "birpc",
+          "version": "2.9.0",
+          "integrity": "sha512-KrayHS5pBi69Xi9JmvoqrIgYGDkD6mcSe/i6YKi3w5kekCLzrX4+nawcXqrj2tIp50Kw/mT/s3p+GVK0A0sKxw=="
+        },
+        {
+          "id": "npm:call-bind-apply-helpers@1.0.2",
+          "name": "call-bind-apply-helpers",
+          "version": "1.0.2",
+          "integrity": "sha512-Sp1ablJ0ivDkSzjcaJdxEunN5/XvksFJ2sMBFfq6x0ryhQV/2b/KwFe21cMpmHtPOSij8K99/wSfoEuTObmuMQ=="
+        },
+        {
+          "id": "npm:chokidar@6.0.0",
+          "name": "chokidar",
+          "version": "6.0.0",
+          "integrity": "sha512-Ec2Z7wpcKBiMpR7DxteoqS/sq5G5d2A4fpxzPv6+fD7xNNdrTghn7L11YwV5EN1B3i72Erc3XVT5FkWIDx90+A=="
+        },
+        {
+          "id": "npm:combined-stream@1.0.8",
+          "name": "combined-stream",
+          "version": "1.0.8",
+          "integrity": "sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg=="
+        },
+        {
+          "id": "npm:confbox@0.1.8",
+          "name": "confbox",
+          "version": "0.1.8",
+          "integrity": "sha512-RMtmw0iFkeR4YV+fUOSucriAQNb9g8zFR52MWCtl+cCZOFRNL6zeB395vPzFhEjjn4fMxXudmELnl/KF/WrK6w=="
+        },
+        {
+          "id": "npm:confbox@0.3.2",
+          "name": "confbox",
+          "version": "0.3.2",
+          "integrity": "sha512-ZUAKhKlkCOrIGKc8cj7zek9s9z1mveHif/25nUshI2BzCRzF7KH7KHa+Lnh2ubq+e1tIlaFuP763mzW4qVoehg=="
+        },
+        {
+          "id": "npm:copy-anything@4.1.5",
+          "name": "copy-anything",
+          "version": "4.1.5",
+          "integrity": "sha512-vePst2VLTSqPglW7Q98VwFpGiGpOHTyXIo81MO5VyLecA5zMbZw/P/V1vmwD1jksa2iJpn/YkDrJ3XhTfzUyhQ=="
+        },
+        {
+          "id": "npm:cropperjs@2.3.1",
+          "name": "cropperjs",
+          "version": "2.3.1",
+          "integrity": "sha512-bgy+iHRFjsBxBCriXkTuFuHRJGSGZISuqDGhDQG7gLK0F7qOzhH06bdXzGf4b0bZSQ+mApakybiW9xvKnS9dbg=="
+        },
+        {
+          "id": "npm:csstype@3.2.4",
+          "name": "csstype",
+          "version": "3.2.4",
+          "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ=="
+        },
+        {
+          "id": "npm:debug@4.4.3",
+          "name": "debug",
+          "version": "4.4.3",
+          "integrity": "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA=="
+        },
+        {
+          "id": "npm:defu@6.1.7",
+          "name": "defu",
+          "version": "6.1.7",
+          "integrity": "sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ=="
+        },
+        {
+          "id": "npm:delayed-stream@1.0.0",
+          "name": "delayed-stream",
+          "version": "1.0.0",
+          "integrity": "sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ=="
+        },
+        {
+          "id": "npm:dunder-proto@1.0.1",
+          "name": "dunder-proto",
+          "version": "1.0.1",
+          "integrity": "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A=="
+        },
+        {
+          "id": "npm:entities@4.5.0",
+          "name": "entities",
+          "version": "4.5.0",
+          "integrity": "sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw=="
+        },
+        {
+          "id": "npm:entities@7.0.1",
+          "name": "entities",
+          "version": "7.0.1",
+          "integrity": "sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA=="
+        },
+        {
+          "id": "npm:es-define-property@1.0.1",
+          "name": "es-define-property",
+          "version": "1.0.1",
+          "integrity": "sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g=="
+        },
+        {
+          "id": "npm:es-errors@1.3.0",
+          "name": "es-errors",
+          "version": "1.3.0",
+          "integrity": "sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw=="
+        },
+        {
+          "id": "npm:es-object-atoms@1.1.2",
+          "name": "es-object-atoms",
+          "version": "1.1.2",
+          "integrity": "sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw=="
+        },
+        {
+          "id": "npm:es-set-tostringtag@2.1.0",
+          "name": "es-set-tostringtag",
+          "version": "2.1.0",
+          "integrity": "sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA=="
+        },
+        {
+          "id": "npm:estree-walker@2.0.2",
+          "name": "estree-walker",
+          "version": "2.0.2",
+          "integrity": "sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w=="
+        },
+        {
+          "id": "npm:estree-walker@3.0.3",
+          "name": "estree-walker",
+          "version": "3.0.3",
+          "integrity": "sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g=="
+        },
+        {
+          "id": "npm:exsolve@1.2.0",
+          "name": "exsolve",
+          "version": "1.2.0",
+          "integrity": "sha512-h1pQPR9XoeSMdntRNCjyTznaume4UpfXrULBnlkZ2CUM/G5eSa+pBByGldO5uR8dxbPC+OuJXsPPNf+JZ81ADg=="
+        },
+        {
+          "id": "npm:fdir@6.5.0",
+          "name": "fdir",
+          "version": "6.5.0",
+          "integrity": "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg=="
+        },
+        {
+          "id": "npm:follow-redirects@1.16.3",
+          "name": "follow-redirects",
+          "version": "1.16.3",
+          "integrity": "sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A=="
+        },
+        {
+          "id": "npm:form-data@4.0.6",
+          "name": "form-data",
+          "version": "4.0.6",
+          "integrity": "sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ=="
+        },
+        {
+          "id": "npm:function-bind@1.1.2",
+          "name": "function-bind",
+          "version": "1.1.2",
+          "integrity": "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA=="
+        },
+        {
+          "id": "npm:get-intrinsic@1.3.0",
+          "name": "get-intrinsic",
+          "version": "1.3.0",
+          "integrity": "sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ=="
+        },
+        {
+          "id": "npm:get-proto@1.0.1",
+          "name": "get-proto",
+          "version": "1.0.1",
+          "integrity": "sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g=="
+        },
+        {
+          "id": "npm:gopd@1.2.0",
+          "name": "gopd",
+          "version": "1.2.0",
+          "integrity": "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg=="
+        },
+        {
+          "id": "npm:has-symbols@1.1.0",
+          "name": "has-symbols",
+          "version": "1.1.0",
+          "integrity": "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ=="
+        },
+        {
+          "id": "npm:has-tostringtag@1.0.2",
+          "name": "has-tostringtag",
+          "version": "1.0.2",
+          "integrity": "sha512-NqADB8VjPFLM2V0VvHUewwwsw0ZWBaIdgo+ieHtK3hasLz4qeCRjYcqfB6AQrBggRKppKF8L52/VqdVsO47Dlw=="
+        },
+        {
+          "id": "npm:hasown@2.0.4",
+          "name": "hasown",
+          "version": "2.0.4",
+          "integrity": "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A=="
+        },
+        {
+          "id": "npm:hookable@5.5.3",
+          "name": "hookable",
+          "version": "5.5.3",
+          "integrity": "sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ=="
+        },
+        {
+          "id": "npm:https-proxy-agent@5.0.1",
+          "name": "https-proxy-agent",
+          "version": "5.0.1",
+          "integrity": "sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA=="
+        },
+        {
+          "id": "npm:linkify-it@5.0.2",
+          "name": "linkify-it",
+          "version": "5.0.2",
+          "integrity": "sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q=="
+        },
+        {
+          "id": "npm:local-pkg@1.2.1",
+          "name": "local-pkg",
+          "version": "1.2.1",
+          "integrity": "sha512-++gUqRDEvcnN6Zhqrr+y/CkVEHhlrR96vZn3nZZPYzMcBUyBtTKzB9NadClFIsIVSsu+3i9tfk/erqy9kAmt7Q=="
+        },
+        {
+          "id": "npm:local-pkg@2.0.0",
+          "name": "local-pkg",
+          "version": "2.0.0",
+          "integrity": "sha512-xvTNwM27EpU+fkLSpo33Pq/nm8m5zNf0aU/hF4W4ZM9RHQjVZa5KTmmXIzEzVsdI09NOUqj0djHhTv96sUowSQ=="
+        },
+        {
+          "id": "npm:magic-string-ast@1.0.3",
+          "name": "magic-string-ast",
+          "version": "1.0.3",
+          "integrity": "sha512-CvkkH1i81zl7mmb94DsRiFeG9V2fR2JeuK8yDgS8oiZSFa++wWLEgZ5ufEOyLHbvSbD1gTRKv9NdX69Rnvr9JA=="
+        },
+        {
+          "id": "npm:magic-string@0.30.21",
+          "name": "magic-string",
+          "version": "0.30.21",
+          "integrity": "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="
+        },
+        {
+          "id": "npm:magic-string@1.4.5",
+          "name": "magic-string",
+          "version": "1.4.5",
+          "integrity": "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="
+        },
+        {
+          "id": "npm:markdown-it@14.3.3",
+          "name": "markdown-it",
+          "version": "14.3.3",
+          "integrity": "sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg=="
+        },
+        {
+          "id": "npm:math-intrinsics@1.1.0",
+          "name": "math-intrinsics",
+          "version": "1.1.0",
+          "integrity": "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="
+        },
+        {
+          "id": "npm:mdurl@2.1.0",
+          "name": "mdurl",
+          "version": "2.1.0",
+          "integrity": "sha512-1+HBaOx0zi/dQWht8rNv9MYf9qqpqL/kxI0hXImU6Y547zM6Sni8BQibt7ifgMcYtQg41ao3Ivd6cnSM86inpg=="
+        },
+        {
+          "id": "npm:mime-db@1.52.0",
+          "name": "mime-db",
+          "version": "1.52.0",
+          "integrity": "sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg=="
+        },
+        {
+          "id": "npm:mime-types@2.1.35",
+          "name": "mime-types",
+          "version": "2.1.35",
+          "integrity": "sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw=="
+        },
+        {
+          "id": "npm:mitt@3.0.1",
+          "name": "mitt",
+          "version": "3.0.1",
+          "integrity": "sha512-vKivATfr97l2/QBCYAkXYDbrIWPM2IIKEl7YPhjCvKlG3kE2gm+uBo6nEXK3M5/Ffh/FLpKExzOQ3JJoJGFKBw=="
+        },
+        {
+          "id": "npm:mlly@1.8.2",
+          "name": "mlly",
+          "version": "1.8.2",
+          "integrity": "sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA=="
+        },
+        {
+          "id": "npm:ms@2.1.3",
+          "name": "ms",
+          "version": "2.1.3",
+          "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="
+        },
+        {
+          "id": "npm:muggle-string@1.0.6",
+          "name": "muggle-string",
+          "version": "1.0.6",
+          "integrity": "sha512-kB/+YLCZXJP3ippQ1c3NG376og/Qz+pfojyYHKFQYf+2b43HJwGDy9tEY3HQfeAcrwqiuYg/Oe1ICQeNSviDTw=="
+        },
+        {
+          "id": "npm:nanoid@3.3.20",
+          "name": "nanoid",
+          "version": "3.3.20",
+          "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ=="
+        },
+        {
+          "id": "npm:nostics@1.4.0",
+          "name": "nostics",
+          "version": "1.4.0",
+          "integrity": "sha512-WjXHOuNuzY3MPKOoCT2zL1Sa3cS2mOUe4o8F94JvBOH2cGfyNItbQmCb2pNHIxoodd5O+vtmmHq7PoSZVGgCHA=="
+        },
+        {
+          "id": "npm:ohash@2.0.12",
+          "name": "ohash",
+          "version": "2.0.12",
+          "integrity": "sha512-65S/5gk9YSsaRjcyf7Nfa6h/d3E8/1gslpXfI4W7Dxn/oap8IKRuNT5VXkLQ1YFKIEg4apRY4Pj6aiwFzrDdmw=="
+        },
+        {
+          "id": "npm:pathe@2.0.3",
+          "name": "pathe",
+          "version": "2.0.3",
+          "integrity": "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w=="
+        },
+        {
+          "id": "npm:perfect-debounce@1.0.0",
+          "name": "perfect-debounce",
+          "version": "1.0.0",
+          "integrity": "sha512-xCy9V055GLEqoFaHoC1SoLIaLmWctgCUaBaWxDZ7/Zx4CTyX7cJQLJOok/orfjZAh9kEYpjJa4d0KcJmCbctZA=="
+        },
+        {
+          "id": "npm:perfect-debounce@2.1.0",
+          "name": "perfect-debounce",
+          "version": "2.1.0",
+          "integrity": "sha512-LjgdTytVFXeUgtHZr9WYViYSM/g8MkcTPYDlPa3cDqMirHjKiSZPYd6DoL7pK8AJQr+uWkQvCjHNdiMqsrJs+g=="
+        },
+        {
+          "id": "npm:picocolors@1.1.1",
+          "name": "picocolors",
+          "version": "1.1.1",
+          "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="
+        },
+        {
+          "id": "npm:picomatch@4.0.7",
+          "name": "picomatch",
+          "version": "4.0.7",
+          "integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="
+        },
+        {
+          "id": "npm:pinia@3.0.4",
+          "name": "pinia",
+          "version": "3.0.4",
+          "integrity": "sha512-l7pqLUFTI/+ESXn6k3nu30ZIzW5E2WZF/LaHJEpoq6ElcLD+wduZoB2kBN19du6K/4FDpPMazY2wJr+IndBtQw=="
+        },
+        {
+          "id": "npm:pkg-types@1.3.1",
+          "name": "pkg-types",
+          "version": "1.3.1",
+          "integrity": "sha512-/Jm5M4RvtBFVkKWRu2BLUTNP8/M2a+UwuAX+ae4770q1qVGtfjG+WTCupoZixokjmHiry8uI+dlY8KXYV5HVVQ=="
+        },
+        {
+          "id": "npm:pkg-types@2.4.0",
+          "name": "pkg-types",
+          "version": "2.4.0",
+          "integrity": "sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA=="
+        },
+        {
+          "id": "npm:postcss@8.5.34",
+          "name": "postcss",
+          "version": "8.5.34",
+          "integrity": "sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw=="
+        },
+        {
+          "id": "npm:proxy-from-env@2.1.0",
+          "name": "proxy-from-env",
+          "version": "2.1.0",
+          "integrity": "sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA=="
+        },
+        {
+          "id": "npm:punycode.js@2.3.1",
+          "name": "punycode.js",
+          "version": "2.3.1",
+          "integrity": "sha512-uxFIHU0YlHYhDQtV4R9J6a52SLx28BCjT+4ieh7IGbgwVJWO+km431c4yRlREUAsAmt/uMjQUyQHNEPf0M39CA=="
+        },
+        {
+          "id": "npm:quansync@0.2.11",
+          "name": "quansync",
+          "version": "0.2.11",
+          "integrity": "sha512-AifT7QEbW9Nri4tAwR5M/uzpBuqfZf+zwaEM/QkzEjj7NBuFD2rBuy0K3dE+8wltbezDV7JMA0WfnCPYRSYbXA=="
+        },
+        {
+          "id": "npm:quansync@1.0.0",
+          "name": "quansync",
+          "version": "1.0.0",
+          "integrity": "sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA=="
+        },
+        {
+          "id": "npm:readdirp@5.1.1",
+          "name": "readdirp",
+          "version": "5.1.1",
+          "integrity": "sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA=="
+        },
+        {
+          "id": "npm:reka-ui@2.12.0",
+          "name": "reka-ui",
+          "version": "2.12.0",
+          "integrity": "sha512-MRH1Pn913Ddh/3z9AklI5AykWAkeCCkNcBBDRomCF6jW4liVlXUWwXLFYi8IgXWt7OAPO1wmOBMEvuO2Rgp9cw=="
+        },
+        {
+          "id": "npm:rfdc@1.4.1",
+          "name": "rfdc",
+          "version": "1.4.1",
+          "integrity": "sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA=="
+        },
+        {
+          "id": "npm:scule@1.3.0",
+          "name": "scule",
+          "version": "1.3.0",
+          "integrity": "sha512-6FtHJEvt+pVMIB9IBY+IcCJ6Z5f1iQnytgyfKMhDKgmzYG+TeH/wx1y3l27rshSbLiSanrR9ffZDrEsmjlQF2g=="
+        },
+        {
+          "id": "npm:sortablejs@1.14.0",
+          "name": "sortablejs",
+          "version": "1.14.0",
+          "integrity": "sha512-pBXvQCs5/33fdN1/39pPL0NZF20LeRbLQ5jtnheIPN9JQAaufGjKdWduZn4U7wCtVuzKhmRkI0DFYHYRbB2H1w=="
+        },
+        {
+          "id": "npm:source-map-js@1.3.0",
+          "name": "source-map-js",
+          "version": "1.3.0",
+          "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=="
+        },
+        {
+          "id": "npm:speakingurl@14.0.1",
+          "name": "speakingurl",
+          "version": "14.0.1",
+          "integrity": "sha512-1POYv7uv2gXoyGFpBCmpDVSNV74IfsWlDW216UPjbWufNf+bSU6GdbDsxdcxtfwb4xlI3yxzOTKClUosxARYrQ=="
+        },
+        {
+          "id": "npm:superjson@2.2.7",
+          "name": "superjson",
+          "version": "2.2.7",
+          "integrity": "sha512-QK/H+tosbovdRvIuGqcWn8g3IxPZY7B8ZPowCAmWsV8bPvCk+bGMlZt90C4AxZjnzMO2WBRDacr1+0i1AOy/5g=="
+        },
+        {
+          "id": "npm:tinyglobby@0.2.17",
+          "name": "tinyglobby",
+          "version": "0.2.17",
+          "integrity": "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g=="
+        },
+        {
+          "id": "npm:tslib@2.9.1",
+          "name": "tslib",
+          "version": "2.9.1",
+          "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="
+        },
+        {
+          "id": "npm:uc.micro@2.1.0",
+          "name": "uc.micro",
+          "version": "2.1.0",
+          "integrity": "sha512-ARDJmphmdvUk6Glw7y9DQ2bFkKBHwQHLi2lsaH6PPmz/Ka9sFOBsBluozhDltWmnv9u/cF6Rt87znRTPV+yp/A=="
+        },
+        {
+          "id": "npm:ufo@1.6.4",
+          "name": "ufo",
+          "version": "1.6.4",
+          "integrity": "sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA=="
+        },
+        {
+          "id": "npm:unplugin-utils@0.3.2",
+          "name": "unplugin-utils",
+          "version": "0.3.2",
+          "integrity": "sha512-xVToRh2CTmLk2HnEG7ac4rl1MJTT3RFkpS8B++/SnB0kXvuaavD+n3m/vrzyWQOdJNSZQACnbz01pnppbwV5BA=="
+        },
+        {
+          "id": "npm:unplugin@3.7.0",
+          "name": "unplugin",
+          "version": "3.7.0",
+          "integrity": "sha512-GrM2uq3DQo3hvLU2FjeYhooJ8BY9N6j1Fbzgx7Pta3VVJevsD3VP4dPjZkZOS0mLvN8w9zzr9OlP+31bSMyuLw=="
+        },
+        {
+          "id": "npm:vue-i18n@11.4.24",
+          "name": "vue-i18n",
+          "version": "11.4.24",
+          "integrity": "sha512-tJOAoZawEz2xFdDyHD2prvIjf1VbsTJUUeAe0VY9wiMzZV/SYhq3uz92achoGPGZk9eaBykyAI2NcvUcsX/ESw=="
+        },
+        {
+          "id": "npm:vue-router@5.6.0",
+          "name": "vue-router",
+          "version": "5.6.0",
+          "integrity": "sha512-hOoP9WhMwSI7mJrXMw82OYiKxFsUv4EXjSD6p9Hti81uRtSxgOousPOqnCvEbFfUHtW5XOQl49Tl6mzrvbsHaw=="
+        },
+        {
+          "id": "npm:vue@3.5.46",
+          "name": "vue",
+          "version": "3.5.46",
+          "integrity": "sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg=="
+        },
+        {
+          "id": "npm:vuedraggable@4.1.0",
+          "name": "vuedraggable",
+          "version": "4.1.0",
+          "integrity": "sha512-FU5HCWBmsf20GpP3eudURW3WdWTKIbEIQxh9/8GE806hydR9qZqRRxRE3RjqX7PkuLuMQG/A7n3cfj9rCEchww=="
+        },
+        {
+          "id": "npm:webpack-virtual-modules@0.6.2",
+          "name": "webpack-virtual-modules",
+          "version": "0.6.2",
+          "integrity": "sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ=="
+        }
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "composer:bacon/bacon-qr-code",
+      "files": []
+    },
+    {
+      "id": "composer:brick/math",
+      "files": []
+    },
+    {
+      "id": "composer:carbonphp/carbon-doctrine-types",
+      "files": []
+    },
+    {
+      "id": "composer:chrome-php/chrome",
+      "files": []
+    },
+    {
+      "id": "composer:chrome-php/wrench",
+      "files": []
+    },
+    {
+      "id": "composer:composer/ca-bundle",
+      "files": []
+    },
+    {
+      "id": "composer:dasprid/enum",
+      "files": []
+    },
+    {
+      "id": "composer:dflydev/dot-access-data",
+      "files": []
+    },
+    {
+      "id": "composer:doctrine/deprecations",
+      "files": []
+    },
+    {
+      "id": "composer:doctrine/inflector",
+      "files": []
+    },
+    {
+      "id": "composer:doctrine/lexer",
+      "files": []
+    },
+    {
+      "id": "composer:dragonmantank/cron-expression",
+      "files": []
+    },
+    {
+      "id": "composer:egulias/email-validator",
+      "files": []
+    },
+    {
+      "id": "composer:endroid/qr-code",
+      "files": []
+    },
+    {
+      "id": "composer:evenement/evenement",
+      "files": []
+    },
+    {
+      "id": "composer:firebase/php-jwt",
+      "files": []
+    },
+    {
+      "id": "composer:fruitcake/php-cors",
+      "files": []
+    },
+    {
+      "id": "composer:geoip2/geoip2",
+      "files": []
+    },
+    {
+      "id": "composer:graham-campbell/result-type",
+      "files": []
+    },
+    {
+      "id": "composer:guzzlehttp/guzzle",
+      "files": []
+    },
+    {
+      "id": "composer:guzzlehttp/promises",
+      "files": []
+    },
+    {
+      "id": "composer:guzzlehttp/psr7",
+      "files": []
+    },
+    {
+      "id": "composer:guzzlehttp/uri-template",
+      "files": []
+    },
+    {
+      "id": "composer:laminas/laminas-diactoros",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/fortify",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/framework",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/octane",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/passkeys",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/prompts",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/sanctum",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/serializable-closure",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/socialite",
+      "files": []
+    },
+    {
+      "id": "composer:laravel/tinker",
+      "files": []
+    },
+    {
+      "id": "composer:league/commonmark",
+      "files": []
+    },
+    {
+      "id": "composer:league/config",
+      "files": []
+    },
+    {
+      "id": "composer:league/flysystem",
+      "files": []
+    },
+    {
+      "id": "composer:league/flysystem-local",
+      "files": []
+    },
+    {
+      "id": "composer:league/mime-type-detection",
+      "files": []
+    },
+    {
+      "id": "composer:league/oauth1-client",
+      "files": []
+    },
+    {
+      "id": "composer:league/uri",
+      "files": []
+    },
+    {
+      "id": "composer:league/uri-interfaces",
+      "files": []
+    },
+    {
+      "id": "composer:maxmind-db/reader",
+      "files": []
+    },
+    {
+      "id": "composer:maxmind/web-service-common",
+      "files": []
+    },
+    {
+      "id": "composer:monolog/monolog",
+      "files": []
+    },
+    {
+      "id": "composer:nesbot/carbon",
+      "files": []
+    },
+    {
+      "id": "composer:nette/schema",
+      "files": []
+    },
+    {
+      "id": "composer:nette/utils",
+      "files": []
+    },
+    {
+      "id": "composer:nikic/php-parser",
+      "files": []
+    },
+    {
+      "id": "composer:nunomaduro/termwind",
+      "files": []
+    },
+    {
+      "id": "composer:paragonie/constant_time_encoding",
+      "files": []
+    },
+    {
+      "id": "composer:paragonie/random_compat",
+      "files": []
+    },
+    {
+      "id": "composer:phpdocumentor/reflection-common",
+      "files": []
+    },
+    {
+      "id": "composer:phpdocumentor/reflection-docblock",
+      "files": []
+    },
+    {
+      "id": "composer:phpdocumentor/type-resolver",
+      "files": []
+    },
+    {
+      "id": "composer:phpoption/phpoption",
+      "files": []
+    },
+    {
+      "id": "composer:phpseclib/phpseclib",
+      "files": []
+    },
+    {
+      "id": "composer:phpstan/phpdoc-parser",
+      "files": []
+    },
+    {
+      "id": "composer:pragmarx/google2fa",
+      "files": []
+    },
+    {
+      "id": "composer:psr/clock",
+      "files": []
+    },
+    {
+      "id": "composer:psr/container",
+      "files": []
+    },
+    {
+      "id": "composer:psr/event-dispatcher",
+      "files": []
+    },
+    {
+      "id": "composer:psr/http-client",
+      "files": []
+    },
+    {
+      "id": "composer:psr/http-factory",
+      "files": []
+    },
+    {
+      "id": "composer:psr/http-message",
+      "files": []
+    },
+    {
+      "id": "composer:psr/log",
+      "files": []
+    },
+    {
+      "id": "composer:psr/simple-cache",
+      "files": []
+    },
+    {
+      "id": "composer:psy/psysh",
+      "files": []
+    },
+    {
+      "id": "composer:ralouphie/getallheaders",
+      "files": []
+    },
+    {
+      "id": "composer:ramsey/collection",
+      "files": []
+    },
+    {
+      "id": "composer:ramsey/uuid",
+      "files": []
+    },
+    {
+      "id": "composer:sabberworm/php-css-parser",
+      "files": []
+    },
+    {
+      "id": "composer:spomky-labs/cbor-php",
+      "files": []
+    },
+    {
+      "id": "composer:spomky-labs/pki-framework",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/clock",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/console",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/css-selector",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/deprecation-contracts",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/dom-crawler",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/error-handler",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/event-dispatcher",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/event-dispatcher-contracts",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/filesystem",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/finder",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/http-foundation",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/http-kernel",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/mailer",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/mime",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-ctype",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-iconv",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-intl-grapheme",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-intl-idn",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-intl-normalizer",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-mbstring",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-php80",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-php84",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-php85",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-php86",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-uuid",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/process",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/property-access",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/property-info",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/psr-http-message-bridge",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/routing",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/serializer",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/service-contracts",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/string",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/translation",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/translation-contracts",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/type-info",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/uid",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/var-dumper",
+      "files": []
+    },
+    {
+      "id": "composer:thecodingmachine/safe",
+      "files": []
+    },
+    {
+      "id": "composer:tijsverkoyen/css-to-inline-styles",
+      "files": []
+    },
+    {
+      "id": "composer:vlucas/phpdotenv",
+      "files": []
+    },
+    {
+      "id": "composer:voku/portable-ascii",
+      "files": []
+    },
+    {
+      "id": "composer:web-auth/cose-lib",
+      "files": []
+    },
+    {
+      "id": "composer:web-auth/webauthn-lib",
+      "files": []
+    },
+    {
+      "id": "composer:webmozart/assert",
+      "files": []
+    },
+    {
+      "id": "npm:alpinejs@3.17.5",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/reactivity@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/shared@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@formkit/auto-animate@0.9.0",
+      "files": []
+    },
+    {
+      "id": "npm:@laravel/passkeys@0.2.0",
+      "files": []
+    },
+    {
+      "id": "npm:@simplewebauthn/browser@13.3.0",
+      "files": []
+    },
+    {
+      "id": "npm:@lucide/vue@1.84.0",
+      "files": []
+    },
+    {
+      "id": "npm:axios@1.21.1",
+      "files": []
+    },
+    {
+      "id": "npm:follow-redirects@1.16.3",
+      "files": []
+    },
+    {
+      "id": "npm:form-data@4.0.6",
+      "files": []
+    },
+    {
+      "id": "npm:asynckit@0.4.0",
+      "files": []
+    },
+    {
+      "id": "npm:combined-stream@1.0.8",
+      "files": []
+    },
+    {
+      "id": "npm:delayed-stream@1.0.0",
+      "files": []
+    },
+    {
+      "id": "npm:es-set-tostringtag@2.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:es-errors@1.3.0",
+      "files": []
+    },
+    {
+      "id": "npm:get-intrinsic@1.3.0",
+      "files": []
+    },
+    {
+      "id": "npm:call-bind-apply-helpers@1.0.2",
+      "files": []
+    },
+    {
+      "id": "npm:function-bind@1.1.2",
+      "files": []
+    },
+    {
+      "id": "npm:es-define-property@1.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:es-object-atoms@1.1.2",
+      "files": []
+    },
+    {
+      "id": "npm:get-proto@1.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:dunder-proto@1.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:gopd@1.2.0",
+      "files": []
+    },
+    {
+      "id": "npm:has-symbols@1.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:hasown@2.0.4",
+      "files": []
+    },
+    {
+      "id": "npm:math-intrinsics@1.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:has-tostringtag@1.0.2",
+      "files": []
+    },
+    {
+      "id": "npm:mime-types@2.1.35",
+      "files": []
+    },
+    {
+      "id": "npm:mime-db@1.52.0",
+      "files": []
+    },
+    {
+      "id": "npm:https-proxy-agent@5.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:agent-base@6.0.2",
+      "files": []
+    },
+    {
+      "id": "npm:debug@4.4.3",
+      "files": []
+    },
+    {
+      "id": "npm:ms@2.1.3",
+      "files": []
+    },
+    {
+      "id": "npm:proxy-from-env@2.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:cropperjs@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/elements@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/utils@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-canvas@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-crosshair@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-grid@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-handle@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-image@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-selection@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-shade@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:@cropper/element-viewer@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:markdown-it@14.3.3",
+      "files": []
+    },
+    {
+      "id": "npm:argparse@2.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:entities@4.5.0",
+      "files": []
+    },
+    {
+      "id": "npm:linkify-it@5.0.2",
+      "files": []
+    },
+    {
+      "id": "npm:uc.micro@2.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:mdurl@2.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:punycode.js@2.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:pinia@3.0.4",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/devtools-api@7.7.10",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/devtools-kit@7.7.10",
+      "files": []
+    },
+    {
+      "id": "npm:birpc@2.9.0",
+      "files": []
+    },
+    {
+      "id": "npm:hookable@5.5.3",
+      "files": []
+    },
+    {
+      "id": "npm:mitt@3.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:perfect-debounce@1.0.0",
+      "files": []
+    },
+    {
+      "id": "npm:speakingurl@14.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:superjson@2.2.7",
+      "files": []
+    },
+    {
+      "id": "npm:copy-anything@4.1.5",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/devtools-shared@7.7.10",
+      "files": []
+    },
+    {
+      "id": "npm:rfdc@1.4.1",
+      "files": []
+    },
+    {
+      "id": "npm:reka-ui@2.12.0",
+      "files": []
+    },
+    {
+      "id": "npm:@floating-ui/dom@1.8.0",
+      "files": []
+    },
+    {
+      "id": "npm:@floating-ui/core@1.8.0",
+      "files": []
+    },
+    {
+      "id": "npm:@floating-ui/utils@0.2.12",
+      "files": []
+    },
+    {
+      "id": "npm:@floating-ui/vue@2.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:@internationalized/date@3.12.4",
+      "files": []
+    },
+    {
+      "id": "npm:@swc/helpers@0.5.24",
+      "files": []
+    },
+    {
+      "id": "npm:tslib@2.9.1",
+      "files": []
+    },
+    {
+      "id": "npm:@internationalized/number@3.6.9",
+      "files": []
+    },
+    {
+      "id": "npm:@tanstack/vue-virtual@3.13.57",
+      "files": []
+    },
+    {
+      "id": "npm:@tanstack/virtual-core@3.19.16",
+      "files": []
+    },
+    {
+      "id": "npm:@vueuse/core@14.4.0",
+      "files": []
+    },
+    {
+      "id": "npm:@types/web-bluetooth@0.0.21",
+      "files": []
+    },
+    {
+      "id": "npm:@vueuse/metadata@14.4.0",
+      "files": []
+    },
+    {
+      "id": "npm:@vueuse/shared@14.4.0",
+      "files": []
+    },
+    {
+      "id": "npm:aria-hidden@1.2.6",
+      "files": []
+    },
+    {
+      "id": "npm:defu@6.1.7",
+      "files": []
+    },
+    {
+      "id": "npm:ohash@2.0.12",
+      "files": []
+    },
+    {
+      "id": "npm:vue@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/runtime-dom@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:csstype@3.2.4",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/runtime-core@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/server-renderer@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/compiler-ssr@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/compiler-dom@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/compiler-core@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/parser@7.29.15",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/types@7.29.15",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/helper-string-parser@7.29.15",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/helper-validator-identifier@7.29.7",
+      "files": []
+    },
+    {
+      "id": "npm:entities@7.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:estree-walker@2.0.2",
+      "files": []
+    },
+    {
+      "id": "npm:source-map-js@1.3.0",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/compiler-sfc@3.5.46",
+      "files": []
+    },
+    {
+      "id": "npm:magic-string@0.30.21",
+      "files": []
+    },
+    {
+      "id": "npm:@jridgewell/sourcemap-codec@1.6.0",
+      "files": []
+    },
+    {
+      "id": "npm:postcss@8.5.34",
+      "files": []
+    },
+    {
+      "id": "npm:nanoid@3.3.20",
+      "files": []
+    },
+    {
+      "id": "npm:picocolors@1.1.1",
+      "files": []
+    },
+    {
+      "id": "npm:vue-i18n@11.4.24",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/devtools-api@6.6.4",
+      "files": []
+    },
+    {
+      "id": "npm:@intlify/devtools-types@11.4.24",
+      "files": []
+    },
+    {
+      "id": "npm:@intlify/core-base@11.4.24",
+      "files": []
+    },
+    {
+      "id": "npm:@intlify/shared@11.4.24",
+      "files": []
+    },
+    {
+      "id": "npm:@intlify/message-compiler@11.4.24",
+      "files": []
+    },
+    {
+      "id": "npm:vue-router@5.6.0",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/parser@8.1.3",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/types@8.1.3",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/helper-string-parser@8.1.3",
+      "files": []
+    },
+    {
+      "id": "npm:@babel/helper-validator-identifier@8.0.6",
+      "files": []
+    },
+    {
+      "id": "npm:@jridgewell/gen-mapping@0.3.13",
+      "files": []
+    },
+    {
+      "id": "npm:@jridgewell/trace-mapping@0.3.31",
+      "files": []
+    },
+    {
+      "id": "npm:@jridgewell/resolve-uri@3.1.3",
+      "files": []
+    },
+    {
+      "id": "npm:@vue-macros/common@3.1.4",
+      "files": []
+    },
+    {
+      "id": "npm:ast-kit@2.2.0",
+      "files": []
+    },
+    {
+      "id": "npm:pathe@2.0.3",
+      "files": []
+    },
+    {
+      "id": "npm:local-pkg@1.2.1",
+      "files": []
+    },
+    {
+      "id": "npm:mlly@1.8.2",
+      "files": []
+    },
+    {
+      "id": "npm:acorn@8.19.0",
+      "files": []
+    },
+    {
+      "id": "npm:pkg-types@1.3.1",
+      "files": []
+    },
+    {
+      "id": "npm:confbox@0.1.8",
+      "files": []
+    },
+    {
+      "id": "npm:ufo@1.6.4",
+      "files": []
+    },
+    {
+      "id": "npm:pkg-types@2.4.0",
+      "files": []
+    },
+    {
+      "id": "npm:confbox@0.3.2",
+      "files": []
+    },
+    {
+      "id": "npm:exsolve@1.2.0",
+      "files": []
+    },
+    {
+      "id": "npm:quansync@0.2.11",
+      "files": []
+    },
+    {
+      "id": "npm:magic-string-ast@1.0.3",
+      "files": []
+    },
+    {
+      "id": "npm:unplugin-utils@0.3.2",
+      "files": []
+    },
+    {
+      "id": "npm:picomatch@4.0.7",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/devtools-api@8.2.1",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/devtools-kit@8.2.1",
+      "files": []
+    },
+    {
+      "id": "npm:perfect-debounce@2.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:@vue/devtools-shared@8.2.1",
+      "files": []
+    },
+    {
+      "id": "npm:ast-walker-scope@0.10.0",
+      "files": []
+    },
+    {
+      "id": "npm:chokidar@6.0.0",
+      "files": []
+    },
+    {
+      "id": "npm:readdirp@5.1.1",
+      "files": []
+    },
+    {
+      "id": "npm:muggle-string@1.0.6",
+      "files": []
+    },
+    {
+      "id": "npm:scule@1.3.0",
+      "files": []
+    },
+    {
+      "id": "npm:tinyglobby@0.2.17",
+      "files": []
+    },
+    {
+      "id": "npm:fdir@6.5.0",
+      "files": []
+    },
+    {
+      "id": "npm:unplugin@3.7.0",
+      "files": []
+    },
+    {
+      "id": "npm:@jridgewell/remapping@2.3.5",
+      "files": []
+    },
+    {
+      "id": "npm:webpack-virtual-modules@0.6.2",
+      "files": []
+    },
+    {
+      "id": "npm:vuedraggable@4.1.0",
+      "files": []
+    },
+    {
+      "id": "npm:sortablejs@1.14.0",
+      "files": []
+    },
+    {
+      "id": "font:geist",
+      "files": [
+        {
+          "path": "public/fonts/GeistVF.woff2",
+          "sha256": "4cbb05aff640b319613c442d96833b7fe94ce4f3b656692fdaae94326294857d"
+        },
+        {
+          "path": "public/fonts/GeistMonoVF-Italic.woff2",
+          "sha256": "e7da4fcf25d1536541ba7bd4ce6fcd6b89995bac176263acf5fbcf65deb82733"
+        },
+        {
+          "path": "public/fonts/GeistMonoVF.woff2",
+          "sha256": "f3352ba05d44fc777dbc90215e6c76f217a82b2721336f4e868b191e17327d24"
+        }
+      ]
+    },
+    {
+      "id": "font:inter",
+      "files": [
+        {
+          "path": "public/fonts/InterVF.woff2",
+          "sha256": "2a54364257349b6c145fa4dd7ec41d3e0b8ab3144205b6f0cd58578aa370e671"
+        }
+      ]
+    },
+    {
+      "id": "font:cascadia",
+      "files": [
+        {
+          "path": "public/fonts/CascadiaMonoVF.woff2",
+          "sha256": "e7cce5436665b29ff29722d75f35077263417554f559f0a2c8fb4da58f57bf17"
+        },
+        {
+          "path": "public/fonts/CascadiaMono-Italic-VF.woff2",
+          "sha256": "691dfa906df4c4679a63a1fc5b9049d5cd3477529496bab3be8a4502693436cd"
+        }
+      ]
+    },
+    {
+      "id": "font:habibi",
+      "files": [
+        {
+          "path": "public/fonts/Habibi.woff2",
+          "sha256": "1c6fe6dcfe32ed9af260cf6dbcb0c6b16b6c9150e1ddbd3aa49e649779700347"
+        }
+      ]
+    },
+    {
+      "id": "font:archivo",
+      "files": [
+        {
+          "path": "public/fonts/ArchivoVF.woff2",
+          "sha256": "307575e608d077e1c5a7c113f76f540c7b9a73b4d606176d064346c912007312"
+        }
+      ]
+    },
+    {
+      "id": "font:dmsans",
+      "files": [
+        {
+          "path": "public/fonts/DMSansVF.woff2",
+          "sha256": "daf261ebcfd84689ff547833992451eec82882e6daebcae9acd9f829834371e6"
+        }
+      ]
+    },
+    {
+      "id": "font:saira",
+      "files": [
+        {
+          "path": "public/fonts/SariaVF.woff2",
+          "sha256": "da095c67e595b9c94f7f90c17abde8b0fed592228af8131f6d410891751a0c12"
+        }
+      ]
+    },
+    {
+      "id": "font:cause",
+      "files": [
+        {
+          "path": "public/fonts/CauseVF.woff2",
+          "sha256": "02b4c5a7441cda8812e6ff5d380e3cdc2a9eeefe6dea55da7b3825b16ce33f29"
+        }
+      ]
+    },
+    {
+      "id": "font:googlesansflex",
+      "files": [
+        {
+          "path": "public/fonts/GoogleSansFlexVF.woff2",
+          "sha256": "ce6df5d6bba9b81ba6a10cca33bb9fef6172cafc5fa9b3a8623a25c9ffa9ba16"
+        }
+      ]
+    },
+    {
+      "id": "font:roboto",
+      "files": [
+        {
+          "path": "public/fonts/RobotoVF-Italic.woff2",
+          "sha256": "b7d42ef0e5afb885bf01db99903855617980e1741f41c3885a6cccc85a202604"
+        },
+        {
+          "path": "public/fonts/RobotoVF.woff2",
+          "sha256": "97ee47deb1e322b08cf098883950f009ce21ed2ed7a8b6037241b988f0e0c752"
+        }
+      ]
+    },
+    {
+      "id": "font:domine",
+      "files": [
+        {
+          "path": "public/fonts/DomineVF.woff2",
+          "sha256": "cd2ae15c3458db0a86bef4e63a9604f64802ae15066596ab1b9c525abd9ca0e9"
+        }
+      ]
+    },
+    {
+      "id": "font:merriweather",
+      "files": [
+        {
+          "path": "public/fonts/MerriweatherVF,wght.woff2",
+          "sha256": "89eeee22b47d23640e04cc233d260a8e6089125c1154b391e1fb617c841346f3"
+        },
+        {
+          "path": "public/fonts/MerriweatherVF-Italic.woff2",
+          "sha256": "5e5a8b63e756af35178a2c17b660aa240365492a90f50943f50ec7d03be0d429"
+        }
+      ]
+    },
+    {
+      "id": "font:playfairdisplay",
+      "files": [
+        {
+          "path": "public/fonts/PlayfairDisplayVF-Italic.woff2",
+          "sha256": "8d96576e99df09ecdb89ac5b6b2257414a32624f7783046038edb8b538a118b0"
+        },
+        {
+          "path": "public/fonts/PlayfairDisplayVF.woff2",
+          "sha256": "9f2c1b41cccab67fbd77d8eea0cba9ff0a5858672b0de1133beec49a2aa7cf16"
+        }
+      ]
+    },
+    {
+      "id": "font:cormorantgaramond",
+      "files": [
+        {
+          "path": "public/fonts/CormorantGaramondVF-Italic.woff2",
+          "sha256": "affe330d41451b8a11c12e52dbc5269b5d0c2d075684a6514c0c38f219216ac9"
+        },
+        {
+          "path": "public/fonts/CormorantGaramondVF.woff2",
+          "sha256": "51008a637f867e6818f4fc87c6d15cc54bae77d9753dd5f932098ff308d67323"
+        }
+      ]
+    },
+    {
+      "id": "font:jetbrainsmono",
+      "files": [
+        {
+          "path": "public/fonts/JetBrainsMonoVF-Italic.woff2",
+          "sha256": "dd07f2a87f23c2b18bdb6b7e72e7c463fb2f35ed3144a2a3f6cb216e4bab369f"
+        },
+        {
+          "path": "public/fonts/JetBrainsMonoVF.woff2",
+          "sha256": "b0828b0c4cc048fb35ece95e398aea1b085a63ae328578aee85c8a69c5f27e81"
+        }
+      ]
+    },
+    {
+      "id": "font:abel",
+      "files": [
+        {
+          "path": "public/fonts/Abel/Abel-Regular.woff2",
+          "sha256": "c61d31b24655da8775ca4dc5f7b7db2ae1b8c29985cf9997a728e5187fb678cc"
+        }
+      ]
+    },
+    {
+      "id": "font:quantico",
+      "files": [
+        {
+          "path": "public/fonts/Quantico/Quantico-Bold.woff2",
+          "sha256": "7be28c56beea9026df120d0a0ef40e8dec7b2e70bffcaa1534730b753b0758c1"
+        },
+        {
+          "path": "public/fonts/Quantico/Quantico-BoldItalic.woff2",
+          "sha256": "ee73c718a50917e94772ccab9e31f4d3ca1fbbc292c7932759a6e92ba5b189d8"
+        },
+        {
+          "path": "public/fonts/Quantico/Quantico-Italic.woff2",
+          "sha256": "ff42eab85d68d83cfaecd60f35477d64ddae64253cc4e3d73d6da61f12c9798a"
+        },
+        {
+          "path": "public/fonts/Quantico/Quantico-Regular.woff2",
+          "sha256": "ad304607ef803270f2c58a445e3cf5aeb9d4b6868799a05e6ec599bb2f27d549"
+        }
+      ]
+    },
+    {
+      "id": "madlink-brand",
+      "files": [
+        {
+          "path": "public/favicon.svg",
+          "sha256": "b83aaa197aff256d9fdd5a8c2db5b161eabb396662afb0ab7cb4a3d4ee2b0854"
+        },
+        {
+          "path": "dashboard/public/favicon.svg",
+          "sha256": "b83aaa197aff256d9fdd5a8c2db5b161eabb396662afb0ab7cb4a3d4ee2b0854"
+        },
+        {
+          "path": "dashboard/src/components/ui/DashboardBrand.vue",
+          "sha256": "f5ac921522373efc1ac63f7ccffd17e5391c582598029caa5294e5574dc05475"
+        }
+      ]
+    },
+    {
+      "id": "verified-badge",
+      "files": [
+        {
+          "path": "public/assets/verified_badge_primary.svg",
+          "sha256": "21ee01030707582d8c7ff8b69082024bd67ae2f72676cc298781cdb70db60298"
+        },
+        {
+          "path": "public/assets/verified_badge_flower.svg",
+          "sha256": "54bf268f278f3a13f8362940603fa2f743dd5ba5f29aee1d416fb40dc738ece8"
+        }
+      ]
+    },
+    {
+      "id": "db-ip-lite",
+      "files": []
+    },
+    {
+      "id": "maxmind-geolite2",
+      "files": []
+    },
+    {
+      "id": "composer:devium/toml",
+      "files": []
+    },
+    {
+      "id": "composer:php-ds/php-ds",
+      "files": []
+    },
+    {
+      "id": "npm:@phosphor-icons/vue@2.2.1",
+      "files": []
+    },
+    {
+      "id": "npm:@rolldown/pluginutils@1.1.1",
+      "files": []
+    },
+    {
+      "id": "npm:@types/estree@1.0.11",
+      "files": []
+    },
+    {
+      "id": "npm:ast-kit@3.0.1",
+      "files": []
+    },
+    {
+      "id": "npm:estree-walker@3.0.3",
+      "files": []
+    },
+    {
+      "id": "npm:local-pkg@2.0.0",
+      "files": []
+    },
+    {
+      "id": "npm:magic-string@1.4.5",
+      "files": []
+    },
+    {
+      "id": "npm:nostics@1.4.0",
+      "files": []
+    },
+    {
+      "id": "npm:quansync@1.0.0",
+      "files": []
+    }
+  ]
+}

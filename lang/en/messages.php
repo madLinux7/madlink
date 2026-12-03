@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'theme_unavailable' => 'The selected theme is no longer available. Choose another theme; your other changes are preserved.',
+    'app_name' => 'madlink',
+    'login' => 'Login',
+    'logout' => 'Logout',
+    'save' => 'Save',
+    'cancel' => 'Cancel',
+    'delete' => 'Delete',
+    'edit' => 'Edit',
+    'profile' => 'Profile',
+    'links' => 'Links',
+    'analytics' => 'Analytics',
+    'theme' => 'Theme',
+    'settings' => 'Settings',
+    'add_link' => 'Add Link',
+    'page_title' => 'Page Title',
+    'bio' => 'Bio',
+    'published' => 'Published',
+    'unpublished' => 'Unpublished',
+    'drag_to_reorder' => 'Drag to reorder',
+    'preview' => 'Preview',
+    'custom_css' => 'Custom CSS',
+    'gradient' => 'Gradient',
+    'social_links' => 'Social Links',
+    'seo_settings' => 'SEO Settings',
+    'image_upload' => 'Upload Image',
+    'image_remove' => 'Remove Image',
+    'schedule' => 'Schedule',
+    'visible' => 'Visible',
+    'hidden' => 'Hidden',
+];

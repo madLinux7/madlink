@@ -1,0 +1,4 @@
+MODE="compose"
+COMPOSE_FILE="docker-compose.yml"
+SERVICE_NAME="app"
+SHELL="sh"

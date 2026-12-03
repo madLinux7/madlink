@@ -1,0 +1,18 @@
+export const SUPPORT_PLATFORM_NAMES: Record<string, string> = {
+  kofi: 'Ko-fi',
+  paypal: 'PayPal',
+  patreon: 'Patreon',
+  buymeacoffee: 'Buy Me a Coffee',
+  bitcoin: 'Bitcoin',
+  ethereum: 'Ethereum',
+  litecoin: 'Litecoin',
+  dogecoin: 'Dogecoin',
+  tron: 'Tron',
+  solana: 'Solana',
+  monero: 'Monero',
+  xrp: 'XRP',
+  xlm: 'Stellar (XLM)',
+  cardano: 'Cardano',
+  polkadot: 'Polkadot',
+  polygon: 'Polygon',
+}

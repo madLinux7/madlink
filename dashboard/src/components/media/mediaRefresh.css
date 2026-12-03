@@ -1,0 +1,8 @@
+.media-refresh {
+  filter: grayscale(0);
+  transition: filter 300ms;
+}
+
+.media-refresh--loading {
+  filter: grayscale(1);
+}

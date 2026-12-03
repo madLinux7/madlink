@@ -1,0 +1,10 @@
+{
+    "indentSize": 4,
+    "useTabs": false,
+    "wrapLineLength": 120,
+    "wrapAttributes": "auto",
+    "endWithNewLine": true,
+    "endOfLine": "LF",
+    "sortHtmlAttributes": "none",
+    "sortTailwindcssClasses": false
+}

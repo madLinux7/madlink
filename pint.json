@@ -1,0 +1,19 @@
+{
+    "preset": "laravel",
+    "rules": {
+        "native_function_invocation": {
+            "include": ["@compiler_optimized"],
+            "scope": "namespaced",
+            "strict": true
+        },
+        "global_namespace_import": {
+            "import_functions": false,
+            "import_constants": false,
+            "import_classes": true
+        },
+        "ordered_imports": {
+            "imports_order": ["function", "class", "const"],
+            "sort_algorithm": "alpha"
+        }
+    }
+}

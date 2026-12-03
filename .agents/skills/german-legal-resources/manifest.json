@@ -1,0 +1,295 @@
+{
+  "repository": "Klotzkette/claude-fuer-deutsches-recht",
+  "commit": "2ba73edecf42e589980214a0b82febb13ece1068",
+  "selection": {
+    "datenschutzrecht": [
+      "anwendungsfall-triage",
+      "avv-pruefung",
+      "richtlinien-monitor"
+    ],
+    "ecommerce-recht": [
+      "impressum-ddg-influencer-affiliate",
+      "datenschutzerklaerung-tracking-digitale"
+    ],
+    "softwarerecht-de-eu-us": [
+      "gpl-agpl",
+      "open-source-in-saas",
+      "open-source-urheberrecht-und-lizenzkette"
+    ],
+    "dsa-dma-digitalregulierung": [
+      "dsa-pflichten-pyramide-uebersicht"
+    ],
+    "barrierefreiheit-web-checker": [
+      "scope-bfsg-screenreader-semantik-abnahme",
+      "tastatur-fokus-ueberwachungsstelle",
+      "screenreader-semantik-aria",
+      "automatisierter-audit-axe-lighthouse"
+    ],
+    "zitierweise-deutsches-recht": [
+      "zitierweise-anwenden"
+    ]
+  },
+  "files": [
+    {
+      "upstream_path": "datenschutzrecht/skills/anwendungsfall-triage/SKILL.md",
+      "local_path": "anwendungsfall-triage/SKILL.md",
+      "upstream_sha256": "fe7ef6c92a1c318c6718128072a2a565ca52be55c8938383b086f833c13d556c",
+      "installed_sha256": "82584c9d9a8bdf41478ea1ef012245f578a6522d497b3ea30bd6adfa5bd5e7d3"
+    },
+    {
+      "upstream_path": "datenschutzrecht/skills/avv-pruefung/SKILL.md",
+      "local_path": "avv-pruefung/SKILL.md",
+      "upstream_sha256": "9e42727c551e059db49fb454ffcad4bf48c5b0d450f0b82ad31c2388770b96a2",
+      "installed_sha256": "f6c304d9d56c2cfbc3cb09e5d5363df9b137e2298145607a2c3abefefcb63bc8"
+    },
+    {
+      "upstream_path": "datenschutzrecht/skills/richtlinien-monitor/SKILL.md",
+      "local_path": "richtlinien-monitor/SKILL.md",
+      "upstream_sha256": "c07e79c84ab46710acc8f023090ef9d674b1b24635c39cd5467617e55e4b383d",
+      "installed_sha256": "9eb30d5173b2d195d458fea7bd088c902ca1b1e5263bc209889e1e4ea235dac9"
+    },
+    {
+      "upstream_path": "ecommerce-recht/skills/impressum-ddg-influencer-affiliate/SKILL.md",
+      "local_path": "impressum-ddg-influencer-affiliate/SKILL.md",
+      "upstream_sha256": "df73fd31b0b4207cb7e954d239a8a271fea3d8292a4f7bf22a7a93fd6cc55e9b",
+      "installed_sha256": "9b40ea6141bc6b83d450522b70d6c113cb7ee64884736dc370abbe14579d6221"
+    },
+    {
+      "upstream_path": "ecommerce-recht/skills/datenschutzerklaerung-tracking-digitale/SKILL.md",
+      "local_path": "datenschutzerklaerung-tracking-digitale/SKILL.md",
+      "upstream_sha256": "12c95420669cfb52e0a70914e2747454e3fdfbe3e4e8fd04f333a4d7aef2eb85",
+      "installed_sha256": "1432b10d5fb99fa916e9aa76c1bdaf36ddebfe4b8071b6582e9ededcb5c0a8ed"
+    },
+    {
+      "upstream_path": "softwarerecht-de-eu-us/skills/gpl-agpl/SKILL.md",
+      "local_path": "gpl-agpl/SKILL.md",
+      "upstream_sha256": "cb63f8849358fc629737756a74e78cddbb4da1f880ab783b71754f63eec25004",
+      "installed_sha256": "535228094baa8d8be8f532a4f6ff42b9eac234dcd23011d7d978e12ad78afcf0"
+    },
+    {
+      "upstream_path": "softwarerecht-de-eu-us/skills/open-source-in-saas/SKILL.md",
+      "local_path": "open-source-in-saas/SKILL.md",
+      "upstream_sha256": "dbc91065c3f2dce1c4a27b49e38ab9551c0be625df012ac7e1abbf314042003c",
+      "installed_sha256": "45b951826f7e80f44f901680ef0643d2c3ca6d3bb6d8d7f8b292380191744c2c"
+    },
+    {
+      "upstream_path": "softwarerecht-de-eu-us/skills/open-source-urheberrecht-und-lizenzkette/SKILL.md",
+      "local_path": "open-source-urheberrecht-und-lizenzkette/SKILL.md",
+      "upstream_sha256": "4224555179c2ff43c2ae3892618bff96fac71fa307254e39453816313f998ad3",
+      "installed_sha256": "f4e1f00be7409a82ea2474baf572418e1fa4b1067c18fed7cfa1c3c6d1677026"
+    },
+    {
+      "upstream_path": "dsa-dma-digitalregulierung/skills/dsa-pflichten-pyramide-uebersicht/SKILL.md",
+      "local_path": "dsa-pflichten-pyramide-uebersicht/SKILL.md",
+      "upstream_sha256": "dcf9d539616a3084e82d5bd764f157089d1f8b70e60197f72de62a71eb053a83",
+      "installed_sha256": "263a4869a02d7b62d89ad34a3d763b595798ac3b606afb107aff18cbe1e54624"
+    },
+    {
+      "upstream_path": "barrierefreiheit-web-checker/skills/scope-bfsg-screenreader-semantik-abnahme/SKILL.md",
+      "local_path": "scope-bfsg-screenreader-semantik-abnahme/SKILL.md",
+      "upstream_sha256": "6d6625eb433cb10be95c13b0ade8012c7c282726804becfcfcde8539fffcf22c",
+      "installed_sha256": "a3649678e3d64afe37bf573a65b21a35930c4c47abfa76071c3511433c044dd4"
+    },
+    {
+      "upstream_path": "barrierefreiheit-web-checker/skills/tastatur-fokus-ueberwachungsstelle/SKILL.md",
+      "local_path": "tastatur-fokus-ueberwachungsstelle/SKILL.md",
+      "upstream_sha256": "65e377dd7f348fec108ab95f8657ef7c36a3469d91ee76a68f57861249d9ee5c",
+      "installed_sha256": "65e377dd7f348fec108ab95f8657ef7c36a3469d91ee76a68f57861249d9ee5c"
+    },
+    {
+      "upstream_path": "barrierefreiheit-web-checker/skills/screenreader-semantik-aria/SKILL.md",
+      "local_path": "screenreader-semantik-aria/SKILL.md",
+      "upstream_sha256": "22f48a60bef1d7dbf2e5b6045cd507f6248fce72e26b3c77d67580b08167d9d9",
+      "installed_sha256": "22f48a60bef1d7dbf2e5b6045cd507f6248fce72e26b3c77d67580b08167d9d9"
+    },
+    {
+      "upstream_path": "barrierefreiheit-web-checker/skills/automatisierter-audit-axe-lighthouse/SKILL.md",
+      "local_path": "automatisierter-audit-axe-lighthouse/SKILL.md",
+      "upstream_sha256": "4615f6d6b57ca18601c319c78bdcb8e212d056a0a8f8c5a0c03c6726075b91ae",
+      "installed_sha256": "4615f6d6b57ca18601c319c78bdcb8e212d056a0a8f8c5a0c03c6726075b91ae"
+    },
+    {
+      "upstream_path": "zitierweise-deutsches-recht/skills/zitierweise-anwenden/SKILL.md",
+      "local_path": "zitierweise-anwenden/SKILL.md",
+      "upstream_sha256": "85c60594f56cc6507cbc5676e98db6dff7146330eea76b14207293b7836495f3",
+      "installed_sha256": "5f8a75d4206b04f118c0fc288e45d95826ae8ef1eeb07a0ce24276b5af2587ac"
+    },
+    {
+      "upstream_path": "NOTICE",
+      "local_path": "german-legal-resources/NOTICE",
+      "upstream_sha256": "86ded55769173d26eb07e9773dd77f8f66b5a620dd457229296448568f8f82c8",
+      "installed_sha256": "86ded55769173d26eb07e9773dd77f8f66b5a620dd457229296448568f8f82c8"
+    },
+    {
+      "upstream_path": "LICENSE-APACHE",
+      "local_path": "german-legal-resources/LICENSE-APACHE",
+      "upstream_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "installed_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "upstream_path": "LICENSE-MIT",
+      "local_path": "german-legal-resources/LICENSE-MIT",
+      "upstream_sha256": "65dbd250618f724dfd33cb65de10171f6729db5c4cf86e7d8345bb892e9cf374",
+      "installed_sha256": "65dbd250618f724dfd33cb65de10171f6729db5c4cf86e7d8345bb892e9cf374"
+    },
+    {
+      "upstream_path": "LICENSE",
+      "local_path": "german-legal-resources/LICENSE",
+      "upstream_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "installed_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "upstream_path": "references/anwalts-dashboard-konvention.md",
+      "local_path": "german-legal-resources/references/anwalts-dashboard-konvention.md",
+      "upstream_sha256": "ab7128ff0258dbf0f9c700576cd1457c9f02b54aab8fc1bd3f668d22f3487746",
+      "installed_sha256": "07236bd3a589156003386d39c42aa999fa2d1789d61dcba7ea0792628d484cb9"
+    },
+    {
+      "upstream_path": "references/company-profile-template.md",
+      "local_path": "german-legal-resources/references/company-profile-template.md",
+      "upstream_sha256": "422dca59263738ad07135d15ddf8553829153952658425605de5ef3112e38935",
+      "installed_sha256": "422dca59263738ad07135d15ddf8553829153952658425605de5ef3112e38935"
+    },
+    {
+      "upstream_path": "references/dashboard-template.md",
+      "local_path": "german-legal-resources/references/dashboard-template.md",
+      "upstream_sha256": "6a308dc530bbabd3ca82b3bf5847ebc9775a430d4f00eec72d3b3512e0a5e2b3",
+      "installed_sha256": "6a308dc530bbabd3ca82b3bf5847ebc9775a430d4f00eec72d3b3512e0a5e2b3"
+    },
+    {
+      "upstream_path": "references/digitaler-omnibus-2026.md",
+      "local_path": "german-legal-resources/references/digitaler-omnibus-2026.md",
+      "upstream_sha256": "1b6a2d26c374bb4ce114794b1848523547e3f4895154a1f9075d8d3b848efe8d",
+      "installed_sha256": "1b6a2d26c374bb4ce114794b1848523547e3f4895154a1f9075d8d3b848efe8d"
+    },
+    {
+      "upstream_path": "references/ki-verordnung-rechtsstand-2026-10-09.md",
+      "local_path": "german-legal-resources/references/ki-verordnung-rechtsstand-2026-10-09.md",
+      "upstream_sha256": "e0ae63d00a1e6ae9fc5f2fae0c791b94d4d1ea52767d1b641231c877107753c2",
+      "installed_sha256": "01ba06107c285e7e78d8782bc95fbb29e2a9216e0b826112f10c51aeefe5bc80"
+    },
+    {
+      "upstream_path": "references/leitentscheidungen-anker.md",
+      "local_path": "german-legal-resources/references/leitentscheidungen-anker.md",
+      "upstream_sha256": "9f25b37bd20d0fb68e0e48ad11dcd0056c45044b78f7732c4dc0d16d54a7bb79",
+      "installed_sha256": "0470008a85a415e076ed3082a685852c161dd824e7ab080b9e017ec8fc62dc0f"
+    },
+    {
+      "upstream_path": "references/methodik-buergerliches-recht.md",
+      "local_path": "german-legal-resources/references/methodik-buergerliches-recht.md",
+      "upstream_sha256": "dc2fee2511c564500ad41e1473bb836ea81a5d4eb8225512e0e2eb56c91c6482",
+      "installed_sha256": "95ceb9e03847cf6a9b708c3fdb7bf27eb12cde1e79c10bdf6c809731bb408636"
+    },
+    {
+      "upstream_path": "references/quellenhygiene.md",
+      "local_path": "german-legal-resources/references/quellenhygiene.md",
+      "upstream_sha256": "bb4bdcba0e19d7f8780f7b056121102295b4c7c4a43acd46d42116284de5e561",
+      "installed_sha256": "6da2ff70033f283f9f143fe8784ab55648741f6f3ef1d973e7763c30a056eed1"
+    },
+    {
+      "upstream_path": "references/rechtsgebiete-uebersicht.md",
+      "local_path": "german-legal-resources/references/rechtsgebiete-uebersicht.md",
+      "upstream_sha256": "a571edc8bc3f6d3e5f95b52838d992e785b93ce058b398ea55eb3dcae7660d2f",
+      "installed_sha256": "92fc88912d67d1c951af162643c09b720300fd3d05fa478a41089b37a212bb61"
+    },
+    {
+      "upstream_path": "references/zitierweise.md",
+      "local_path": "german-legal-resources/references/zitierweise.md",
+      "upstream_sha256": "134a0dd88187582587142f592497ca0d08f55a3d2b9b6dad8ccb91ea23ef7c9e",
+      "installed_sha256": "134a0dd88187582587142f592497ca0d08f55a3d2b9b6dad8ccb91ea23ef7c9e"
+    },
+    {
+      "upstream_path": "zitierweise-deutsches-recht/references/zitierweise.md",
+      "local_path": "german-legal-resources/zitierweise-deutsches-recht/references/zitierweise.md",
+      "upstream_sha256": "134a0dd88187582587142f592497ca0d08f55a3d2b9b6dad8ccb91ea23ef7c9e",
+      "installed_sha256": "134a0dd88187582587142f592497ca0d08f55a3d2b9b6dad8ccb91ea23ef7c9e"
+    },
+    {
+      "upstream_path": "barrierefreiheit-web-checker/references/rechtsstand-mai-2026.md",
+      "local_path": "german-legal-resources/barrierefreiheit-web-checker/references/rechtsstand-mai-2026.md",
+      "upstream_sha256": "85c775a6c52b24e9b0bf085b2da69b5e103090cadab7a206a17389a2d04da2dc",
+      "installed_sha256": "85c775a6c52b24e9b0bf085b2da69b5e103090cadab7a206a17389a2d04da2dc"
+    },
+    {
+      "upstream_path": "dsa-dma-digitalregulierung/references/ki-normen-und-fallpruefung.md",
+      "local_path": "german-legal-resources/dsa-dma-digitalregulierung/references/ki-normen-und-fallpruefung.md",
+      "upstream_sha256": "c258fee6e5ffbff958630d1434f5c1a639530f8267378e5633863f3710fd3af9",
+      "installed_sha256": "38f978c249752fd9f68b905fbf9d4a370eab4c101ebc34d94de60bb292c64f40"
+    },
+    {
+      "upstream_path": "softwarerecht-de-eu-us/references/QUELLEN.md",
+      "local_path": "german-legal-resources/softwarerecht-de-eu-us/references/QUELLEN.md",
+      "upstream_sha256": "f8d2e0c049255a2d3de3187b157792ed81af082bb8dd0585663241d7b299c174",
+      "installed_sha256": "f8d2e0c049255a2d3de3187b157792ed81af082bb8dd0585663241d7b299c174"
+    },
+    {
+      "upstream_path": "softwarerecht-de-eu-us/references/ki-normen-und-fallpruefung.md",
+      "local_path": "german-legal-resources/softwarerecht-de-eu-us/references/ki-normen-und-fallpruefung.md",
+      "upstream_sha256": "92c324af52d64139e0425d16183a1bdc59bb2a78c71c64b766b30696097416ee",
+      "installed_sha256": "39c249a3f9fdc3fc7873c433c23e824e76150baa6e59488fb95e8cb9bf8fd351"
+    },
+    {
+      "upstream_path": "ecommerce-recht/references/QUELLEN.md",
+      "local_path": "german-legal-resources/ecommerce-recht/references/QUELLEN.md",
+      "upstream_sha256": "2e8522908fc232c88291ffa01cedba3cb4c5ccb396f275a8c1f62ef9155e2a0f",
+      "installed_sha256": "2e8522908fc232c88291ffa01cedba3cb4c5ccb396f275a8c1f62ef9155e2a0f"
+    },
+    {
+      "upstream_path": "ecommerce-recht/references/ki-normen-und-fallpruefung.md",
+      "local_path": "german-legal-resources/ecommerce-recht/references/ki-normen-und-fallpruefung.md",
+      "upstream_sha256": "f961967cc4adc5805a0c1211f15a87a20cc39906e8c6fa7e78c7f1045ba1a12f",
+      "installed_sha256": "81be141fcbffb51d54a08e8bfc831b975472ab9f7e4fae066c3488cabab7aa28"
+    },
+    {
+      "upstream_path": "datenschutzrecht/references/currency-watch.md",
+      "local_path": "german-legal-resources/datenschutzrecht/references/currency-watch.md",
+      "upstream_sha256": "5b7d264772f03d5373ca6155c16ef4263c4eb4724874384aad858210af6de8e0",
+      "installed_sha256": "5b7d264772f03d5373ca6155c16ef4263c4eb4724874384aad858210af6de8e0"
+    },
+    {
+      "upstream_path": "datenschutzrecht/references/digitaler-omnibus-2026.md",
+      "local_path": "german-legal-resources/datenschutzrecht/references/digitaler-omnibus-2026.md",
+      "upstream_sha256": "1b6a2d26c374bb4ce114794b1848523547e3f4895154a1f9075d8d3b848efe8d",
+      "installed_sha256": "1b6a2d26c374bb4ce114794b1848523547e3f4895154a1f9075d8d3b848efe8d"
+    },
+    {
+      "upstream_path": "datenschutzrecht/references/fanpage-entscheidung-quellenpruefung.md",
+      "local_path": "german-legal-resources/datenschutzrecht/references/fanpage-entscheidung-quellenpruefung.md",
+      "upstream_sha256": "3034fc2cb9e1c621e8f8cdc900bd271be26a0bc5c4db9d8a56ffbc6bd2bb7a00",
+      "installed_sha256": "3034fc2cb9e1c621e8f8cdc900bd271be26a0bc5c4db9d8a56ffbc6bd2bb7a00"
+    },
+    {
+      "upstream_path": "datenschutzrecht/references/ki-normen-und-fallpruefung.md",
+      "local_path": "german-legal-resources/datenschutzrecht/references/ki-normen-und-fallpruefung.md",
+      "upstream_sha256": "6212c4a3b1dd9c3e85d5ca3d7ea538837e42f49ec87191d329a07f5247daea84",
+      "installed_sha256": "9b4fca7399c9afadb464c4a49eeed9dd6d5effacfc9511b744e507226cc8eacb"
+    },
+    {
+      "upstream_path": "datenschutzrecht/references/schufa-insolvenzdaten.md",
+      "local_path": "german-legal-resources/datenschutzrecht/references/schufa-insolvenzdaten.md",
+      "upstream_sha256": "8a4a5ce71e5a835b9c827168599140ebe12a4e7a90c9518e996304769202b610",
+      "installed_sha256": "8a4a5ce71e5a835b9c827168599140ebe12a4e7a90c9518e996304769202b610"
+    },
+    {
+      "upstream_path": "datenschutzrecht/references/urteilsdatenbanken-medienprivileg.md",
+      "local_path": "german-legal-resources/datenschutzrecht/references/urteilsdatenbanken-medienprivileg.md",
+      "upstream_sha256": "1f9d9e9a3726f03d806e22c90ad53d74df60a0856e89eb652cd66f5d20d6fad7",
+      "installed_sha256": "1f9d9e9a3726f03d806e22c90ad53d74df60a0856e89eb652cd66f5d20d6fad7"
+    },
+    {
+      "upstream_path": "datenschutzrecht/references/zitierweise.md",
+      "local_path": "german-legal-resources/datenschutzrecht/references/zitierweise.md",
+      "upstream_sha256": "134a0dd88187582587142f592497ca0d08f55a3d2b9b6dad8ccb91ea23ef7c9e",
+      "installed_sha256": "134a0dd88187582587142f592497ca0d08f55a3d2b9b6dad8ccb91ea23ef7c9e"
+    }
+  ],
+  "local_corrections": {
+    "date": "2026-11-05",
+    "description": "Repair code-span and root-relative references; correct DDG/BFSG source anchors; clarify privacy/tracking and DSA scope.",
+    "legal_sources": [
+      "https://www.gesetze-im-internet.de/ddg/__33.html",
+      "https://www.gesetze-im-internet.de/bfsg/__2.html",
+      "https://www.gesetze-im-internet.de/bfsg/__3.html"
+    ]
+  }
+}

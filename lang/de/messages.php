@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'theme_unavailable' => 'Das gewählte Theme ist nicht mehr verfügbar. Wähle ein anderes Theme; deine übrigen Änderungen bleiben erhalten.',
+    'app_name' => 'madlink',
+    'login' => 'Anmelden',
+    'logout' => 'Abmelden',
+    'save' => 'Speichern',
+    'cancel' => 'Abbrechen',
+    'delete' => 'Löschen',
+    'edit' => 'Bearbeiten',
+    'profile' => 'Profil',
+    'links' => 'Links',
+    'analytics' => 'Statistiken',
+    'theme' => 'Design',
+    'settings' => 'Einstellungen',
+    'add_link' => 'Link hinzufügen',
+    'page_title' => 'Seitentitel',
+    'bio' => 'Bio',
+    'published' => 'Veröffentlicht',
+    'unpublished' => 'Nicht veröffentlicht',
+    'drag_to_reorder' => 'Ziehen zum Sortieren',
+    'preview' => 'Vorschau',
+    'custom_css' => 'Eigenes CSS',
+    'gradient' => 'Farbverlauf',
+    'social_links' => 'Social Links',
+    'seo_settings' => 'SEO-Einstellungen',
+    'image_upload' => 'Bild hochladen',
+    'image_remove' => 'Bild entfernen',
+    'schedule' => 'Zeitplan',
+    'visible' => 'Sichtbar',
+    'hidden' => 'Versteckt',
+];

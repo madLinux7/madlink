@@ -1,0 +1,55 @@
+# Concepts
+
+Shared domain vocabulary for this project — entities, named processes, and status concepts with project-specific meaning. Seeded with core domain vocabulary, then accretes as ce-compound and ce-compound-refresh process learnings; direct edits are fine. Glossary only, not a spec or catch-all.
+
+## Themes
+
+### Theme package
+
+A theme package is the installable presentation code and metadata that define how a madlink public page renders, identified by a stable slug and a positive integer theme version.
+
+It declares its supported theme contract and earliest compatible madlink release; the slug alone determines the theme prefix.
+
+### Theme catalog
+
+The theme catalog is the published set of official and community theme versions, each binding a theme package's slug and integer `theme_version` to a repository and exact source commit.
+
+Published version assignments are immutable, including after removal from the catalog; the highest listed integer is the current version for that theme.
+
+### Pre-release theme reset
+
+A pre-release theme reset is an explicitly owner-authorized replacement of theme packages under their existing integer versions, coordinated across catalog history, checker provenance, and every affected controlled, unpublished installation.
+
+It is an exception to normal version immutability and does not authorize future resets or replacement on uncoordinated installations.
+
+### Core theme
+
+A core theme is a theme package that madlink requires to be installed, with its slug and source repository reserved by the application.
+
+Startup restores missing core themes, leaves valid installed packages unchanged, and preserves invalid packages while reporting failure.
+
+### Official
+
+Official is the origin classification for an intact package from the official theme catalog, or a core theme declaring its designated repository.
+
+Official origin does not establish that installed files match a catalog commit; that is the separate Verified status.
+
+### Verified
+
+Verified means an installed theme package's complete file inventory matches the exact commit assigned to its repository, slug, and `theme_version` in the instance's last successfully checked theme catalog.
+
+An older version can remain Verified while listed. Removing its catalog entry removes Verified without deleting the installed package, and changing page design settings does not change package verification. Verification can be historical when the catalog has not been refreshed successfully or recently.
+
+## Page access
+
+### Page access grant
+
+A page access grant gives one employee of an account a separate access level (none, read or write) for each area of one page: profile, design, links, support, analytics and media.
+
+A grant also says whether the employee may change the page's address. Account owners and superadmins need no grant. Read allows viewing an area; write also allows changing it. Media write lets an employee upload and delete media library files and place them in the page's media slots; viewing the library needs only media read.
+
+### Media slot
+
+A media slot is one position on a page where a media library file is displayed: the profile image, the background, the share image, or the thumbnail of one link.
+
+Assigning, replacing or removing the file in a slot requires media write on that page, whichever part of the page the request otherwise edits. The one exception: a profile writer may remove the share image, because the search settings remove it as part of the profile text. Each filled slot is recorded as a usage of its media file; a theme that uses the profile image as background records that as a further usage of the same file, not as a slot of its own.

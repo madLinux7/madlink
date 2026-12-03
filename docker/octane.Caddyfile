@@ -1,0 +1,84 @@
+{
+	{$CADDY_GLOBAL_OPTIONS}
+
+	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	frankenphp {
+		worker {
+			file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+			{$CADDY_SERVER_WORKER_DIRECTIVE}
+			{$CADDY_SERVER_WATCH_DIRECTIVES}
+		}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$CADDY_SERVER_SERVER_NAME} {
+	log {
+		level {$CADDY_SERVER_LOG_LEVEL}
+
+		format filter {
+			wrap {$CADDY_SERVER_LOGGER}
+			fields {
+				uri query {
+					replace authorization REDACTED
+				}
+			}
+		}
+	}
+
+	# Responses must not name the server software.
+	header -Server
+
+	route {
+		root * "{$APP_PUBLIC_PATH}"
+		encode zstd br gzip
+
+		@privateUploads path /storage/uploads/profiles/* /storage/uploads/backgrounds/* /storage/uploads/thumbnails/*
+		respond @privateUploads 404
+
+		@executableUpload path_regexp (?i)^/storage/.*\.(php[0-9]?|phtml|phar)(/.*)?$
+		respond @executableUpload 404
+
+		@uploadedGif path_regexp (?i)^/storage/.*\.gif$
+		header @uploadedGif >Content-Type image/gif
+
+		@uploadedIcon path_regexp (?i)^/storage/.*\.ico$
+		header @uploadedIcon >Content-Type image/x-icon
+
+		@uploadedJpeg path_regexp (?i)^/storage/.*\.jpe?g$
+		header @uploadedJpeg >Content-Type image/jpeg
+
+		@uploadedMp4 path_regexp (?i)^/storage/.*\.mp4$
+		header @uploadedMp4 >Content-Type video/mp4
+
+		@uploadedPng path_regexp (?i)^/storage/.*\.png$
+		header @uploadedPng >Content-Type image/png
+
+		@uploadedSvg path_regexp (?i)^/storage/.*\.svg$
+		header @uploadedSvg >Content-Type image/svg+xml
+
+		@uploadedWebm path_regexp (?i)^/storage/.*\.webm$
+		header @uploadedWebm >Content-Type video/webm
+
+		@uploadedWebp path_regexp (?i)^/storage/.*\.webp$
+		header @uploadedWebp >Content-Type image/webp
+
+		@unknownUpload expression `{path}.startsWith('/storage/') && !path_regexp('(?i)\\.(gif|ico|jpe?g|mp4|png|svg|webm|webp)$')`
+		header @unknownUpload {
+			>Content-Disposition attachment
+			>Content-Type application/octet-stream
+		}
+
+		header /storage/* >X-Content-Type-Options nosniff
+
+		{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+		php_server {
+			index frankenphp-worker.php
+			try_files {path} frankenphp-worker.php
+			resolve_root_symlink
+		}
+	}
+}

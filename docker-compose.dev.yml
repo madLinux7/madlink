@@ -1,0 +1,23 @@
+services:
+  app:
+    container_name: madlink-dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+      args:
+        FEATURE_SCRAPER: "true"
+    ports:
+      - "${PORTS:-8080}:8080"
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - ./database:/data
+    environment:
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      APP_URL: "http://localhost:${PORTS:-8080}"
+      DB_DATABASE: /data/database.sqlite
+      MADLINK_PHP_UPLOAD_MAX_FILESIZE: "${MADLINK_PHP_UPLOAD_MAX_FILESIZE:-64M}"
+      MADLINK_PHP_POST_MAX_SIZE: "${MADLINK_PHP_POST_MAX_SIZE:-65M}"
+      CONTAINER_RUNTIME_USER: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"

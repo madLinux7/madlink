@@ -1,0 +1,85 @@
+#:schema https://mago.carthage.software/1.59.0/schema.json
+# Laravel-optimized mago.toml by github.com/madLinux7
+# For full documentation, see https://mago.carthage.software/1.59.0/en/tools/overview/
+version = "1"
+php-version = "8.5.0"
+
+[source]
+workspace = "."
+paths = ["app/", "database/factories/", "database/seeders/", "tests/"]
+includes = ["vendor"]
+excludes = []
+
+[source.glob]
+literal-separator = true
+
+[formatter]
+preset = "pint"
+sort-uses = true
+separate-use-types = true # blank line between function and class imports
+expand-use-groups = true
+
+[linter]
+integrations = ["laravel", "phpunit"]
+
+[linter.rules]
+## Usually, keep ambiguous-function-call disabled.
+## Pint's native_function_invocation->include->@compiler_optimized scope handles useful invocations reliably.
+## Mago tends to mark false positives like Laravel's app container instance wrapper
+## Try and see for yourself. If it's too much just disable again to make mago shut up.
+ambiguous-function-call = { enabled = false }
+# ambiguous-function-call = { enabled = true, level = "Warning"}
+
+## Important for Laravel standardization compliance
+
+## Personal preference
+final-controller = { enabled = true }
+prefer-early-continue = { enabled = false }
+
+## code complexity/maintainability thresholds
+cyclomatic-complexity = { enabled = true, threshold = 17, exclude = ["tests/"]}
+halstead = { effort-threshold = 7000, volume-threshold = 1037 }
+kan-defect = { enabled = true, threshold = 1.7 }
+
+excessive-parameter-list = {enabled = true, threshold = 7 }
+literal-named-argument = { enabled = false }
+
+no-assign-in-condition ={ enabled = false }
+no-boolean-flag-parameter = { enabled = false }
+no-else-clause = { enabled = false, exclude = ["tests/"]}
+no-empty = { enabled = false }
+no-isset = { enabled = false }
+no-literal-password = { enabled = true, exclude = ["tests/", "database/seeders/"]}
+no-shorthand-ternary = { enabled = false }
+
+too-many-methods = { enabled = true, threshold = 17, exclude = [
+    "tests/",
+    "app/Policies/",
+    "app/Models/",
+    "app/Services/",
+    "app/Http/Controllers/"
+    ]}
+
+## Important for Laravel standardization compliance
+assertion-style = { style = "this"}
+prefer-static-closure = { enabled = false }
+
+[analyzer]
+plugins = []
+find-unused-definitions = true
+find-unused-expressions = true
+analyze-dead-code = true
+memoize-properties = true
+check-throws = true
+check-dead-catch = true
+unchecked-exceptions = ["Error", "LogicException"]
+unchecked-exception-classes = []
+check-missing-override = true
+find-unused-parameters = true
+strict-array-index-existence = true
+strict-list-index-checks = true
+allow-array-truthy-operand = true
+allow-operator-overloading = false
+no-boolean-literal-comparison = false
+check-missing-type-hints = true
+register-super-globals = true

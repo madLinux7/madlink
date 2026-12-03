@@ -1,0 +1,21 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite",
+        "format:blade": "blade-formatter --write",
+        "format:blade:check": "blade-formatter --check-formatted"
+    },
+    "devDependencies": {
+        "blade-formatter": "^1.44.6",
+        "laravel-vite-plugin": "^3.2.1",
+        "vite": "^8.4.0"
+    },
+    "dependencies": {
+        "alpinejs": "^3.17.5"
+    },
+    "resolutions": {
+        "rolldown": "1.0.1"
+    }
+}

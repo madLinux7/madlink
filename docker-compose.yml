@@ -1,0 +1,76 @@
+name: madlink
+
+services:
+  app:
+    image: ${MADLINK_IMAGE:-madlink:latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        FEATURE_SCRAPER: ${FEATURE_SCRAPER:-false}
+    env_file:
+      - path: ${MADLINK_ENV_FILE:-.env}
+        required: true
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORTS:-8081}:8080"
+    volumes:
+      - type: bind
+        source: ${MADLINK_ENV_FILE:-.env}
+        target: /run/madlink.env
+        bind:
+          create_host_path: false
+      - madlink_data:/data
+      - madlink_themes:/app/themes
+    mem_limit: 1024m
+    cpus: 2.0
+    pids_limit: 512
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          php -r "exit(@file_get_contents('http://127.0.0.1:8080/api/v1/health') === false ? 1 : 0);"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+  caddy:
+    profiles:
+      - standalone
+    image: caddy:2-alpine
+    env_file:
+      - path: ${MADLINK_ENV_FILE:-.env}
+        required: true
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  madlink_data:
+  madlink_themes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,112 @@
+.privacy-policy,
+.legal-imprint {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.privacy-policy p,
+.legal-imprint p {
+    margin: 0 0 16px;
+}
+
+.legal-imprint a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.legal-imprint__additional {
+    margin: 12px 0 16px;
+}
+
+.legal-imprint__divider {
+    margin: 16px 0;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.privacy-policy {
+    container-type: inline-size;
+}
+
+.privacy-policy .privacy-policy__section-title {
+    margin: 32px 0 12px;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.privacy-policy > .privacy-policy__section-title:first-child {
+    margin-top: 0;
+}
+
+.privacy-policy .privacy-category {
+    margin: 24px 0;
+}
+
+.privacy-policy .privacy-category__title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.privacy-policy h4 {
+    margin: 20px 0 8px;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.privacy-policy .privacy-service {
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 16px;
+    border: 1px solid var(--privacy-border, currentColor);
+    border-radius: 10px;
+}
+
+.privacy-policy .privacy-service__title {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.privacy-policy .privacy-service__details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+}
+
+.privacy-service__details dt {
+    min-width: 0;
+    margin: 0 0 2px;
+    color: var(--privacy-label, currentColor);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.privacy-service__details dd {
+    min-width: 0;
+    margin: 0 0 14px;
+    font-weight: 400;
+}
+
+.privacy-service__details dd:last-child {
+    margin-bottom: 0;
+}
+
+@container (min-width: 560px) {
+    .privacy-policy .privacy-service__details {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 12px 24px;
+        align-items: baseline;
+    }
+
+    .privacy-service__details dt,
+    .privacy-service__details dd {
+        margin: 0;
+    }
+}

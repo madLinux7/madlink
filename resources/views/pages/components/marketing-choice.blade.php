@@ -1,0 +1,19 @@
+<p>{{ $locale === 'de'
+    ? 'Wir nutzen keine Cookies, legen kein biometrisches Profil von dir an und verfolgen dich nicht quer durchs Internet. Dafür würden wir gerne die UTM-Parameter (utm_source, utm_medium, utm_campaign, utm_term, utm_content ) lesen, um das Interesse unserer Besucher besser nachvollziehen zu können. Diese Zustimmung gilt für alle '.rtrim(config('app.url'), '/').'/* Seiten'
+    : 'We use no cookies, create no biometric profile of you, and do not track you across the internet. However, we would like to read UTM parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content) in order to better understand our visitors’ interests. This consent applies to all '.rtrim(config('app.url'), '/').'/* pages.' }}</p>
+<label class="marketing-option">
+    <input type="checkbox" x-model="statistics">
+    <span>{{ $locale === 'de' ? 'UTM-Parameter für interne Statistiken auswerten' : 'Use UTM parameters for internal statistics' }}</span>
+</label>
+<label class="marketing-option">
+    <input type="checkbox" x-model="forwarding">
+    <span>{{ $locale === 'de' ? 'UTM-Parameter an angeklickte Linkziele weitergeben' : 'Forward UTM parameters to clicked link destinations' }}</span>
+</label>
+<p class="marketing-note">{{ $locale === 'de'
+    ? 'Über „Marketing Präferenzen“ kannst du deine Einstellungen jederzeit jederzeit ändern oder für die Zukunft widerrufen.'
+    : 'Change or withdraw your choices for future processing at any time under “Marketing preferences”.' }}</p>
+<div class="marketing-actions">
+    <button type="button" class="marketing-accept" @click="saveChoice('all')">{{ $locale === 'de' ? 'Allem zustimmen' : 'Accept all' }}</button>
+    <button type="button" @click="saveChoice('selected')">{{ $locale === 'de' ? 'Ausgewähltem zustimmen' : 'Accept selected' }}</button>
+    <button type="button" @click="saveChoice('none')">{{ $locale === 'de' ? 'Alles ablehnen' : 'Reject all' }}</button>
+</div>

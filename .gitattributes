@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+
+# Preserve the original bytes of redistributed license notices.
+LICENSE -text -whitespace
+resources/licenses/texts/*.txt -text -whitespace
+resources/views/pages/themes/*/LICENSE -text -whitespace

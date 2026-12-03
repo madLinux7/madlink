@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\Invitation;
+use App\Models\Media;
+use App\Models\Page;
+use App\Models\TemporaryAsset;
+use App\Models\User;
+
+class AccountDeletionService
+{
+    /** @return array<string, mixed> */
+    public function preview(User $account): array
+    {
+        $blockers = $account->isAccountOwner()
+            ? [
+                'pages' => Page::withoutGlobalScopes()
+                    ->where('owner_user_id', $account->id)
+                    ->orderBy('id')
+                    ->get(['id', 'slug', 'title'])
+                    ->toArray(),
+                'media' => Media::query()
+                    ->where('account_owner_id', $account->id)
+                    ->orderBy('id')
+                    ->get(['id', 'display_name', 'bytes'])
+                    ->toArray(),
+                'employees' => $account
+                    ->employees()
+                    ->orderBy('id')
+                    ->get(['id', 'name', 'email', 'is_active'])
+                    ->toArray(),
+                'invitations' => Invitation::query()
+                    ->where('account_owner_id', $account->id)
+                    ->whereNull('accepted_at')
+                    ->whereNull('revoked_at')
+                    ->orderBy('id')
+                    ->get(['id', 'email', 'expires_at'])
+                    ->toArray(),
+                'drafts' => TemporaryAsset::query()
+                    ->where('account_owner_id', $account->id)
+                    ->orderBy('id')
+                    ->get(['id', 'page_id', 'kind', 'original_name', 'expires_at'])
+                    ->toArray(),
+            ] : [];
+
+        return [
+            'allowed' =>
+                ! $account->isSuperadmin() && collect($blockers)->every(fn (array $items): bool => $items === []),
+            'blockers' => $blockers,
+        ];
+    }
+}
