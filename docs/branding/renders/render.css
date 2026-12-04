@@ -1,0 +1,35 @@
+/* Shared by the four render pages in this directory. Lengths are CSS px; the pages are rendered at 2x. */
+@font-face { font-family: Quantico; font-weight: 700; src: url("../../../public/fonts/Quantico/Quantico-Bold.woff2") }
+@font-face { font-family: Quantico; font-weight: 700; font-style: italic; src: url("../../../public/fonts/Quantico/Quantico-BoldItalic.woff2") }
+* { box-sizing: border-box }
+html, body { margin: 0; overflow: hidden }
+
+/* Brand background, same as ../brand_bg.html */
+body {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background: radial-gradient(ellipse at 2% 0%, #8d173e 0%, transparent 63%),
+              radial-gradient(ellipse at 100% 110%, #462040, transparent 58%), #281720;
+}
+body::before {
+  content: "";
+  position: absolute;
+  inset: -50% -20%;
+  z-index: -1;
+  background: repeating-linear-gradient(123deg, transparent 0 94px, #fff1 95px, transparent 96px 190px);
+}
+
+/* Header: logo and title, same place on every page. Pages are 1080px wide with a 24px outer margin. */
+.mark { position: absolute; left: 24px; top: 24px; width: 32px; height: 32px }
+.label { position: absolute; margin: 0; font: 700 20px Quantico, sans-serif }
+.heading { left: 68px; top: 24px; font-size: 28px; line-height: 32px }
+.theme { font-style: italic; text-align: center }
+
+/* Screenshot frames */
+figure { position: absolute; overflow: hidden; margin: 0 }
+figure img { display: block; width: 100%; height: 100%; object-fit: contain }
+.mount { border-radius: 6px; box-shadow: 0 0 0 1px #ffffff38, 0 12px 30px #12060f52 }
+.crop img { position: absolute; max-width: none; object-fit: fill } /* img is positioned inside the frame to pick the visible part */
+.page img { width: 100%; height: auto }                            /* phone page: full width, cut off at the frame's bottom edge */
+.page.mount { border-radius: 22px }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720" width="1080" height="720">
+  <defs>
+    <radialGradient id="glow-a" cx="0" cy="0" r="1" gradientTransform="translate(0.02 0) scale(1.386 1.414)">
+      <stop offset="0" stop-color="#8d173e"/>
+      <stop offset="0.63" stop-color="#8d173e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-b" cx="0" cy="0" r="1" gradientTransform="translate(1 1.1) scale(1.414 1.556)">
+      <stop offset="0" stop-color="#462040"/>
+      <stop offset="0.58" stop-color="#462040" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lines" gradientUnits="userSpaceOnUse" spreadMethod="repeat"
+                    x1="-320.7" y1="-198.9" x2="-161.3" y2="-95.4">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.4947" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.067"/>
+      <stop offset="0.5053" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="720" fill="#281720"/>
+  <rect width="1080" height="720" fill="url(#glow-b)"/>
+  <rect width="1080" height="720" fill="url(#glow-a)"/>
+  <rect width="1080" height="720" fill="url(#lines)"/>
+</svg>

@@ -1,7 +1,5 @@
 # madLink
 
-**PLEASE NOTE: This is a yet to be unslopped, thoroughly checked and beautified documentation! It will follow on public announcement - i just wanted this to be online already as i submitted this project for open source funding! :) If you're seeing this by coincidence: Congratulations for finding this repo :D (this will probably be ammended on the next force-push)**
-
 madlink is an open-source, privacy-first link-in-bio platform that you host
 yourself. It serves public pages with your profile and your links, and gives
 you a dashboard to edit them.
@@ -9,16 +7,11 @@ you a dashboard to edit them.
 It suits people and small teams who want such a page on their own domain, with
 visitor statistics that set no cookies and store no IP addresses.
 
-<!--
-SCREENSHOT 1 (hero) — suggested file: docs/screenshots/public-pages.webp
-Show: three public pages side by side at phone width, one each in the Humilis,
-Aviditas and Aura themes. Each page has a profile image, a short bio and five
-or six links. No browser frame, demo content only.
-Replace this comment with:
 ![Three madlink pages in the Humilis, Aviditas and Aura themes](docs/screenshots/public-pages.webp)
--->
 
 ## Status
+
+**PLEASE NOTE: This is a yet to be unslopped, thoroughly checked and beautified documentation! It will follow on public announcement - i just wanted this to be online already as i submitted this project for open source funding! :) If you're seeing this by coincidence: Congratulations for already finding this repo :D**
 
 Version 0.1 is the first public release. Until now madlink has run on a single
 instance operated by its developer. Other installations are barely tested, so
@@ -72,23 +65,9 @@ Known limits of this release:
 - **Link import:** Optional import of existing links from Linktree and Beacons
   profiles.
 
-<!--
-SCREENSHOT 2 (editor) — suggested file: docs/screenshots/dashboard-editor.webp
-Show: the page editor of the dashboard at desktop width. The links section is
-open with a handful of links, and the live preview of the page sits next to it.
-Demo content only.
-Replace this comment with:
 ![The madlink page editor with its live preview](docs/screenshots/dashboard-editor.webp)
--->
 
-<!--
-SCREENSHOT 3 (analytics) — suggested file: docs/screenshots/dashboard-analytics.webp
-Show: the analytics section of one page at desktop width, with the view and
-click totals, the referring hosts and the country list. Generated demo numbers,
-no figures of a real page.
-Replace this comment with:
 ![The analytics section with views, clicks, referrers and countries](docs/screenshots/dashboard-analytics.webp)
--->
 
 ## Privacy
 
@@ -209,13 +188,7 @@ The superadmin installs and uninstalls themes and can grant either right to
 account owners. An installed theme is available to every account on the
 instance.
 
-<!--
-SCREENSHOT 4 (themes) — suggested file: docs/screenshots/theme-marketplace.webp
-Show: the theme marketplace of the dashboard at desktop width, with the cards
-of the three core themes and their Verified badges.
-Replace this comment with:
 ![The theme marketplace with the three core themes](docs/screenshots/theme-marketplace.webp)
--->
 
 ### Trust
 
