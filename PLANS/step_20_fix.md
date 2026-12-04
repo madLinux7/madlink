@@ -83,7 +83,7 @@ Dazu kommen die Auskunft über registrierte Adressen an der Anmeldung (B11), der
 
 ### Scope Boundaries
 
-- B03, B04, B10, B15, B18, B19, B20 und B21 sind zurückgestellt und stehen in `docs/backlog/efficeny.md`, `docs/backlog/scaling_optimization.md` und `docs/backlog/security.md`.
+- B03, B04, B10, B15, B18, B19, B20 und B21 sind zurückgestellt und stehen in `docs/backlog/efficency.md`, `docs/backlog/scaling_optimization.md` und `docs/backlog/security.md`.
 - B07 (Rechtstexte instanzweit) und B12 (keine erneute Anmeldung bei Kontoänderungen) sind so beabsichtigt. B06 ist akzeptiert: Favicons liegen im öffentlichen Speicher und zählen nicht gegen Kontingente.
 - Die Sichtbarkeit der Medienbibliothek ändert sich nicht (R10).
 - Mitarbeiter, die nur Support-Links oder nur Medien einer Seite lesen dürfen, sehen in der Vorschau weiterhin den ganzen Entwurf. Das folgt aus der Entscheidung zu R7 und gilt als akzeptierter Rest von B16.

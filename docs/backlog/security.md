@@ -1,58 +1,58 @@
-# Backlog: Sicherheit
+# Backlog: Security
 
-Zurückgestellte Punkte aus der Sicherheits- und Datenschutzprüfung vom 2026-12-01 (Schritt 20). Die vollständigen Befunde stehen in `PLANS/v0.1-release.md`, Abschnitt „Schritt 20 — Befunde“. Geprüfter Stand: `ba67975`.
+Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `PLANS/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`.
 
-Einstufungen gelten nur für bestätigte Befunde. „Validierung offen“ heißt: Der Quelltext belegt den Pfad, eine entscheidende Tatsache liegt außerhalb des Repositorys.
+Severity ratings apply only to confirmed findings. "Validation pending" means: the source code proves the path, but a decisive fact lies outside the repository.
 
-## B10 — Ein deaktivierter Inhaber sperrt seine Mitarbeiter nicht; Inhaber heben Sperren des Superadmins auf
+## B10 — A deactivated owner does not lock out their employees; owners lift locks set by the superadmin
 
-**Einstufung:** niedrig (S01, S02). **Status:** zurückgestellt am 2026-12-01. Das Verhalten ist derzeit in Ordnung; die Funktion wird später eventuell relevant.
+**Severity:** low (S01, S02). **Status:** deferred on 2026-12-01. The behavior is acceptable for now; the feature may become relevant later.
 
-- `EnsureAuthenticationVersion` prüft nur `is_active` des Aufrufers (`app/Http/Middleware/EnsureAuthenticationVersion.php:23`, `:41`). Nach `PUT /accounts/{inhaber} {is_active:false}` arbeiten dessen Mitarbeiter weiter.
-- `PUT /employees/{employee}` akzeptiert vom Inhaber `is_active:true` (`app/Http/Requests/EmployeeUpdateRequest.php:25`), auch wenn der Superadmin den Mitarbeiter gesperrt hat.
-- Ansatz: Inhaberstatus in `EnsureAuthenticationVersion` mitprüfen; für die zweite Hälfte einen eigenen Zustand „vom Superadmin gesperrt“.
+- `EnsureAuthenticationVersion` checks only the caller's `is_active` (`app/Http/Middleware/EnsureAuthenticationVersion.php:23`, `:41`). After `PUT /accounts/{owner} {is_active:false}` that owner's employees keep working.
+- `PUT /employees/{employee}` accepts `is_active:true` from the owner (`app/Http/Requests/EmployeeUpdateRequest.php:25`), even when the superadmin has locked the employee.
+- Approach: also check the owner's status in `EnsureAuthenticationVersion`; for the second half, a separate state "locked by the superadmin".
 
-## B15 — Einladungen zeigen kontoübergreifend, ob eine Adresse vergeben ist
+## B15 — Invitations reveal across accounts whether an address is taken
 
-**Einstufung:** niedrig (S01). **Status:** zurückgestellt am 2026-12-01; derzeit nicht kritisch.
+**Severity:** low (S01). **Status:** deferred on 2026-12-01; currently not critical.
 
-- `InvitationService::assertAddressAvailable` antwortet unterscheidbar mit „already registered“ und „already has a pending invitation“ (`app/Services/InvitationService.php:249-262`).
-- Folge: Ein Inhaber erfährt, ob eine Adresse irgendwo auf der Instanz registriert oder eingeladen ist. Seine offene Einladung sperrt die Adresse sieben Tage für alle anderen Konten und lässt sich durch erneutes Senden verlängern; der Superadmin kann sie widerrufen.
-- Bezug: Der Fixing-Plan zu Schritt 20 schließt dieselbe Auskunft an der Anmeldung (B11). Die Einladung bleibt danach der verbleibende Weg, eine Adresse zu prüfen; er setzt ein Inhaberkonto voraus.
+- `InvitationService::assertAddressAvailable` answers distinguishably with "already registered" and "already has a pending invitation" (`app/Services/InvitationService.php:249-262`).
+- Consequence: An owner learns whether an address is registered or invited anywhere on the instance. Their pending invitation blocks the address for seven days for all other accounts and can be extended by sending it again; the superadmin can revoke it.
+- Related: The fixing plan for step 20 closes the same disclosure at login (B11). After that, the invitation remains the only way to check an address; it requires an owner account.
 
-## B18 — Dashboard-Cookies und Dashboard-Browserspeicher sind nirgends beschrieben
+## B18 — Dashboard cookies and dashboard browser storage are not described anywhere
 
-**Einstufung:** offene Produktentscheidung (L09). **Status:** zurückgestellt am 2026-12-01; im selbst gehosteten Betrieb zunächst nicht relevant.
+**Severity:** open product decision (L09). **Status:** deferred on 2026-12-01; not relevant at first for self-hosted operation.
 
-- Die erzeugte Datenschutzerklärung gilt ausdrücklich nur für die öffentliche Seite.
-- Das Dashboard setzt beim Aufruf von `/dashboard/login` die Cookies `madlink-session` und `XSRF-TOKEN` und speichert Vorschaumodus, Vorschaugerät und Darstellung im localStorage (`dashboard/src/components/layout/GlobalLayout.vue:53-112`, `dashboard/src/composables/useAppearance.ts:25-70`).
-- L09 verlangt, Dashboard-Sitzung und CSRF korrekt zu beschreiben. Wo diese Beschreibung stehen soll, ist offen (Bezug L01, L10, Schritt 22).
-- Wird relevant, sobald eine Instanz Konten für Dritte anbietet.
+- The generated privacy policy explicitly applies only to the public page.
+- The dashboard sets the cookies `madlink-session` and `XSRF-TOKEN` when `/dashboard/login` is opened, and stores preview mode, preview device and appearance in localStorage (`dashboard/src/components/layout/GlobalLayout.vue:53-112`, `dashboard/src/composables/useAppearance.ts:25-70`).
+- L09 requires a correct description of the dashboard session and CSRF. Where this description should live is open (related: L01, L10, step 22).
+- Becomes relevant as soon as an instance offers accounts to third parties.
 
-## B19 — Anmeldelimits zählen auf dem Datei-Cache nicht atomar
+## B19 — Login limits do not count atomically on the file cache
 
-**Einstufung:** Validierung offen (S02). **Status:** zurückgestellt am 2026-12-01.
+**Severity:** validation pending (S02). **Status:** deferred on 2026-12-01.
 
-- `.env.production.example` setzt `CACHE_STORE=file`. `FileStore::increment` liest und schreibt ohne Sperre (`vendor/laravel/framework/src/Illuminate/Cache/FileStore.php:187-194`).
-- Gleichzeitige Anfragen können damit mehr TOTP- oder Passwortversuche pro Minute durchbringen als konfiguriert.
-- Offen: Messung am Produktionsimage. Wie viele Versuche durchkommen, hängt von der Workerzahl ab.
-- Ansatz: einen Cache-Speicher mit atomarem Zähler für die Limits verwenden (zum Beispiel `database`).
+- `.env.production.example` sets `CACHE_STORE=file`. `FileStore::increment` reads and writes without a lock (`vendor/laravel/framework/src/Illuminate/Cache/FileStore.php:187-194`).
+- Concurrent requests can therefore get more TOTP or password attempts per minute through than configured.
+- Open: measurement on the production image. How many attempts get through depends on the number of workers.
+- Approach: use a cache store with an atomic counter for the limits (for example `database`).
 
-## B20 — Headless-Chromium läuft ohne Sandbox im Anwendungscontainer
+## B20 — Headless Chromium runs without a sandbox in the application container
 
-**Einstufung:** Validierung offen (S03). **Status:** zurückgestellt am 2026-12-01.
+**Severity:** validation pending (S03). **Status:** deferred on 2026-12-01.
 
-- `'noSandbox' => true` (`app/Services/Scraper/HeadlessFetcher.php:51`). Der Browser läuft als Anwendungsnutzer und hätte bei einer Renderer-Lücke denselben Zugriff auf Datenbank, `APP_KEY` und Speicher wie PHP.
-- Erreichbar über `POST /links/scrape` mit Links-Schreibrecht für `linktr.ee`- und `beacons.ai`-Adressen.
-- Offen: ob der Container die Chromium-Sandbox zulässt.
-- Chromium ist nur im Image, wenn es mit `FEATURE_SCRAPER=true` gebaut wurde. Ohne den Schalter fehlt der Browser und `POST /links/scrape` antwortet mit 404.
-- Daneben gibt `LinkImportController::scrape` die rohe Ausnahmemeldung an den Client zurück (`app/Http/Controllers/Api/V1/LinkImportController.php:34`).
+- `'noSandbox' => true` (`app/Services/Scraper/HeadlessFetcher.php:51`). The browser runs as the application user and, given a renderer vulnerability, would have the same access to the database, `APP_KEY` and storage as PHP.
+- Reachable through `POST /links/scrape` with write permission for links, for `linktr.ee` and `beacons.ai` addresses.
+- Open: whether the container permits the Chromium sandbox.
+- Chromium is in the image only when it was built with `FEATURE_SCRAPER=true`. Without the switch the browser is missing and `POST /links/scrape` answers with 404.
+- In addition, `LinkImportController::scrape` returns the raw exception message to the client (`app/Http/Controllers/Api/V1/LinkImportController.php:34`).
 
-## B21 — Uploads haben keine Obergrenze für Bildabmessungen
+## B21 — Uploads have no upper limit for image dimensions
 
-**Einstufung:** Validierung offen (S03, S07). **Status:** zurückgestellt am 2026-12-01.
+**Severity:** validation pending (S03, S07). **Status:** deferred on 2026-12-01.
 
-- `MediaValidationService` prüft nur, dass Breite und Höhe mindestens 1 betragen (`app/Services/MediaValidationService.php:31-38`).
-- Ein stark komprimiertes PNG mit extremen Abmessungen bindet die Bildverarbeitung bis zum Timeout von 60 s je Anfrage; die Upload-Routen haben kein Anfragelimit.
-- Offen: Messung des tatsächlichen Speicher- und Zeitbedarfs.
-- Ansatz: Obergrenze für Breite, Höhe und Pixelzahl vor dem Dekodieren.
+- `MediaValidationService` only checks that width and height are at least 1 (`app/Services/MediaValidationService.php:31-38`).
+- A heavily compressed PNG with extreme dimensions keeps image processing busy until the timeout of 60 s per request; the upload routes have no rate limit.
+- Open: measurement of the actual memory and time required.
+- Approach: upper limit for width, height and pixel count before decoding.

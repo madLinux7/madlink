@@ -1,27 +1,27 @@
-# Backlog: Skalierung
+# Backlog: Scaling
 
-Zurückgestellte Punkte aus der Sicherheits- und Datenschutzprüfung vom 2026-12-01 (Schritt 20). Die vollständigen Befunde stehen in `PLANS/v0.1-release.md`, Abschnitt „Schritt 20 — Befunde“. Geprüfter Stand: `ba67975`.
+Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `PLANS/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`.
 
-## B04 — Öffentliche Statistik-Endpunkte sind unbegrenzt beschreibbar
+## B04 — Public statistics endpoints can be written to without limit
 
-**Einstufung:** mittel (S07, S05). **Status:** zurückgestellt am 2026-12-01.
+**Severity:** medium (S07, S05). **Status:** deferred on 2026-12-01.
 
-**Sachverhalt**
+**Facts**
 
-- `GET /{slug}`, `GET /go/{link}`, `POST /go/{link}` und `POST /analytics/{page}/eu-attribute` haben kein Anfragelimit (`routes/public.php:18-23`, `:62`). Jede Anfrage schreibt eine Zeile.
-- Die fünf UTM-Felder (je bis 255 Byte, `PageViewEuAttributionService::utmValues`) und der Host aus dem `Referer`-Header sind frei wählbar und zugleich Dimensionen der Tagesaggregation (`app/Console/Commands/analytics/AggregateAnalytics.php:58-64`).
-- Jede neue Kombination ergibt eine eigene Aggregatzeile, die 400 Tage bleibt.
+- `GET /{slug}`, `GET /go/{link}`, `POST /go/{link}` and `POST /analytics/{page}/eu-attribute` have no rate limit (`routes/public.php:18-23`, `:62`). Every request writes a row.
+- The five UTM fields (up to 255 bytes each, `PageViewEuAttributionService::utmValues`) and the host from the `Referer` header can be chosen freely and are also dimensions of the daily aggregation (`app/Console/Commands/analytics/AggregateAnalytics.php:58-64`).
+- Every new combination produces its own aggregate row, which stays for 400 days.
 
-**Folge**
+**Consequence**
 
-Jeder anonyme Aufrufer kann die gemeinsame SQLite-Datenbank unbegrenzt wachsen lassen (rund 1,3 kB je Anfrage bei ausgeschöpften Feldern) und die Statistiken fremder Seiten beliebig verfälschen. Im strikten EU-Modus genügt dafür `statistics_consent=true` im Beacon.
+Any anonymous caller can make the shared SQLite database grow without limit (about 1.3 kB per request with the fields filled to their maximum) and distort the statistics of other people's pages at will. In strict EU mode, `statistics_consent=true` in the beacon is enough for this.
 
-**Ansatz**
+**Approach**
 
-- Anfragelimit für die vier Routen.
-- Obergrenze je Seite und Tag für unterschiedliche UTM- und Herkunftskombinationen; Überzählige in eine Sammelzeile „sonstige“ aggregieren.
+- Rate limit for the four routes.
+- Upper limit per page and day for distinct UTM and referrer combinations; aggregate the excess into a collective row "other".
 
-**Vor der Umsetzung offen**
+**Open before implementation**
 
-- Ein IP-bezogenes Limit ist mit der Zusage „keine IP-Speicherung“ abzustimmen. Der Limiter speichert einen Hash der IP im Cache für die Dauer des Zeitfensters.
-- Die öffentlichen Routen müssen zustandslos bleiben: Ein Limit darf keine Sitzung starten und kein `Set-Cookie` senden (`docs/solutions/workflow-issues/public-route-cookie-session-boundary.md`).
+- An IP-based limit must be reconciled with the promise "no IP storage". The limiter stores a hash of the IP in the cache for the duration of the time window.
+- The public routes must stay stateless: a limit must not start a session and must not send `Set-Cookie` (`docs/solutions/workflow-issues/public-route-cookie-session-boundary.md`).
