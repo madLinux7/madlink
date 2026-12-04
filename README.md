@@ -7,7 +7,17 @@ you a dashboard to edit them.
 It suits people and small teams who want such a page on their own domain, with
 visitor statistics that set no cookies and store no IP addresses.
 
+![The madlink page editor with its live preview](docs/screenshots/dashboard-editor.webp)
+<p align="center"><em>Highly polished page editor with live preview · <a href="#features">Features</a></em></p>
+
+![The analytics section with views, clicks, referrers and countries](docs/screenshots/dashboard-analytics.webp)
+<p align="center"><em>Get useful insights without tracking your users accross the internet · <a href="#privacy">Privacy</a></em></p>
+
 ![Three madlink pages in the Humilis, Aviditas and Aura themes](docs/screenshots/public-pages.webp)
+<p align="center"><em>Easily build accessible public pages with three stock themes included · <a href="#themes">Themes</a></em></p>
+
+![The theme marketplace with the three core themes](docs/screenshots/theme-marketplace.webp)
+<p align="center"><em>A place for themes without creative boundaries (community submissions welcome - proper guides coming soon!) · <a href="#themes">Themes</a></em></p>
 
 ## Status
 
@@ -64,10 +74,6 @@ Known limits of this release:
   which covers every feature.
 - **Link import:** Optional import of existing links from Linktree and Beacons
   profiles.
-
-![The madlink page editor with its live preview](docs/screenshots/dashboard-editor.webp)
-
-![The analytics section with views, clicks, referrers and countries](docs/screenshots/dashboard-analytics.webp)
 
 ## Privacy
 
@@ -187,8 +193,6 @@ dashboard installs themes from this catalog only.
 The superadmin installs and uninstalls themes and can grant either right to
 account owners. An installed theme is available to every account on the
 instance.
-
-![The theme marketplace with the three core themes](docs/screenshots/theme-marketplace.webp)
 
 ### Trust
 
