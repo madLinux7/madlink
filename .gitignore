@@ -54,6 +54,7 @@ frankenphp-worker.php
 /public/dashboard/*
 
 /database/backups/
+m2a.sh
 
 # Local theme generator staging and persistent publication locks
 .themes-create-*
