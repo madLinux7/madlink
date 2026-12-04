@@ -90,9 +90,15 @@ onMounted(() => {
 
 <style scoped>
 .utm-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 16px;
+}
+
+/* Cards in a row share its width, so a last row with fewer cards leaves no gap. */
+.utm-grid > * {
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
 .analytics-loading,
