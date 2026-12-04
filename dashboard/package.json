@@ -9,8 +9,7 @@
     "lint": "eslint src vite.config.ts eslint.config.js",
     "lint:fix": "eslint src vite.config.ts eslint.config.js --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test:config": "node --test tests/*.test.mjs"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.9.0",
