@@ -53,3 +53,17 @@ A grant also says whether the employee may change the page's address. Account ow
 A media slot is one position on a page where a media library file is displayed: the profile image, the background, the share image, or the thumbnail of one link.
 
 Assigning, replacing or removing the file in a slot requires media write on that page, whichever part of the page the request otherwise edits. The one exception: a profile writer may remove the share image, because the search settings remove it as part of the profile text. Each filled slot is recorded as a usage of its media file; a theme that uses the profile image as background records that as a further usage of the same file, not as a slot of its own.
+
+## Deployment
+
+### Proxy mode
+
+The proxy mode says who terminates HTTPS in front of a self-hosted madlink: in standalone mode a Caddy container started with madlink owns the public web ports and obtains certificates itself; in host Nginx mode a web server already running on the host forwards requests to madlink's local port.
+
+Standalone mode suits a server that runs nothing else on the public web ports; host Nginx mode is for a server where another proxy already holds them. Both run the same madlink image, and the operator switches between them through the instance's environment file, not through a different set of files.
+
+### Image variant
+
+An image variant is one of the two published madlink container images: the standard image, or the scraper variant, which also bundles a headless browser so the dashboard can import links from other link-in-bio services.
+
+Only the scraper variant contains the browser link import needs, and it turns link import on by default; the standard image cannot offer it. An operator picks the variant when installing and can switch it on a later upgrade. Building from a clone of the repository produces either variant locally.

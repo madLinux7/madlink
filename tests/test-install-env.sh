@@ -126,6 +126,12 @@ timeout 5 bash -c 'source "$1"; GUM=$2; trap "exit 130" INT TERM
     v=$(ask_valid valid_port Port 1 invalid); echo "continued with [$v]"' _ "$repo/install.sh" "$work/gum" \
     >/dev/null 2>&1 || rc=$?
 ((rc == 130)) || fail "Ctrl+C at a prompt: exit status $rc, expected 130"
+# A prompt inside case $(...) gives set -e nothing to catch; gum_or_exit must stop the main shell itself.
+rc=0
+timeout 5 bash -c 'source "$1"; GUM=$2; trap "exit 130" INT TERM
+    choose_language; echo "continued with $LANG_CODE"' _ "$repo/install.sh" "$work/gum" \
+    >/dev/null 2>&1 || rc=$?
+((rc == 130)) || fail "Ctrl+C at the language prompt: exit status $rc, expected 130"
 valid_size 64M || fail "valid_size rejected 64M"
 valid_size 64 && fail "valid_size accepted 64"
 
