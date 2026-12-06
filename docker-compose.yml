@@ -2,12 +2,9 @@ name: madlink
 
 services:
   app:
-    image: ${MADLINK_IMAGE:-madlink:latest}
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        FEATURE_SCRAPER: ${FEATURE_SCRAPER:-false}
+    # Set MADLINK_VERSION and MADLINK_VARIANT in .env. In a clone of the repository,
+    # docker-compose.override.yml builds the image from source instead.
+    image: ghcr.io/madlinux7/madlink:${MADLINK_VERSION:-latest}${MADLINK_VARIANT:-}
     env_file:
       - path: ${MADLINK_ENV_FILE:-.env}
         required: true
@@ -56,8 +53,10 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
     volumes:
-      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     mem_limit: 128m
@@ -68,6 +67,42 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+configs:
+  caddyfile:
+    # Compose would substitute $VAR itself; $$ leaves the placeholders for Caddy,
+    # which reads them from the environment at startup.
+    content: |
+      {
+      	# Caddy obtains and renews the TLS certificates automatically.
+      	email {$$CADDY_EMAIL}
+
+      	# Runtime and proxy error entries carry the request. Drop the client address
+      	# and all headers (they may hold forwarded addresses) so no log stores a visitor IP.
+      	log {
+      		format filter {
+      			request>remote_ip delete
+      			request>remote_port delete
+      			request>client_ip delete
+      			request>headers delete
+      		}
+      	}
+      }
+
+      www.{$$MADLINK_DOMAIN} {
+      	redir https://{$$MADLINK_DOMAIN}{uri} permanent
+      }
+
+      # DASHBOARD_URL adds the dashboard's own address when it is set.
+      {$$MADLINK_DOMAIN} {$$DASHBOARD_URL} {
+      	encode zstd gzip
+
+      	reverse_proxy app:8080 {
+      		health_uri /api/v1/health
+      		health_interval 10s
+      		health_timeout 5s
+      	}
+      }
 
 volumes:
   madlink_data:

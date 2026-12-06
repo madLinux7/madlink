@@ -10,8 +10,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | Enables link import from Linktree and Beacons. Import is offered only
-    | when this is true and the Chromium binary below exists, which in the
-    | Docker image requires building it with FEATURE_SCRAPER=true as well.
+    | when this is true and the Chromium binary below exists. The Docker image
+    | built with FEATURE_SCRAPER=true (the "-scraper" variant) sets both.
     |
     */
     'enabled' => env('FEATURE_SCRAPER', false),

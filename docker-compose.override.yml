@@ -1,0 +1,11 @@
+# Only in a clone of the repository: Compose reads this file automatically next to
+# docker-compose.yml, so `docker compose up -d --build` builds the checked-out source.
+services:
+  app:
+    image: madlink:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        FEATURE_SCRAPER: ${FEATURE_SCRAPER:-false}
+        MAXMIND_LICENSE_KEY: ${MAXMIND_LICENSE_KEY:-}

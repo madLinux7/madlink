@@ -107,6 +107,8 @@ RUN if [ -n "${MAXMIND_LICENSE_KEY}" ]; then \
 FROM php-base AS runtime
 
 ARG FEATURE_SCRAPER=false
+# The image variant decides link import; a FEATURE_SCRAPER line in .env still overrides it.
+ENV FEATURE_SCRAPER=${FEATURE_SCRAPER}
 RUN apk add --no-cache sqlite su-exec \
     && if [ "${FEATURE_SCRAPER}" = "true" ]; then \
         apk add --no-cache chromium nss freetype harfbuzz ttf-freefont; \
