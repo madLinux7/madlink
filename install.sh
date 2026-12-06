@@ -18,6 +18,7 @@ MIN_COMPOSE=2.24
 MADLINK_DIR=${MADLINK_DIR:-/opt/madlink}
 GUM=gum
 GUM_TMP=
+INSTALL_TMP=
 LANG_CODE=en
 
 # ---------------------------------------------------------------- preflight --
@@ -28,9 +29,7 @@ die() {
 }
 
 cleanup() {
-    if [[ -n $GUM_TMP ]]; then
-        rm -rf "$GUM_TMP"
-    fi
+    rm -rf "${GUM_TMP:-/nonexistent}" "${INSTALL_TMP:-/nonexistent}"
 }
 
 preflight() {
@@ -212,7 +211,6 @@ declare -A T_DE=(
     [up_rollback_failed]="Der Rollback ist gescheitert."
 )
 
-# t KEY [printf args...]
 t() {
     local key=$1
     shift
@@ -228,6 +226,14 @@ t() {
 
 say() {
     "$GUM" style --foreground 212 -- "$*"
+}
+
+warn() {
+    "$GUM" style --foreground 214 -- "$*"
+}
+
+err() {
+    "$GUM" style --foreground 196 -- "$*" >&2
 }
 
 # ------------------------------------------------------------------ prompts --
@@ -246,13 +252,13 @@ ask_yes_no() {
     gum_or_exit confirm --default=false -- "$1"
 }
 
-ask_input() { # header default [extra gum flags...]
+ask_input() {
     local header=$1 value=$2
     shift 2
     gum_or_exit input --header "$header" --value "$value" --char-limit 0 "$@"
 }
 
-ask_valid() { # validator header default error [extra flags...]
+ask_valid() {
     local validator=$1 header=$2 value=$3 error=$4
     shift 4
     while true; do
@@ -261,11 +267,10 @@ ask_valid() { # validator header default error [extra flags...]
             printf '%s' "$value"
             return
         fi
-        "$GUM" style --foreground 196 -- "$error" >&2
+        err "$error"
     done
 }
 
-# Accepts upper case; callers store the answer lower-cased.
 valid_domain() {
     local d=${1,,}
     ((${#d} <= 253)) && [[ $d =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$ ]]
@@ -299,14 +304,13 @@ host_addresses() {
     ip -o addr show 2>/dev/null | awk '{ split($4, a, "/"); print a[1] }'
 }
 
-# Warns when a name does not resolve to this server. The operator may continue.
 check_dns() {
     local name=$1 records
     records=$(getent ahosts "$name" 2>/dev/null | awk '{ print $1 }' | sort -u) || true
     if [[ -z $records ]]; then
-        "$GUM" style --foreground 214 -- "$(t dns_none "$name")"
+        warn "$(t dns_none "$name")"
     elif ! grep -qxFf <(host_addresses) <<<"$records"; then
-        "$GUM" style --foreground 214 -- "$(t dns_mismatch "$name" "$(paste -sd ' ' <<<"$records")")"
+        warn "$(t dns_mismatch "$name" "$(paste -sd ' ' <<<"$records")")"
     else
         return 0
     fi
@@ -334,14 +338,13 @@ choose_language() {
     esac
 }
 
-# Fills the A_* variables that render_env reads.
 ask_questions() {
     local preselect choice
     A_LANG=$LANG_CODE
 
     preselect=$(t mode_standalone)
     if ports_taken; then
-        "$GUM" style --foreground 214 -- "$(t ports_taken)"
+        warn "$(t ports_taken)"
         preselect=$(t mode_nginx)
     fi
     choice=$(gum_or_exit choose --header "$(t mode)" --selected "$preselect" \
@@ -360,7 +363,6 @@ ask_questions() {
     done
 
     A_TIMEZONE=$(ask_valid valid_timezone "$(t timezone)" "${A_TIMEZONE:-$(system_timezone)}" "$(t timezone_invalid)")
-    A_CADDY_EMAIL=
     if [[ $A_MODE == standalone ]]; then
         A_CADDY_EMAIL=$(ask_valid valid_email "$(t email)" "${A_CADDY_EMAIL:-}" "$(t email_invalid)")
     fi
@@ -385,7 +387,7 @@ ask_questions() {
             A_DASHBOARD_HOST=$(ask_valid valid_domain "$(t dashboard_host)" "dashboard.$A_DOMAIN" "$(t domain_invalid)")
             A_DASHBOARD_HOST=${A_DASHBOARD_HOST,,}
             if [[ $A_DASHBOARD_HOST == "$A_DOMAIN" ]]; then
-                "$GUM" style --foreground 196 -- "$(t dashboard_same)"
+                err "$(t dashboard_same)"
                 continue
             fi
             check_dns "$A_DASHBOARD_HOST" && break
@@ -410,6 +412,10 @@ ask_questions() {
     fi
 }
 
+dashboard_url() {
+    printf 'https://%s' "${A_DASHBOARD_HOST:-$A_DOMAIN/dashboard}"
+}
+
 show_summary() {
     local -a rows=(
         "Mode	$A_MODE"
@@ -424,7 +430,7 @@ show_summary() {
     else
         rows+=("Mail	no")
     fi
-    rows+=("Dashboard	https://${A_DASHBOARD_HOST:-$A_DOMAIN/dashboard}")
+    rows+=("Dashboard	$(dashboard_url)")
     if [[ $A_EXPERT == yes ]]; then
         rows+=("Port	$A_PORT" "Upload limits	$A_UPLOAD / $A_POST" "GeoIP	$A_GEOIP" "Theme updates	$A_THEME_MODE")
     fi
@@ -450,49 +456,47 @@ env_quote() {
     printf '"%s"' "$v"
 }
 
-# Reads the .env template on stdin and prints it with the A_* answers applied.
-# Keys the answers do not touch keep the template value.
 render_env() {
     local -A values=()
     local -a order=() delete=()
-    put() {
+    env_put() {
         [[ -n ${values[$1]+set} ]] || order+=("$1")
         values[$1]=$2
     }
 
     if [[ $A_MODE == standalone ]]; then
-        put COMPOSE_PROFILES standalone
-        put CADDY_EMAIL "$A_CADDY_EMAIL"
+        env_put COMPOSE_PROFILES standalone
+        env_put CADDY_EMAIL "$A_CADDY_EMAIL"
     else
         delete+=(COMPOSE_PROFILES)
     fi
-    put APP_URL "https://$A_DOMAIN"
-    put MADLINK_DOMAIN "$A_DOMAIN"
-    put SANCTUM_STATEFUL_DOMAINS "$A_DOMAIN,www.$A_DOMAIN"
-    put PASSKEYS_ALLOWED_ORIGINS "https://$A_DOMAIN,https://www.$A_DOMAIN"
-    put APP_LOCALE "$A_LANG"
-    put TIMEZONE "$A_TIMEZONE"
-    [[ $A_SCRAPER == yes ]] && put MADLINK_VARIANT -scraper
+    env_put APP_URL "https://$A_DOMAIN"
+    env_put MADLINK_DOMAIN "$A_DOMAIN"
+    env_put SANCTUM_STATEFUL_DOMAINS "$A_DOMAIN,www.$A_DOMAIN"
+    env_put PASSKEYS_ALLOWED_ORIGINS "https://$A_DOMAIN,https://www.$A_DOMAIN"
+    env_put APP_LOCALE "$A_LANG"
+    env_put TIMEZONE "$A_TIMEZONE"
+    [[ $A_SCRAPER == yes ]] && env_put MADLINK_VARIANT -scraper
     if [[ $A_MAIL == yes ]]; then
-        put MAIL_HOST "$A_MAIL_HOST"
-        put MAIL_PORT "$A_MAIL_PORT"
-        put MAIL_USERNAME "$A_MAIL_USER"
-        put MAIL_PASSWORD "$A_MAIL_PASS"
-        put MAIL_EHLO_DOMAIN "$A_DOMAIN"
-        put MAIL_FROM_ADDRESS "${A_MAIL_FROM:-noreply@$A_DOMAIN}"
+        env_put MAIL_HOST "$A_MAIL_HOST"
+        env_put MAIL_PORT "$A_MAIL_PORT"
+        env_put MAIL_USERNAME "$A_MAIL_USER"
+        env_put MAIL_PASSWORD "$A_MAIL_PASS"
+        env_put MAIL_EHLO_DOMAIN "$A_DOMAIN"
+        env_put MAIL_FROM_ADDRESS "${A_MAIL_FROM:-noreply@$A_DOMAIN}"
     else
         # madlink treats mail as not configured only while every one of these is absent.
         delete+=(MAIL_MAILER MAIL_SCHEME MAIL_HOST MAIL_PORT MAIL_USERNAME MAIL_PASSWORD
             MAIL_EHLO_DOMAIN MAIL_FROM_ADDRESS MAIL_FROM_NAME MAIL_URL)
     fi
-    [[ -n ${A_DASHBOARD_HOST:-} ]] && put DASHBOARD_URL "https://$A_DASHBOARD_HOST"
+    [[ -n ${A_DASHBOARD_HOST:-} ]] && env_put DASHBOARD_URL "https://$A_DASHBOARD_HOST"
     if [[ ${A_EXPERT:-no} == yes ]]; then
-        put PORTS "$A_PORT"
-        put MADLINK_PHP_UPLOAD_MAX_FILESIZE "$A_UPLOAD"
-        put MADLINK_PHP_POST_MAX_SIZE "$A_POST"
-        put GEOIP_PROVIDER "$A_GEOIP"
-        [[ $A_GEOIP == maxmind ]] && put MAXMIND_LICENSE_KEY "$A_MAXMIND_KEY"
-        put THEME_UPDATE_APPLY_MODE "$A_THEME_MODE"
+        env_put PORTS "$A_PORT"
+        env_put MADLINK_PHP_UPLOAD_MAX_FILESIZE "$A_UPLOAD"
+        env_put MADLINK_PHP_POST_MAX_SIZE "$A_POST"
+        env_put GEOIP_PROVIDER "$A_GEOIP"
+        [[ $A_GEOIP == maxmind ]] && env_put MAXMIND_LICENSE_KEY "$A_MAXMIND_KEY"
+        env_put THEME_UPDATE_APPLY_MODE "$A_THEME_MODE"
     fi
 
     local key
@@ -546,26 +550,12 @@ latest_tag() {
         sed -n 's/^[[:space:]]*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1
 }
 
-env_value() { # key: prints the active value from .env, without quotes
+env_value() {
     sed -n "s/^$1=//p" .env | tail -n1 | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
 }
 
 app_container() {
     docker compose ps -q app
-}
-
-# Waits for the app's health check; fails on unhealthy or after five minutes.
-wait_healthy() {
-    local status deadline=$((SECONDS + 300))
-    while ((SECONDS < deadline)); do
-        status=$(docker inspect -f '{{.State.Health.Status}}' "$(app_container)" 2>/dev/null) || status=
-        case $status in
-            healthy) return 0 ;;
-            unhealthy) return 1 ;;
-        esac
-        sleep 5
-    done
-    return 1
 }
 
 show_logs() {
@@ -580,35 +570,31 @@ run_install() {
     [[ -n $tag ]] || die "$(t no_release)"
     say "$(t downloading "$tag")"
     base="https://raw.githubusercontent.com/$REPO/$tag"
-    work=$(mktemp -d /tmp/madlink-install-XXXX)
+    INSTALL_TMP=$(mktemp -d /tmp/madlink-install-XXXX)
+    work=$INSTALL_TMP
     curl -fsSL -o "$work/docker-compose.yml" "$base/docker-compose.yml" &&
         curl -fsSL -o "$work/template.env" "$base/.env.production.example" ||
-        { rm -rf "$work"; die "$(t no_release)"; }
-    if ! render_env <"$work/template.env" >"$work/.env"; then
-        rm -rf "$work"
-        exit 1
-    fi
+        die "$(t no_release)"
+    render_env <"$work/template.env" >"$work/.env"
 
     mkdir -p "$MADLINK_DIR"
-    [[ -e $MADLINK_DIR/.env ]] && { rm -rf "$work"; die "$MADLINK_DIR/.env exists already."; }
+    [[ ! -e $MADLINK_DIR/.env ]] || die "$MADLINK_DIR/.env exists already."
     install -m 644 "$work/docker-compose.yml" "$MADLINK_DIR/docker-compose.yml"
     install -m 600 "$work/.env" "$MADLINK_DIR/.env"
-    rm -rf "$work"
     cd "$MADLINK_DIR"
 
     say "$(t pulling)"
     docker compose pull
     say "$(t starting)"
-    docker compose up -d
     say "$(t waiting)"
-    if ! wait_healthy; then
-        "$GUM" style --foreground 196 -- "$(t start_failed)"
+    if ! docker compose up -d --wait --wait-timeout 300; then
+        err "$(t start_failed)"
         show_logs
         die "$(t start_failed_next "$MADLINK_DIR" "$MADLINK_DIR")"
     fi
 
-    local dashboard="https://$A_DOMAIN/dashboard"
-    [[ -n $A_DASHBOARD_HOST ]] && dashboard="https://$A_DASHBOARD_HOST"
+    local dashboard
+    dashboard=$(dashboard_url)
     if [[ $A_MODE == standalone ]]; then
         say "$(t done_standalone "$dashboard")"
     else
@@ -655,7 +641,6 @@ server {
     http2 on;
     server_name $names;
 
-    # A certificate that covers every name in server_name.
     ssl_certificate     /etc/letsencrypt/live/$d/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/$d/privkey.pem;
 
@@ -704,7 +689,7 @@ run_upgrade() {
         db=$(env_value DB_DATABASE)
         db=${db:-/data/database.sqlite}
     else
-        "$GUM" style --foreground 214 -- "$(t up_no_rollback)"
+        warn "$(t up_no_rollback)"
     fi
     ask_yes_no "$(t up_confirm)" || exit 0
 
@@ -717,15 +702,14 @@ run_upgrade() {
     fi
 
     say "$(t starting)"
-    docker compose up -d
     say "$(t waiting)"
-    if wait_healthy; then
+    if docker compose up -d --wait --wait-timeout 300; then
         if [[ -n $work ]]; then rm -rf "$work"; fi
         say "$(t up_done)"
         return
     fi
 
-    "$GUM" style --foreground 196 -- "$(t up_failed)"
+    err "$(t up_failed)"
     show_logs
     [[ -n $work ]] || exit 1
     if ask_yes_no "$(t up_rollback)" && rollback "$ref" "$old" "$db" "$work"; then
@@ -743,9 +727,8 @@ rollback() {
         docker compose run --rm --no-deps -T --entrypoint sh -v "$work:/restore:ro" app -c \
             'cp /restore/database.sqlite "$1" && rm -f "$1-wal" "$1-shm" && chown www-data:www-data "$1"' \
             sh "$db" &&
-        docker compose up -d &&
-        wait_healthy || {
-        "$GUM" style --foreground 196 -- "$(t up_rollback_failed)" >&2
+        docker compose up -d --wait --wait-timeout 300 || {
+        err "$(t up_rollback_failed)"
         return 1
     }
 }

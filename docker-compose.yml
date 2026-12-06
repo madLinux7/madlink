@@ -74,7 +74,6 @@ configs:
     # which reads them from the environment at startup.
     content: |
       {
-      	# Caddy obtains and renews the TLS certificates automatically.
       	email {$$CADDY_EMAIL}
 
       	# Runtime and proxy error entries carry the request. Drop the client address
@@ -93,7 +92,6 @@ configs:
       	redir https://{$$MADLINK_DOMAIN}{uri} permanent
       }
 
-      # DASHBOARD_URL adds the dashboard's own address when it is set.
       {$$MADLINK_DOMAIN} {$$DASHBOARD_URL} {
       	encode zstd gzip
 

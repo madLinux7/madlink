@@ -57,7 +57,6 @@ jobs:
             echo "scraper=$scraper"
           } >> "$GITHUB_OUTPUT"
 
-      # Same pinned base images as the theme checker.
       - name: Load base images
         run: grep -E '^[A-Z_]+_IMAGE=' docker/theme-checker/build-inputs.env >> "$GITHUB_ENV"
 
