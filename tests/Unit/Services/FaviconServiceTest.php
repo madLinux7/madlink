@@ -7,6 +7,7 @@ namespace Tests\Unit\Services;
 use App\Services\FaviconService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -67,5 +68,29 @@ final class FaviconServiceTest extends TestCase
         $this->assertNull((new FaviconService)->fetchAndCache('https://attacker.example&domain=x\\..\\github.com/'));
         Http::assertNothingSent();
         $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_a_failed_write_keeps_the_expired_icon_of_the_host(): void
+    {
+        Storage::fake('public');
+        Http::fake(['https://www.google.com/s2/favicons*' => Http::response('new', 200)]);
+        $path = 'uploads/favicons/example.com.ico';
+        $real = Storage::disk('public');
+        $real->put($path, 'old');
+        touch($real->path($path), time() - 366 * 86_400);
+
+        // A full volume: the write leaves an empty file behind and reports failure.
+        $failing = Mockery::mock($real);
+        $failing->shouldReceive('put')->andReturnUsing(function (string $target) use ($real): bool {
+            $real->put($target, '');
+
+            return false;
+        });
+        Storage::set('public', $failing);
+
+        $this->assertSame(['https://example.com/a' => null], (new FaviconService)->fetchBatch(['https://example.com/a']));
+        $this->assertNull((new FaviconService)->fetchAndCache('https://example.com/a'));
+        $this->assertSame('old', $real->get($path));
+        $this->assertSame([$path], $real->allFiles());
     }
 }

@@ -17,7 +17,7 @@ class PageQrCodeService
 {
     private const string DIRECTORY = 'uploads/qr-codes';
 
-    public function generate(Page $page): void
+    public function generate(Page $page): bool
     {
         $stored = Storage::disk('public')->put(
             $this->path($page),
@@ -37,6 +37,8 @@ class PageQrCodeService
             // A failed write leaves an empty or short file that url() would serve.
             $this->delete($page);
         }
+
+        return $stored;
     }
 
     public function url(Page $page): ?string

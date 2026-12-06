@@ -22,9 +22,16 @@ class GeneratePageQrCodes extends Command
 
     public function handle(): int
     {
-        Page::withoutGlobalScopes()
+        $failed = Page::withoutGlobalScopes()
             ->lazyById()
-            ->each(fn (Page $page) => $this->pageQrCodeService->generate($page));
+            ->reject(fn (Page $page): bool => $this->pageQrCodeService->generate($page))
+            ->count();
+
+        if ($failed > 0) {
+            $this->error("{$failed} QR code SVGs could not be written.");
+
+            return self::FAILURE;
+        }
 
         $this->info('QR code SVGs generated.');
 

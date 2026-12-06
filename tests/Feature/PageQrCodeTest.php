@@ -93,6 +93,16 @@ class PageQrCodeTest extends TestCase
         Storage::disk('public')->assertMissing("uploads/qr-codes/{$page->id}.svg");
     }
 
+    public function test_command_fails_when_a_qr_code_cannot_be_written(): void
+    {
+        Page::factory()->create();
+        $this->failPublicWrites();
+
+        $this->artisan('page:qrcodes:generate')
+            ->expectsOutputToContain('1 QR code SVGs could not be written.')
+            ->assertFailed();
+    }
+
     /** Writes to the public disk fail the way a full volume does: an empty file is left behind. */
     private function failPublicWrites(): void
     {

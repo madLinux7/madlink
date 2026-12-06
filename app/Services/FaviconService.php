@@ -9,6 +9,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class FaviconService
@@ -55,11 +56,9 @@ class FaviconService
             $response = Http::timeout(5)->get(self::lookupUrl($host));
 
             if ($response->successful()) {
-                if (Storage::disk('public')->put($cachePath, $response->body())) {
+                if ($this->store($cachePath, $response->body())) {
                     return $cachePath;
                 }
-                // A failed write leaves an empty or short file that would count as a cache hit.
-                Storage::disk('public')->delete($cachePath);
             }
         } catch (Throwable $e) {
             Log::error("Favicon fetch error for {$host}: ".$e->getMessage());
@@ -115,11 +114,7 @@ class FaviconService
             $cachePath = $this->cachePath($host);
 
             if ($response instanceof Response && $response->successful()) {
-                $stored = Storage::disk('public')->put($cachePath, $response->body());
-                if (! $stored) {
-                    Storage::disk('public')->delete($cachePath);
-                }
-                $result[$url] = $stored ? $cachePath : null;
+                $result[$url] = $this->store($cachePath, $response->body()) ? $cachePath : null;
             } else {
                 if ($response instanceof Throwable) {
                     Log::error("Favicon fetch error for {$host} in batch: ".$response->getMessage());
@@ -129,6 +124,23 @@ class FaviconService
         }
 
         return $result;
+    }
+
+    /**
+     * Writes beside the target and renames, so a failed write neither leaves a short file that counts
+     * as a cache hit nor destroys the expired icon that links of this host still point to.
+     */
+    private function store(string $cachePath, string $body): bool
+    {
+        $disk = Storage::disk('public');
+        $temporaryPath = $cachePath.'.'.Str::random(8).'.tmp';
+
+        if ($disk->put($temporaryPath, $body) && $disk->move($temporaryPath, $cachePath)) {
+            return true;
+        }
+        $disk->delete($temporaryPath);
+
+        return false;
     }
 
     private function cachePath(string $host): string
