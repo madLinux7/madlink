@@ -8,6 +8,7 @@ use App\Theming\Review\PhpPresentationPolicy;
 use App\Theming\Review\ThemeContractCheck;
 use App\Theming\ThemeValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -52,7 +53,7 @@ final class ThemeReviewTest extends TestCase
     #[DataProvider('forbiddenMarkup')]
     public function test_active_markup_is_rejected_without_execution(string $source): void
     {
-        $method = new \ReflectionMethod(ThemeContractCheck::class, 'markup');
+        $method = new ReflectionMethod(ThemeContractCheck::class, 'markup');
         $this->expectException(RuntimeException::class);
         $method->invoke(app(ThemeContractCheck::class), $source);
     }
@@ -97,6 +98,31 @@ final class ThemeReviewTest extends TestCase
         yield ['{{ $page->title = "changed" }}'];
         yield ['<x-dynamic-component :component="$page->title" />'];
         yield ['{{ preg_replace_callback("/x/", "system", "id") }}'];
+        yield ['{{ "id" |> "system" }}'];
+        yield ["@php \$f = 'system'; @endphp\n{{ 'id' |> \$f }}"];
+        yield ['{{ "select 1" |> ["Illuminate\\\\Support\\\\Facades\\\\DB", "select"] }}'];
+        yield ['{{ "system" |> preg_replace_callback("/.+/", ?, "id") }}'];
+        yield ['@<x-legal.footer />{{ shell_exec("id") }}'];
+        yield ['@<x-legal.footer />@php system("id"); @endphp'];
+        yield ['@verb<x-legal.footer />atim {{ shell_exec("id") }} @endverbatim'];
+        // Tag-like text that Blade does not read as a component at runtime must not be read as one by the review.
+        yield ["@php \$s = <<<X\n<x-legal.footer a=\"{\${system('id')}}\" />\nX;\n@endphp"];
+        yield ["<x-legal.footer a=\"@php #\" />\n system('id'); @endphp"];
+        yield ["{{--<x-legal.footer a=\"--}}\" /> {{ system('id') }} --}}"];
+        yield ["<x-legal.footer a = \"{{ '\" b = \"' . system('id') }}\" />"];
+        yield ["</x-legal.footer a=\"{{ '\" b=\"' . system('id') }}\">"];
+        yield ["<x-legal.footer a=\"{{ '\" b=\"' . system('id') }}\" c->"];
+        yield ["<x-legal.footer a=\"{{ '\" b=\"' . system('id') }}\" //>"];
+        yield ["<x-legal.footer b=<x-legal.footer> a=\"{{ '\" c=\"' . system('id') }}\" />"];
+        yield ["<x-legal.footer a=\"@php \$x = ' . system(1) . '; @endphp\" />"];
+        yield ["<x-legal.footer a='<x-dynamic-component :component=\"\$page\" />'>"];
+        yield ['<x-slot name="a">x</x-slot>'];
+        yield ['{!! nl2br(use_xhtml: e("x"), string: $page->bio) !!}'];
+        yield ['{{ preg_replace_callback(pattern: "/\w+(?=::(\w+))/", subject: function ($m) { return "x"; }, callback: "call_user_func") }}'];
+        yield ['{{ max(...[1, 2]) }}'];
+        yield ['@php foreach (["x"] as $page->title) {} @endphp'];
+        yield ['@php foreach (["x"] as $page->title => $value) {} @endphp'];
+        yield ['@php foreach ([1] as FOO->bar) {} @endphp'];
     }
 
     #[DataProvider('forbiddenPhp')]

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Theming\Review;
 
-use Illuminate\Support\Facades\Blade;
+use Closure;
+use Illuminate\View\Compilers\BladeCompiler;
+use Illuminate\View\Compilers\ComponentTagCompiler;
+use Override;
+use PhpParser\Error;
 use PhpParser\Node;
 use PhpParser\ParserFactory;
 use RuntimeException;
@@ -56,52 +60,66 @@ final class PhpPresentationPolicy
         if (str_contains($source, '<?')) {
             throw new RuntimeException('Use checked Blade directives instead of raw PHP tags.');
         }
-        if (preg_match('/\$__|get_defined_vars|\$GLOBALS|\$_[A-Z]/', $source)) {
+        if (preg_match('/\$__|get_defined_vars|\$GLOBALS|\$_[A-Z]|@__raw_block_|-COMPONENT-CLASS##|\x00/', $source)) {
             throw new RuntimeException('Theme cannot access compiler state or globals.');
         }
-        $source = preg_replace_callback(
-            '/<\/?x-([a-zA-Z0-9_.:-]+)\b((?:[^>\'"]|"[^"]*"|\'[^\']*\')*)\/?\s*>/s',
-            function (array $match) use ($slug): string {
-                if (! in_array(
-                    $match[1],
-                    ['legal.footer', 'theme.page-background', 'theme.qr-code', 'theme.legal-sheet'],
-                    true,
-                )) {
-                    throw new RuntimeException('Unsupported Blade component: '.$match[1]);
-                }
-                $attributes = rtrim(trim($match[2]), '/');
-                $offset = 0;
-                while ($offset < strlen($attributes)) {
-                    if (
-                        preg_match(
-                            '~\\G\\s*(:?[a-zA-Z][a-zA-Z0-9_-]*)(?:\\s*=\\s*([\'"])(.*?)\\2)?(?:\\s+|$)~s',
-                            $attributes,
-                            $attribute,
-                            0,
-                            $offset,
-                        ) !== 1
-                    ) {
-                        throw new RuntimeException(
-                            'Unsupported component attribute syntax; use quoted contract attributes.',
-                        );
-                    }
-                    $offset += strlen($attribute[0]);
-                    $value = $attribute[3] ?? '';
-                    if (str_starts_with($attribute[1], ':')) {
-                        if ($value === '') {
-                            throw new RuntimeException('Bound component attributes require a quoted expression.');
-                        }
-                        $this->parse('<?php '.$value.';', $slug);
-                    } else {
-                        $this->parse(Blade::compileString($value), $slug);
-                    }
-                }
+        // A copy of the real compiler: it sets raw blocks and comments aside before component tags are read, as at runtime.
+        $blade = clone app(BladeCompiler::class);
+        $blade->withoutComponentTags();
+        $blade->precompiler(fn (string $template): string => $this->withoutComponentTags($template, $blade, $slug));
+        $this->parse($blade->compileString($source), $slug);
+    }
 
-                return '';
-            },
-            $source,
+    /** Checks every tag Blade's own grammar reads as a component and blanks it; rejects tag-like text Blade would not read as one. */
+    private function withoutComponentTags(string $template, BladeCompiler $blade, string $slug): string
+    {
+        $tags = new class([], [], $blade) extends ComponentTagCompiler
+        {
+            public Closure $review;
+
+            /** Left alone so a slot tag reaches the component check and fails it. */
+            #[Override]
+            public function compileSlots(string $value)
+            {
+                return $value;
+            }
+
+            #[Override]
+            protected function componentString(string $component, array $attributes)
+            {
+                ($this->review)($component, $attributes);
+
+                // `<` cannot continue a tag outside a quoted value, so a later pass cannot read text across a checked tag.
+                return "<\0>";
+            }
+        };
+        $tags->review = function (string $component, array $attributes) use ($slug): void {
+            if (! \in_array(
+                $component,
+                ['legal.footer', 'theme.page-background', 'theme.qr-code', 'theme.legal-sheet'],
+                true,
+            )) {
+                throw new RuntimeException('Unsupported Blade component: '.$component);
+            }
+            foreach ($attributes as $value) {
+                // `<` is a tag inside a tag; a raw-block placeholder is pasted unescaped into the compiled string.
+                if (preg_match('/<|@__raw_block_/', $value)) {
+                    throw new RuntimeException('Unsupported component attribute syntax; use quoted contract attributes.');
+                }
+                $this->parse('<?php '.$value.';', $slug);
+            }
+        };
+        // A space, not nothing: joined text would let `@<x-… />{{ … }}` be checked as the escaped `@{{ … }}`.
+        $template = str_replace(
+            ["<\0>", "\n@endComponentClass##END-COMPONENT-CLASS##", ' @endComponentClass##END-COMPONENT-CLASS##'],
+            ' ',
+            $tags->compile($template),
         );
-        $this->parse(Blade::compileString($source), $slug);
+        if (preg_match('/<\s*\/?\s*x[-:]/', $template)) {
+            throw new RuntimeException('Unsupported component tag syntax.');
+        }
+
+        return $template;
     }
 
     private function parse(string $php, string $slug): void
@@ -113,7 +131,7 @@ final class PhpPresentationPolicy
             foreach ($nodes as $node) {
                 $this->inspect($node, $slug);
             }
-        } catch (\PhpParser\Error $exception) {
+        } catch (Error $exception) {
             throw new RuntimeException('Invalid theme PHP/Blade: '.$exception->getMessage());
         }
     }
@@ -162,9 +180,10 @@ final class PhpPresentationPolicy
             'Scalar_Float',
         ];
         if (
-            ! in_array($type, $allowed, true)
-            && ! str_starts_with($type, 'Expr_BinaryOp_')
-            && ! in_array($type, ['Expr_Cast_Int', 'Expr_Cast_Double', 'Expr_Cast_String', 'Expr_Cast_Bool'], true)
+            ! \in_array($type, $allowed, true)
+            // `|>` calls any callable value, including the string 'system' and [Class, 'method'].
+            && ! (str_starts_with($type, 'Expr_BinaryOp_') && $type !== 'Expr_BinaryOp_Pipe')
+            && ! \in_array($type, ['Expr_Cast_Int', 'Expr_Cast_Double', 'Expr_Cast_String', 'Expr_Cast_Bool'], true)
         ) {
             throw new RuntimeException('PHP syntax is outside the presentation allowlist: '.$type);
         }
@@ -195,17 +214,31 @@ final class PhpPresentationPolicy
         if (
             $node instanceof Node\Expr\Variable
             && (
-                ! is_string($node->name)
-                || in_array($node->name, ['GLOBALS', 'this', '_SERVER', '_ENV', '_GET', '_POST', '_COOKIE', '_SESSION', '_FILES', '_REQUEST'], true)
+                ! \is_string($node->name)
+                || \in_array($node->name, ['GLOBALS', 'this', '_SERVER', '_ENV', '_GET', '_POST', '_COOKIE', '_SESSION', '_FILES', '_REQUEST'], true)
             )
         ) {
             throw new RuntimeException('Dynamic variables and application globals are forbidden.');
         }
+        // A foreach target is an assignment too; PHP 8.6 also accepts a constant-held object there.
+        if (
+            $node instanceof Node\Stmt\Foreach_
+            && (
+                ! $node->valueVar instanceof Node\Expr\Variable
+                || $node->keyVar !== null && ! $node->keyVar instanceof Node\Expr\Variable
+            )
+        ) {
+            throw new RuntimeException('Only local scalar/array assignment is permitted.');
+        }
         if ($node instanceof Node\Expr\Assign && ! $node->var instanceof Node\Expr\Variable) {
             throw new RuntimeException('Only local scalar/array assignment is permitted.');
         }
+        // The checks below read arguments by position.
+        if ($node instanceof Node\Arg && ($node->name !== null || $node->unpack)) {
+            throw new RuntimeException('Named and unpacked arguments are forbidden.');
+        }
         if ($node instanceof Node\Expr\FuncCall) {
-            if (! $node->name instanceof Node\Name || ! in_array($node->name->toString(), self::FUNCTIONS, true)) {
+            if (! $node->name instanceof Node\Name || ! \in_array($node->name->toString(), self::FUNCTIONS, true)) {
                 throw new RuntimeException(
                     'Function is outside the pure presentation allowlist: '
                     .($node->name instanceof Node\Name ? $node->name->toString() : 'dynamic'),
@@ -229,7 +262,7 @@ final class PhpPresentationPolicy
             $allowed =
                 $receiver === 'gradient' && $method === 'css'
                 || $receiver === '__env'
-                && in_array($method, ['addLoop', 'incrementLoopIndices', 'getLastLoop', 'popLoop', 'make'], true)
+                && \in_array($method, ['addLoop', 'incrementLoopIndices', 'getLastLoop', 'popLoop', 'make'], true)
                 || $method === 'render'
                 && $node->var instanceof Node\Expr\MethodCall
                 && $node->var->name instanceof Node\Identifier
@@ -241,7 +274,7 @@ final class PhpPresentationPolicy
                 $view = $node->args[0]->value ?? null;
                 $name = $view instanceof Node\Scalar\String_ ? $view->value : '';
                 if (
-                    ! in_array(
+                    ! \in_array(
                         $name,
                         array_map(fn (string $part): string => 'pages.components.'.$part, self::COMPONENTS),
                         true,
@@ -254,7 +287,7 @@ final class PhpPresentationPolicy
         }
         foreach ($node->getSubNodeNames() as $name) {
             $child = $node->$name;
-            foreach (is_array($child) ? $child : [$child] as $item) {
+            foreach (\is_array($child) ? $child : [$child] as $item) {
                 if (! $item instanceof Node) {
                     continue;
                 }
