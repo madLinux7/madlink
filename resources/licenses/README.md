@@ -89,3 +89,13 @@ its MIT text was copied byte-for-byte from the v6.6.4 source tag, commit
 `dd2ab5d4275187cbd81952a2a3d53c335643c1f4`, whose `packages/api/package.json`
 identifies version 6.6.4. The catalog records the immutable source URL and hash.
 This check does not close the remaining font, runtime, or operator-asset reviews.
+
+On 2026-12-06, the Composer inventory was regenerated for the lock refresh of the
+PHP 8.6 upgrade: 95 production packages changed version; `paragonie/random_compat`,
+`php-ds/php-ds`, `symfony/polyfill-uuid` and `thecodingmachine/safe` left the lock;
+`spomky-labs/aes-key-wrap`, `symfony/polyfill-deepclone`, `symfony/polyfill-php81`,
+`symfony/polyfill-php82` and `symfony/polyfill-time` (all MIT per their lock entry)
+entered it. License texts were copied byte-for-byte from the installed packages.
+Three upstream texts changed only in their copyright line
+(`graham-campbell/result-type`, `phpseclib/phpseclib`, `ramsey/uuid`). The npm
+inventories and asset fingerprints were not touched.

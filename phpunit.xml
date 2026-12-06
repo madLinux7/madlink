@@ -32,6 +32,7 @@
         <env name="DB_DATABASE" value=":memory:" force="true"/>
         <env name="DB_URL" value=""/>
         <env name="FEATURE_SCRAPER" value="false" force="true"/>
+        <server name="FEATURE_SCRAPER" value="false"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

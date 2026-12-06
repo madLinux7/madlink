@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG FRANKENPHP_IMAGE=dunglas/frankenphp:php8.5-alpine
+ARG FRANKENPHP_IMAGE=dunglas/frankenphp:php8.6-alpine
 ARG NODE_IMAGE=node:24-alpine
 ARG COMPOSER_IMAGE=composer:2
 
@@ -64,9 +64,9 @@ RUN install-php-extensions \
     pdo_pgsql \
     gd \
     intl \
+    mbstring \
     opcache \
     pcntl \
-    redis \
     sockets
 
 RUN apk add --no-cache ffmpeg vips-tools
@@ -114,8 +114,8 @@ RUN apk add --no-cache sqlite su-exec \
         apk add --no-cache chromium nss freetype harfbuzz ttf-freefont; \
     fi
 
-# Responses must not name the PHP version (no X-Powered-By header).
-RUN printf 'expose_php = Off\n' > /usr/local/etc/php/conf.d/zz-madlink-security.ini
+# Responses must not name the PHP version (no X-Powered-By header); logged stack traces carry no call arguments.
+RUN printf 'expose_php = Off\nzend.exception_ignore_args = On\n' > /usr/local/etc/php/conf.d/zz-madlink-security.ini
 
 WORKDIR /app
 

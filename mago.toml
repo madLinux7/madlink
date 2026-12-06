@@ -2,7 +2,7 @@
 # Laravel-optimized mago.toml by github.com/madLinux7
 # For full documentation, see https://mago.carthage.software/1.59.0/en/tools/overview/
 version = "1"
-php-version = "8.5.0"
+php-version = "8.6.0"
 
 [source]
 workspace = "."

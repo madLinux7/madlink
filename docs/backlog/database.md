@@ -19,7 +19,7 @@ Optional backends that are not supported yet. Recorded on 2026-12-04. SQLite wit
 
 **Status:** open. No guide mentions either server, and no test uses one.
 
-- The image ships the `redis` PHP extension (`docker/Dockerfile:69`). `docker-compose.yml` has no such service, and the example environment files have no `REDIS_*` settings.
+- The image does not ship the `redis` PHP extension: the PHP 8.6 upgrade removed it because phpredis 6.3.0 does not compile on 8.6 (6.4.0 was a release candidate at the time). `docker-compose.yml` has no such service, and the example environment files have no `REDIS_*` settings.
 - Production runs on `CACHE_STORE=file`, `SESSION_DRIVER=file` and `QUEUE_CONNECTION=sync` (`.env.production.example`). The tests use `array` and `sync` (`phpunit.xml:30-37`).
 - B19 in `security.md` and B04 in `scaling_optimization.md` need an atomic shared counter for their rate limits. The release checklist names the Redis queue for asynchronous mail.
 - Approach: integration tests against a real server for rate limits, cache locks, sessions and a queued mail; an opt-in Compose profile; a guide with the minimum server version.

@@ -77,6 +77,9 @@ else
     su-exec "$RUNTIME_USER" php artisan optimize:clear
 fi
 
+# No scheduler runs yet, so an overlap mutex still in the cache belongs to a task the last stop killed.
+su-exec "$RUNTIME_USER" php artisan schedule:clear-cache --no-interaction
+
 # Keep scheduler ticks aligned to minute boundaries, even while earlier tasks run.
 su-exec "$RUNTIME_USER" php artisan schedule:work --no-interaction &
 

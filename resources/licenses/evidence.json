@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "composer_lock_sha256": "68d51ac66e2a3762b71cb17d972f804d084ac4938f254144ed7c931bc1531d08",
+  "composer_lock_sha256": "173dbcccc6701896be892cbc789b3e51c44281153bae7721b911855f5a01f330",
   "frontend_production_dependencies": {
     "pnpm-lock.yaml": {
       "sha256": "4a3d1650a4000a2d6ce7540807b099e2c5d830e48d5755661f70f979d1e8ae2b",
@@ -1181,10 +1181,6 @@
       "files": []
     },
     {
-      "id": "composer:paragonie/random_compat",
-      "files": []
-    },
-    {
       "id": "composer:phpdocumentor/reflection-common",
       "files": []
     },
@@ -1369,10 +1365,6 @@
       "files": []
     },
     {
-      "id": "composer:symfony/polyfill-uuid",
-      "files": []
-    },
-    {
       "id": "composer:symfony/process",
       "files": []
     },
@@ -1422,10 +1414,6 @@
     },
     {
       "id": "composer:symfony/var-dumper",
-      "files": []
-    },
-    {
-      "id": "composer:thecodingmachine/safe",
       "files": []
     },
     {
@@ -2292,7 +2280,23 @@
       "files": []
     },
     {
-      "id": "composer:php-ds/php-ds",
+      "id": "composer:spomky-labs/aes-key-wrap",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-deepclone",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-php81",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-php82",
+      "files": []
+    },
+    {
+      "id": "composer:symfony/polyfill-time",
       "files": []
     },
     {

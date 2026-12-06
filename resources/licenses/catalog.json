@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-10-28",
+  "reviewed_at": "2026-12-06",
   "application_license_text_id": "text-0d96a4ff68ad6d4b6f1f",
   "third_party": [
     {
@@ -27,7 +27,7 @@
       "category": "libraries",
       "name": "brick/math",
       "versions": [
-        "0.14.8"
+        "1.0.0"
       ],
       "origin": "https://github.com/brick/math",
       "spdx": "MIT",
@@ -46,7 +46,7 @@
       "category": "libraries",
       "name": "carbonphp/carbon-doctrine-types",
       "versions": [
-        "3.2.0"
+        "3.2.1"
       ],
       "origin": "https://github.com/CarbonPHP/carbon-doctrine-types",
       "spdx": "MIT",
@@ -65,7 +65,7 @@
       "category": "libraries",
       "name": "chrome-php/chrome",
       "versions": [
-        "v1.15.0"
+        "v1.17.0"
       ],
       "origin": "https://github.com/chrome-php/chrome",
       "spdx": "MIT",
@@ -84,7 +84,7 @@
       "category": "libraries",
       "name": "chrome-php/wrench",
       "versions": [
-        "v1.8.0"
+        "v1.10.0"
       ],
       "origin": "https://github.com/chrome-php/wrench",
       "spdx": "MIT",
@@ -103,7 +103,7 @@
       "category": "libraries",
       "name": "composer/ca-bundle",
       "versions": [
-        "1.5.11"
+        "1.6.1"
       ],
       "origin": "https://github.com/composer/ca-bundle",
       "spdx": "MIT",
@@ -160,7 +160,7 @@
       "category": "libraries",
       "name": "doctrine/deprecations",
       "versions": [
-        "1.1.6"
+        "1.2.0"
       ],
       "origin": "https://github.com/doctrine/deprecations",
       "spdx": "MIT",
@@ -179,7 +179,7 @@
       "category": "libraries",
       "name": "doctrine/inflector",
       "versions": [
-        "2.1.0"
+        "2.1.1"
       ],
       "origin": "https://github.com/doctrine/inflector",
       "spdx": "MIT",
@@ -198,7 +198,7 @@
       "category": "libraries",
       "name": "doctrine/lexer",
       "versions": [
-        "3.0.1"
+        "3.0.3"
       ],
       "origin": "https://github.com/doctrine/lexer",
       "spdx": "MIT",
@@ -217,7 +217,7 @@
       "category": "libraries",
       "name": "dragonmantank/cron-expression",
       "versions": [
-        "v3.6.0"
+        "v3.6.1"
       ],
       "origin": "https://github.com/dragonmantank/cron-expression",
       "spdx": "MIT",
@@ -236,7 +236,7 @@
       "category": "libraries",
       "name": "egulias/email-validator",
       "versions": [
-        "4.0.4"
+        "4.0.5"
       ],
       "origin": "https://github.com/egulias/EmailValidator",
       "spdx": "MIT",
@@ -293,7 +293,7 @@
       "category": "libraries",
       "name": "firebase/php-jwt",
       "versions": [
-        "v7.0.5"
+        "v7.2.2"
       ],
       "origin": "https://github.com/googleapis/php-jwt",
       "spdx": "BSD-3-Clause",
@@ -331,7 +331,7 @@
       "category": "libraries",
       "name": "geoip2/geoip2",
       "versions": [
-        "v3.3.0"
+        "v3.5.0"
       ],
       "origin": "https://github.com/maxmind/GeoIP2-php",
       "spdx": "Apache-2.0",
@@ -350,13 +350,13 @@
       "category": "libraries",
       "name": "graham-campbell/result-type",
       "versions": [
-        "v1.1.4"
+        "v1.2.0"
       ],
       "origin": "https://github.com/GrahamCampbell/Result-Type",
       "spdx": "MIT",
       "attribution": "Copyright notices are preserved in the original license texts.",
       "license_text_ids": [
-        "text-2ad762ec387e2e92c324"
+        "text-be68811474d347ce1582"
       ],
       "status": "package_license",
       "notes": {
@@ -369,7 +369,7 @@
       "category": "libraries",
       "name": "guzzlehttp/guzzle",
       "versions": [
-        "7.14.1"
+        "7.17.2"
       ],
       "origin": "https://github.com/guzzle/guzzle",
       "spdx": "MIT",
@@ -388,7 +388,7 @@
       "category": "libraries",
       "name": "guzzlehttp/promises",
       "versions": [
-        "2.5.1"
+        "2.6.2"
       ],
       "origin": "https://github.com/guzzle/promises",
       "spdx": "MIT",
@@ -407,7 +407,7 @@
       "category": "libraries",
       "name": "guzzlehttp/psr7",
       "versions": [
-        "2.12.5"
+        "2.13.7"
       ],
       "origin": "https://github.com/guzzle/psr7",
       "spdx": "MIT",
@@ -426,7 +426,7 @@
       "category": "libraries",
       "name": "guzzlehttp/uri-template",
       "versions": [
-        "v1.0.5"
+        "v2.0.1"
       ],
       "origin": "https://github.com/guzzle/uri-template",
       "spdx": "MIT",
@@ -445,7 +445,7 @@
       "category": "libraries",
       "name": "laminas/laminas-diactoros",
       "versions": [
-        "3.8.0"
+        "3.10.1"
       ],
       "origin": "https://github.com/laminas/laminas-diactoros",
       "spdx": "BSD-3-Clause",
@@ -465,7 +465,7 @@
       "category": "libraries",
       "name": "laravel/fortify",
       "versions": [
-        "v1.37.3"
+        "v1.44.0"
       ],
       "origin": "https://github.com/laravel/fortify",
       "spdx": "MIT",
@@ -484,7 +484,7 @@
       "category": "libraries",
       "name": "laravel/framework",
       "versions": [
-        "v13.19.0"
+        "v13.45.0"
       ],
       "origin": "https://github.com/laravel/framework",
       "spdx": "MIT",
@@ -503,7 +503,7 @@
       "category": "libraries",
       "name": "laravel/octane",
       "versions": [
-        "v2.17.3"
+        "v2.26.0"
       ],
       "origin": "https://github.com/laravel/octane",
       "spdx": "MIT",
@@ -522,7 +522,7 @@
       "category": "libraries",
       "name": "laravel/passkeys",
       "versions": [
-        "v0.2.1"
+        "v0.3.0"
       ],
       "origin": "https://github.com/laravel/passkeys-server",
       "spdx": "MIT",
@@ -541,7 +541,7 @@
       "category": "libraries",
       "name": "laravel/prompts",
       "versions": [
-        "v0.3.17"
+        "v0.3.28"
       ],
       "origin": "https://github.com/laravel/prompts",
       "spdx": "MIT",
@@ -560,7 +560,7 @@
       "category": "libraries",
       "name": "laravel/sanctum",
       "versions": [
-        "v4.3.1"
+        "v4.5.0"
       ],
       "origin": "https://github.com/laravel/sanctum",
       "spdx": "MIT",
@@ -579,7 +579,7 @@
       "category": "libraries",
       "name": "laravel/serializable-closure",
       "versions": [
-        "v2.0.13"
+        "v2.2.0"
       ],
       "origin": "https://github.com/laravel/serializable-closure",
       "spdx": "MIT",
@@ -598,7 +598,7 @@
       "category": "libraries",
       "name": "laravel/socialite",
       "versions": [
-        "v5.28.0"
+        "v5.33.0"
       ],
       "origin": "https://github.com/laravel/socialite",
       "spdx": "MIT",
@@ -617,7 +617,7 @@
       "category": "libraries",
       "name": "laravel/tinker",
       "versions": [
-        "v3.0.2"
+        "v3.2.0"
       ],
       "origin": "https://github.com/laravel/tinker",
       "spdx": "MIT",
@@ -636,7 +636,7 @@
       "category": "libraries",
       "name": "league/commonmark",
       "versions": [
-        "2.8.2"
+        "2.10.11"
       ],
       "origin": "https://github.com/thephpleague/commonmark",
       "spdx": "BSD-3-Clause",
@@ -674,7 +674,7 @@
       "category": "libraries",
       "name": "league/flysystem",
       "versions": [
-        "3.33.0"
+        "3.36.0"
       ],
       "origin": "https://github.com/thephpleague/flysystem",
       "spdx": "MIT",
@@ -693,7 +693,7 @@
       "category": "libraries",
       "name": "league/flysystem-local",
       "versions": [
-        "3.31.0"
+        "3.35.3"
       ],
       "origin": "https://github.com/thephpleague/flysystem-local",
       "spdx": "MIT",
@@ -712,7 +712,7 @@
       "category": "libraries",
       "name": "league/mime-type-detection",
       "versions": [
-        "1.16.0"
+        "1.17.0"
       ],
       "origin": "https://github.com/thephpleague/mime-type-detection",
       "spdx": "MIT",
@@ -731,7 +731,7 @@
       "category": "libraries",
       "name": "league/oauth1-client",
       "versions": [
-        "v1.11.0"
+        "v1.12.0"
       ],
       "origin": "https://github.com/thephpleague/oauth1-client",
       "spdx": "MIT",
@@ -750,7 +750,7 @@
       "category": "libraries",
       "name": "league/uri",
       "versions": [
-        "7.8.1"
+        "7.10.1"
       ],
       "origin": "https://github.com/thephpleague/uri",
       "spdx": "MIT",
@@ -769,7 +769,7 @@
       "category": "libraries",
       "name": "league/uri-interfaces",
       "versions": [
-        "7.8.1"
+        "7.10.1"
       ],
       "origin": "https://github.com/thephpleague/uri-interfaces",
       "spdx": "MIT",
@@ -788,7 +788,7 @@
       "category": "libraries",
       "name": "maxmind-db/reader",
       "versions": [
-        "v1.13.1"
+        "v1.15.0"
       ],
       "origin": "https://github.com/maxmind/MaxMind-DB-Reader-php",
       "spdx": "Apache-2.0",
@@ -807,7 +807,7 @@
       "category": "libraries",
       "name": "maxmind/web-service-common",
       "versions": [
-        "v0.11.1"
+        "v0.12.0"
       ],
       "origin": "https://github.com/maxmind/web-service-common-php",
       "spdx": "Apache-2.0",
@@ -826,7 +826,7 @@
       "category": "libraries",
       "name": "monolog/monolog",
       "versions": [
-        "3.10.0"
+        "3.13.0"
       ],
       "origin": "https://github.com/Seldaek/monolog",
       "spdx": "MIT",
@@ -845,7 +845,7 @@
       "category": "libraries",
       "name": "nesbot/carbon",
       "versions": [
-        "3.11.4"
+        "3.15.2"
       ],
       "origin": "https://github.com/CarbonPHP/carbon",
       "spdx": "MIT",
@@ -864,7 +864,7 @@
       "category": "libraries",
       "name": "nette/schema",
       "versions": [
-        "v1.3.5"
+        "v1.4.0"
       ],
       "origin": "https://github.com/nette/schema",
       "spdx": "BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only",
@@ -883,7 +883,7 @@
       "category": "libraries",
       "name": "nette/utils",
       "versions": [
-        "v4.1.3"
+        "v4.1.6"
       ],
       "origin": "https://github.com/nette/utils",
       "spdx": "BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only",
@@ -902,7 +902,7 @@
       "category": "libraries",
       "name": "nikic/php-parser",
       "versions": [
-        "v5.7.0"
+        "v5.10.0"
       ],
       "origin": "https://github.com/nikic/PHP-Parser",
       "spdx": "BSD-3-Clause",
@@ -921,7 +921,7 @@
       "category": "libraries",
       "name": "nunomaduro/termwind",
       "versions": [
-        "v2.4.0"
+        "v2.4.1"
       ],
       "origin": "https://github.com/nunomaduro/termwind",
       "spdx": "MIT",
@@ -940,7 +940,7 @@
       "category": "libraries",
       "name": "paragonie/constant_time_encoding",
       "versions": [
-        "v3.1.3"
+        "v3.1.5"
       ],
       "origin": "https://github.com/paragonie/constant_time_encoding",
       "spdx": "MIT",
@@ -955,30 +955,11 @@
       }
     },
     {
-      "id": "composer:paragonie/random_compat",
-      "category": "libraries",
-      "name": "paragonie/random_compat",
-      "versions": [
-        "v9.99.100"
-      ],
-      "origin": "https://github.com/paragonie/random_compat",
-      "spdx": "MIT",
-      "attribution": "Copyright notices are preserved in the original license texts.",
-      "license_text_ids": [
-        "text-e79a4c7d03c72850c60b"
-      ],
-      "status": "package_license",
-      "notes": {
-        "de": "",
-        "en": ""
-      }
-    },
-    {
       "id": "composer:phpdocumentor/reflection-common",
       "category": "libraries",
       "name": "phpdocumentor/reflection-common",
       "versions": [
-        "2.2.0"
+        "2.2.1"
       ],
       "origin": "https://github.com/phpDocumentor/ReflectionCommon",
       "spdx": "MIT",
@@ -1016,7 +997,7 @@
       "category": "libraries",
       "name": "phpdocumentor/type-resolver",
       "versions": [
-        "2.0.0"
+        "2.1.0"
       ],
       "origin": "https://github.com/phpDocumentor/TypeResolver",
       "spdx": "MIT",
@@ -1035,7 +1016,7 @@
       "category": "libraries",
       "name": "phpoption/phpoption",
       "versions": [
-        "1.9.5"
+        "1.10.0"
       ],
       "origin": "https://github.com/schmittjoh/php-option",
       "spdx": "Apache-2.0",
@@ -1054,13 +1035,13 @@
       "category": "libraries",
       "name": "phpseclib/phpseclib",
       "versions": [
-        "3.0.55"
+        "4.0.4"
       ],
       "origin": "https://github.com/phpseclib/phpseclib",
       "spdx": "MIT",
       "attribution": "Copyright notices are preserved in the original license texts.",
       "license_text_ids": [
-        "text-fa986c1ac53f7bd83e30"
+        "text-65ca9f593302c0f28081"
       ],
       "status": "package_license",
       "notes": {
@@ -1073,7 +1054,7 @@
       "category": "libraries",
       "name": "phpstan/phpdoc-parser",
       "versions": [
-        "2.3.3"
+        "2.6.1"
       ],
       "origin": "https://github.com/phpstan/phpdoc-parser",
       "spdx": "MIT",
@@ -1092,7 +1073,7 @@
       "category": "libraries",
       "name": "pragmarx/google2fa",
       "versions": [
-        "v9.0.0"
+        "v9.1.0"
       ],
       "origin": "https://github.com/antonioribeiro/google2fa",
       "spdx": "MIT",
@@ -1263,7 +1244,7 @@
       "category": "libraries",
       "name": "psy/psysh",
       "versions": [
-        "v0.12.22"
+        "v0.12.24"
       ],
       "origin": "https://github.com/bobthecow/psysh",
       "spdx": "MIT",
@@ -1320,13 +1301,13 @@
       "category": "libraries",
       "name": "ramsey/uuid",
       "versions": [
-        "4.9.2"
+        "4.10.0"
       ],
       "origin": "https://github.com/ramsey/uuid",
       "spdx": "MIT",
       "attribution": "Copyright notices are preserved in the original license texts.",
       "license_text_ids": [
-        "text-9e8bf008e16a9ee5cc2d"
+        "text-c391b91a0ff3b0f37469"
       ],
       "status": "package_license",
       "notes": {
@@ -1339,7 +1320,7 @@
       "category": "libraries",
       "name": "sabberworm/php-css-parser",
       "versions": [
-        "v9.4.0"
+        "v9.5.0"
       ],
       "origin": "https://github.com/MyIntervals/PHP-CSS-Parser",
       "spdx": "MIT",
@@ -1358,7 +1339,7 @@
       "category": "libraries",
       "name": "spomky-labs/cbor-php",
       "versions": [
-        "3.3.0"
+        "3.5.0"
       ],
       "origin": "https://github.com/Spomky-Labs/cbor-php",
       "spdx": "MIT",
@@ -1377,7 +1358,7 @@
       "category": "libraries",
       "name": "spomky-labs/pki-framework",
       "versions": [
-        "1.5.0"
+        "1.6.4"
       ],
       "origin": "https://github.com/Spomky-Labs/pki-framework",
       "spdx": "MIT",
@@ -1396,7 +1377,7 @@
       "category": "libraries",
       "name": "symfony/clock",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/clock",
       "spdx": "MIT",
@@ -1415,7 +1396,7 @@
       "category": "libraries",
       "name": "symfony/console",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/console",
       "spdx": "MIT",
@@ -1434,7 +1415,7 @@
       "category": "libraries",
       "name": "symfony/css-selector",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/css-selector",
       "spdx": "MIT",
@@ -1453,7 +1434,7 @@
       "category": "libraries",
       "name": "symfony/deprecation-contracts",
       "versions": [
-        "v3.7.0"
+        "v3.8.1"
       ],
       "origin": "https://github.com/symfony/deprecation-contracts",
       "spdx": "MIT",
@@ -1472,7 +1453,7 @@
       "category": "libraries",
       "name": "symfony/dom-crawler",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/dom-crawler",
       "spdx": "MIT",
@@ -1491,7 +1472,7 @@
       "category": "libraries",
       "name": "symfony/error-handler",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/error-handler",
       "spdx": "MIT",
@@ -1510,7 +1491,7 @@
       "category": "libraries",
       "name": "symfony/event-dispatcher",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/event-dispatcher",
       "spdx": "MIT",
@@ -1529,7 +1510,7 @@
       "category": "libraries",
       "name": "symfony/event-dispatcher-contracts",
       "versions": [
-        "v3.6.0"
+        "v3.8.1"
       ],
       "origin": "https://github.com/symfony/event-dispatcher-contracts",
       "spdx": "MIT",
@@ -1548,7 +1529,7 @@
       "category": "libraries",
       "name": "symfony/filesystem",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/filesystem",
       "spdx": "MIT",
@@ -1567,7 +1548,7 @@
       "category": "libraries",
       "name": "symfony/finder",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/finder",
       "spdx": "MIT",
@@ -1586,7 +1567,7 @@
       "category": "libraries",
       "name": "symfony/http-foundation",
       "versions": [
-        "v8.1.10"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/http-foundation",
       "spdx": "MIT",
@@ -1605,7 +1586,7 @@
       "category": "libraries",
       "name": "symfony/http-kernel",
       "versions": [
-        "v8.1.1"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/http-kernel",
       "spdx": "MIT",
@@ -1624,7 +1605,7 @@
       "category": "libraries",
       "name": "symfony/mailer",
       "versions": [
-        "v8.1.1"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/mailer",
       "spdx": "MIT",
@@ -1643,7 +1624,7 @@
       "category": "libraries",
       "name": "symfony/mime",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/mime",
       "spdx": "MIT",
@@ -1681,7 +1662,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-iconv",
       "versions": [
-        "v1.37.0"
+        "v1.43.0"
       ],
       "origin": "https://github.com/symfony/polyfill-iconv",
       "spdx": "MIT",
@@ -1700,7 +1681,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-intl-grapheme",
       "versions": [
-        "v1.37.0"
+        "v1.44.1"
       ],
       "origin": "https://github.com/symfony/polyfill-intl-grapheme",
       "spdx": "MIT",
@@ -1719,7 +1700,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-intl-idn",
       "versions": [
-        "v1.38.1"
+        "v1.43.0"
       ],
       "origin": "https://github.com/symfony/polyfill-intl-idn",
       "spdx": "MIT",
@@ -1738,7 +1719,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-intl-normalizer",
       "versions": [
-        "v1.37.0"
+        "v1.43.0"
       ],
       "origin": "https://github.com/symfony/polyfill-intl-normalizer",
       "spdx": "MIT",
@@ -1757,7 +1738,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-mbstring",
       "versions": [
-        "v1.38.1"
+        "v1.44.1"
       ],
       "origin": "https://github.com/symfony/polyfill-mbstring",
       "spdx": "MIT",
@@ -1776,7 +1757,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-php80",
       "versions": [
-        "v1.37.0"
+        "v1.43.0"
       ],
       "origin": "https://github.com/symfony/polyfill-php80",
       "spdx": "MIT",
@@ -1795,7 +1776,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-php84",
       "versions": [
-        "v1.37.0"
+        "v1.43.0"
       ],
       "origin": "https://github.com/symfony/polyfill-php84",
       "spdx": "MIT",
@@ -1814,7 +1795,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-php85",
       "versions": [
-        "v1.37.0"
+        "v1.44.0"
       ],
       "origin": "https://github.com/symfony/polyfill-php85",
       "spdx": "MIT",
@@ -1833,7 +1814,7 @@
       "category": "libraries",
       "name": "symfony/polyfill-php86",
       "versions": [
-        "v1.37.0"
+        "v1.44.1"
       ],
       "origin": "https://github.com/symfony/polyfill-php86",
       "spdx": "MIT",
@@ -1848,30 +1829,11 @@
       }
     },
     {
-      "id": "composer:symfony/polyfill-uuid",
-      "category": "libraries",
-      "name": "symfony/polyfill-uuid",
-      "versions": [
-        "v1.37.0"
-      ],
-      "origin": "https://github.com/symfony/polyfill-uuid",
-      "spdx": "MIT",
-      "attribution": "Copyright notices are preserved in the original license texts.",
-      "license_text_ids": [
-        "text-375396ec5755e9c27dd9"
-      ],
-      "status": "package_license",
-      "notes": {
-        "de": "",
-        "en": ""
-      }
-    },
-    {
       "id": "composer:symfony/process",
       "category": "libraries",
       "name": "symfony/process",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/process",
       "spdx": "MIT",
@@ -1890,7 +1852,7 @@
       "category": "libraries",
       "name": "symfony/property-access",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/property-access",
       "spdx": "MIT",
@@ -1909,7 +1871,7 @@
       "category": "libraries",
       "name": "symfony/property-info",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/property-info",
       "spdx": "MIT",
@@ -1928,7 +1890,7 @@
       "category": "libraries",
       "name": "symfony/psr-http-message-bridge",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/psr-http-message-bridge",
       "spdx": "MIT",
@@ -1947,7 +1909,7 @@
       "category": "libraries",
       "name": "symfony/routing",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/routing",
       "spdx": "MIT",
@@ -1966,7 +1928,7 @@
       "category": "libraries",
       "name": "symfony/serializer",
       "versions": [
-        "v8.1.1"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/serializer",
       "spdx": "MIT",
@@ -1985,7 +1947,7 @@
       "category": "libraries",
       "name": "symfony/service-contracts",
       "versions": [
-        "v3.6.1"
+        "v3.8.1"
       ],
       "origin": "https://github.com/symfony/service-contracts",
       "spdx": "MIT",
@@ -2004,7 +1966,7 @@
       "category": "libraries",
       "name": "symfony/string",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/string",
       "spdx": "MIT",
@@ -2023,7 +1985,7 @@
       "category": "libraries",
       "name": "symfony/translation",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/translation",
       "spdx": "MIT",
@@ -2042,7 +2004,7 @@
       "category": "libraries",
       "name": "symfony/translation-contracts",
       "versions": [
-        "v3.6.1"
+        "v3.8.1"
       ],
       "origin": "https://github.com/symfony/translation-contracts",
       "spdx": "MIT",
@@ -2061,7 +2023,7 @@
       "category": "libraries",
       "name": "symfony/type-info",
       "versions": [
-        "v8.1.0"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/type-info",
       "spdx": "MIT",
@@ -2080,7 +2042,7 @@
       "category": "libraries",
       "name": "symfony/uid",
       "versions": [
-        "v8.0.8"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/uid",
       "spdx": "MIT",
@@ -2099,32 +2061,13 @@
       "category": "libraries",
       "name": "symfony/var-dumper",
       "versions": [
-        "v8.1.1"
+        "v8.2.0"
       ],
       "origin": "https://github.com/symfony/var-dumper",
       "spdx": "MIT",
       "attribution": "Copyright notices are preserved in the original license texts.",
       "license_text_ids": [
         "text-cbad2ab8fcfa03932eae"
-      ],
-      "status": "package_license",
-      "notes": {
-        "de": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "composer:thecodingmachine/safe",
-      "category": "libraries",
-      "name": "thecodingmachine/safe",
-      "versions": [
-        "v3.4.0"
-      ],
-      "origin": "https://github.com/thecodingmachine/safe",
-      "spdx": "MIT",
-      "attribution": "Copyright notices are preserved in the original license texts.",
-      "license_text_ids": [
-        "text-70b9075df06f8cf8e117"
       ],
       "status": "package_license",
       "notes": {
@@ -2156,7 +2099,7 @@
       "category": "libraries",
       "name": "vlucas/phpdotenv",
       "versions": [
-        "v5.6.3"
+        "v5.8.1"
       ],
       "origin": "https://github.com/vlucas/phpdotenv",
       "spdx": "BSD-3-Clause",
@@ -2194,7 +2137,7 @@
       "category": "libraries",
       "name": "web-auth/cose-lib",
       "versions": [
-        "4.6.0"
+        "4.9.0"
       ],
       "origin": "https://github.com/web-auth/cose-lib",
       "spdx": "MIT",
@@ -2213,7 +2156,7 @@
       "category": "libraries",
       "name": "web-auth/webauthn-lib",
       "versions": [
-        "5.3.5"
+        "5.3.18"
       ],
       "origin": "https://github.com/web-auth/webauthn-lib",
       "spdx": "MIT",
@@ -2232,7 +2175,7 @@
       "category": "libraries",
       "name": "webmozart/assert",
       "versions": [
-        "2.4.1"
+        "2.5.1"
       ],
       "origin": "https://github.com/webmozarts/assert",
       "spdx": "MIT",
@@ -5495,7 +5438,7 @@
       "category": "libraries",
       "name": "devium/toml",
       "versions": [
-        "1.1.0"
+        "1.1.2"
       ],
       "origin": "https://github.com/vanodevium/toml",
       "spdx": "MIT",
@@ -5510,17 +5453,93 @@
       }
     },
     {
-      "id": "composer:php-ds/php-ds",
+      "id": "composer:spomky-labs/aes-key-wrap",
       "category": "libraries",
-      "name": "php-ds/php-ds",
+      "name": "spomky-labs/aes-key-wrap",
       "versions": [
-        "v1.8.0"
+        "v7.0.1"
       ],
-      "origin": "https://github.com/php-ds/polyfill",
+      "origin": "https://github.com/Spomky-Labs/aes-key-wrap",
       "spdx": "MIT",
       "attribution": "Copyright notices are preserved in the original license texts.",
       "license_text_ids": [
-        "text-07f35328b3ab9af4259d"
+        "text-64425f3be740860ed61c"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "composer:symfony/polyfill-deepclone",
+      "category": "libraries",
+      "name": "symfony/polyfill-deepclone",
+      "versions": [
+        "v1.44.1"
+      ],
+      "origin": "https://github.com/symfony/polyfill-deepclone",
+      "spdx": "MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-adc974d85813a3a1781d"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "composer:symfony/polyfill-php81",
+      "category": "libraries",
+      "name": "symfony/polyfill-php81",
+      "versions": [
+        "v1.38.1"
+      ],
+      "origin": "https://github.com/symfony/polyfill-php81",
+      "spdx": "MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a2ba3111206940764c7b"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "composer:symfony/polyfill-php82",
+      "category": "libraries",
+      "name": "symfony/polyfill-php82",
+      "versions": [
+        "v1.43.0"
+      ],
+      "origin": "https://github.com/symfony/polyfill-php82",
+      "spdx": "MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-6439cc1bba78b7de0c19"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "composer:symfony/polyfill-time",
+      "category": "libraries",
+      "name": "symfony/polyfill-time",
+      "versions": [
+        "v1.42.0"
+      ],
+      "origin": "https://github.com/symfony/polyfill-time",
+      "spdx": "MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-adc974d85813a3a1781d"
       ],
       "status": "package_license",
       "notes": {
@@ -5810,12 +5829,6 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     {
-      "id": "text-2ad762ec387e2e92c324",
-      "file": "text-2ad762ec387e2e92c324.txt",
-      "origin": "https://github.com/GrahamCampbell/Result-Type",
-      "sha256": "2ad762ec387e2e92c32420e871bebb4ea15d4ad878d20f1a9e67d48cbcf9c9b6"
-    },
-    {
       "id": "text-1090e16630dfd10d5f79",
       "file": "text-1090e16630dfd10d5f79.txt",
       "origin": "https://github.com/guzzle/guzzle",
@@ -5936,12 +5949,6 @@
       "sha256": "d175ac2e6bc71c13117ea49cc2c3be95284690dc07cc7fc441c6538c280641fd"
     },
     {
-      "id": "text-e79a4c7d03c72850c60b",
-      "file": "text-e79a4c7d03c72850c60b.txt",
-      "origin": "https://github.com/paragonie/random_compat",
-      "sha256": "e79a4c7d03c72850c60b2d5c41c2f92d33448ed2b243bd4686cfa7674e15e3ba"
-    },
-    {
       "id": "text-6f9a55142e7e125ae29a",
       "file": "text-6f9a55142e7e125ae29a.txt",
       "origin": "https://github.com/phpDocumentor/ReflectionCommon",
@@ -5958,12 +5965,6 @@
       "file": "text-43070e2d4e532684de52.txt",
       "origin": "https://github.com/schmittjoh/php-option",
       "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
-    },
-    {
-      "id": "text-fa986c1ac53f7bd83e30",
-      "file": "text-fa986c1ac53f7bd83e30.txt",
-      "origin": "https://github.com/phpseclib/phpseclib",
-      "sha256": "fa986c1ac53f7bd83e30fe296f8dced7003ab0a05ec11945b5aea4a4ebd626dd"
     },
     {
       "id": "text-f9e4f43eb1c32f7c4f5b",
@@ -6036,12 +6037,6 @@
       "file": "text-aa1e787bd6d05172d296.txt",
       "origin": "https://github.com/ramsey/collection",
       "sha256": "aa1e787bd6d05172d2962fa865a592af00ec474984d6b5bcb9a0df91abe8717d"
-    },
-    {
-      "id": "text-9e8bf008e16a9ee5cc2d",
-      "file": "text-9e8bf008e16a9ee5cc2d.txt",
-      "origin": "https://github.com/ramsey/uuid",
-      "sha256": "9e8bf008e16a9ee5cc2d3bfe60701ec2351a2ddf29e9092275f71441a6d5a167"
     },
     {
       "id": "text-48d350a9bc14589e71bd",
@@ -6126,12 +6121,6 @@
       "file": "text-cbad2ab8fcfa03932eae.txt",
       "origin": "https://github.com/symfony/var-dumper",
       "sha256": "cbad2ab8fcfa03932eaef0d2c88482f30a4198f18ae7ed6f9cef96a94e861296"
-    },
-    {
-      "id": "text-70b9075df06f8cf8e117",
-      "file": "text-70b9075df06f8cf8e117.txt",
-      "origin": "https://github.com/thecodingmachine/safe",
-      "sha256": "70b9075df06f8cf8e117f88f98597a88ae4a1196f2810e893f099ced7ab8c1a4"
     },
     {
       "id": "text-28bb809fa4dae8ab4a8d",
@@ -6812,12 +6801,6 @@
       "sha256": "5c8ea98e26836680112e46e7847304415a41cf50d0d3dd770e199d84120bfb06"
     },
     {
-      "id": "text-07f35328b3ab9af4259d",
-      "file": "text-07f35328b3ab9af4259d.txt",
-      "origin": "https://github.com/php-ds/polyfill/blob/2e1c133b99aaa1a5fa2318257a6e2501b9082b55/LICENSE",
-      "sha256": "07f35328b3ab9af4259d0158d8305b157fb68a61d22ec96b238de6f3a4aabc44"
-    },
-    {
       "id": "text-6918b72504641180600c",
       "file": "text-6918b72504641180600c.txt",
       "origin": "https://www.npmjs.com/package/@phosphor-icons/vue/v/2.2.1",
@@ -6840,6 +6823,42 @@
       "file": "text-acf17aff719bfab70f6b.txt",
       "origin": "https://github.com/vercel-labs/nostics",
       "sha256": "acf17aff719bfab70f6bec3a93f1ba82ce9fe27ab74f83c0f2e1efb1273fa220"
+    },
+    {
+      "id": "text-be68811474d347ce1582",
+      "file": "text-be68811474d347ce1582.txt",
+      "origin": "https://github.com/GrahamCampbell/Result-Type",
+      "sha256": "be68811474d347ce1582b5778d31810ef5a5b553a1f5da1956a86d9b39289540"
+    },
+    {
+      "id": "text-65ca9f593302c0f28081",
+      "file": "text-65ca9f593302c0f28081.txt",
+      "origin": "https://github.com/phpseclib/phpseclib",
+      "sha256": "65ca9f593302c0f280815ef88147ae4e11cf266d1455cb31de427ee1f016c33f"
+    },
+    {
+      "id": "text-c391b91a0ff3b0f37469",
+      "file": "text-c391b91a0ff3b0f37469.txt",
+      "origin": "https://github.com/ramsey/uuid",
+      "sha256": "c391b91a0ff3b0f3746980661bb23754f1c185881a4a56c49591015ddda41a94"
+    },
+    {
+      "id": "text-64425f3be740860ed61c",
+      "file": "text-64425f3be740860ed61c.txt",
+      "origin": "https://github.com/Spomky-Labs/aes-key-wrap",
+      "sha256": "64425f3be740860ed61c56d7c3ee76ec6ea2c84f5dd3fc0a3522d9ae535d4325"
+    },
+    {
+      "id": "text-adc974d85813a3a1781d",
+      "file": "text-adc974d85813a3a1781d.txt",
+      "origin": "https://github.com/symfony/polyfill-deepclone",
+      "sha256": "adc974d85813a3a1781d5ffa83a2ca9a6f0e6776a2a5e4b00c6bc8cc20eb1c59"
+    },
+    {
+      "id": "text-a2ba3111206940764c7b",
+      "file": "text-a2ba3111206940764c7b.txt",
+      "origin": "https://github.com/symfony/polyfill-php81",
+      "sha256": "a2ba3111206940764c7b262f3f3d2c0eefefff6171bc774f9f137d71e702be1c"
     }
   ]
 }
