@@ -10,6 +10,9 @@ use App\Models\TemporaryAsset;
 use App\Models\User;
 use App\Services\LinkMetadataService;
 use App\Services\RemoteAddressResolver;
+use App\Services\TemporaryAssetService;
+use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -104,6 +107,26 @@ class LinkMetadataTest extends TestCase
 
         $this->assertDatabaseCount('temporary_assets', 0);
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_a_database_failure_while_staging_the_thumbnail_is_not_reported_as_success(): void
+    {
+        $page = Page::factory()->create();
+        Http::fake([
+            'https://8.8.8.8/page' => Http::response(
+                '<meta property="og:image" content="https://8.8.8.8/file.png">',
+                200,
+                ['Content-Type' => 'text/html'],
+            ),
+        ]);
+        $this->mock(TemporaryAssetService::class)->shouldReceive('stageRemoteMedia')->andThrow(
+            new QueryException('sqlite', 'insert into "temporary_assets"', [], new Exception('database is locked')),
+        );
+
+        $this
+            ->actingAs(User::factory()->superadmin()->create())
+            ->postJson("/api/v1/pages/{$page->slug}/links/metadata", ['url' => 'https://8.8.8.8/page'])
+            ->assertStatus(500);
     }
 
     /** @return array<string, array{string, bool}> */

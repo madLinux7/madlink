@@ -8,19 +8,19 @@ use App\Models\Page;
 use App\Models\User;
 use App\Services\ThemeMarketplaceService;
 use App\Theming\Catalog\ThemeCatalog;
-use App\Theming\Distribution\CommitClient;
 use App\Theming\Distribution\ThemeInstaller;
 use App\Theming\Distribution\ThemeStorage;
-use App\Theming\Manifest\TomlManifest;
 use App\Theming\ThemeRegistry;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\RefreshDatabase;
 use Tests\Concerns\ThemePackages;
 use Tests\TestCase;
+use Throwable;
 
 final class ThemeMarketplaceLifecycleTest extends TestCase
 {
@@ -29,7 +29,7 @@ final class ThemeMarketplaceLifecycleTest extends TestCase
 
     private string $root;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,7 +39,7 @@ final class ThemeMarketplaceLifecycleTest extends TestCase
         Http::preventStrayRequests();
     }
 
-    #[\Override]
+    #[Override]
     protected function tearDown(): void
     {
         File::deleteDirectory($this->root);
@@ -254,6 +254,13 @@ final class ThemeMarketplaceLifecycleTest extends TestCase
         $this->actingAs($remove)->deleteJson('/api/v1/themes/example')->assertOk();
     }
 
+    public function test_uninstalling_an_invalid_slug_is_not_found(): void
+    {
+        $user = User::factory()->owner()->withGlobalPermissions(['theme_uninstall' => true])->create();
+
+        $this->actingAs($user)->deleteJson('/api/v1/themes/INVALID')->assertNotFound();
+    }
+
     public function test_saved_foreign_unpublished_and_faulty_pages_block_removal_without_leaking_details(): void
     {
         $this->putPackage($this->root, 'example');
@@ -408,7 +415,7 @@ final class ThemeMarketplaceLifecycleTest extends TestCase
             $failure = null;
             try {
                 app(ThemeInstaller::class)->install('example', 1, str_repeat('a', 40));
-            } catch (\Throwable $exception) {
+            } catch (Throwable $exception) {
                 $failure = $exception;
             }
             $this->assertNotNull($failure, 'Publication must fail when metadata cannot be written.');
@@ -423,7 +430,7 @@ final class ThemeMarketplaceLifecycleTest extends TestCase
         $failure = null;
         try {
             app(ThemeMarketplaceService::class)->uninstall('example');
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             $failure = $exception;
         }
         $this->assertNotNull($failure, 'Removal must fail when generation cannot be written.');

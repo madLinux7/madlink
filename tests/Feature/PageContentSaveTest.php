@@ -14,14 +14,18 @@ use App\Models\User;
 use App\Services\PageContentSaveService;
 use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
+use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Concerns\RefreshDatabase;
 use Tests\Concerns\ThemePackages;
 use Tests\TestCase;
+use Throwable;
 
 class PageContentSaveTest extends TestCase
 {
@@ -149,6 +153,36 @@ class PageContentSaveTest extends TestCase
         $this->assertSame('aviditas', $page->fresh()?->theme);
         $this->assertSame(0, $page->fresh()?->profile_revision);
         $this->assertDatabaseMissing('page_content_save_operations', ['id' => $key]);
+    }
+
+    public static function serviceFailures(): iterable
+    {
+        yield 'database error' => [
+            new QueryException('sqlite', 'update "pages" set "title" = ?', ['Secret'], new Exception('database is locked')),
+            500,
+        ];
+        yield 'aborted save' => [new HttpException(409, 'Media is no longer available.'), 409];
+    }
+
+    #[DataProvider('serviceFailures')]
+    public function test_non_validation_failures_of_the_save_are_not_reported_as_field_errors(
+        Throwable $failure,
+        int $status,
+    ): void {
+        config(['app.debug' => false]);
+        $page = Page::factory()->create();
+        $this->mock(PageContentSaveService::class)->shouldReceive('save')->andThrow($failure);
+
+        $response = $this
+            ->actingAs(User::factory()->superadmin()->create())
+            ->withHeader('Idempotency-Key', (string) Str::ulid())
+            ->patchJson("/api/v1/pages/{$page->slug}/content", [
+                'revisions' => ['profile' => 0],
+                'profile' => ['title' => 'Draft title'],
+            ]);
+
+        $response->assertStatus($status)->assertJsonMissingPath('errors.temporary_assets');
+        $this->assertStringNotContainsString('pages', (string) $response->json('message'));
     }
 
     public function test_it_saves_multiple_domains_atomically_and_rebases_revisions(): void

@@ -9,6 +9,7 @@ use App\Http\Requests\TemporaryFaviconRequest;
 use App\Http\Traits\ApiResponse;
 use App\Models\Page;
 use App\Services\TemporaryAssetService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
@@ -24,6 +25,8 @@ final class TemporaryFaviconController extends Controller
     {
         try {
             return $this->success($this->assets->stageFavicon($page, $request->validated('url')));
+        } catch (QueryException $exception) {
+            throw $exception;
         } catch (RuntimeException $exception) {
             return $this->error($exception->getMessage(), 422, ['url' => [$exception->getMessage()]]);
         }

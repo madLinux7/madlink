@@ -16,6 +16,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Mockery;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,6 +47,35 @@ class TemporaryAssetTest extends TestCase
         Http::assertSentCount(1);
         $this->assertTrue($asset->fresh()?->expires_at->isFuture());
         Storage::disk('public')->assertExists('tmp/favicons/example.com.ico');
+    }
+
+    public function test_a_favicon_that_cannot_be_stored_is_not_staged(): void
+    {
+        Http::fake(['https://www.google.com/s2/favicons*' => Http::response('icon', 200, [
+            'Content-Type' => 'image/png',
+        ])]);
+        $this->failPublicWrites();
+        $page = Page::factory()->create();
+
+        $this->actingAs(User::factory()->superadmin()->create())
+            ->postJson("/api/v1/pages/{$page->slug}/temporary-assets/favicon", ['url' => 'https://example.com/path'])
+            ->assertUnprocessable();
+
+        Storage::disk('public')->assertMissing('tmp/favicons/example.com.ico');
+        $this->assertSame(0, TemporaryAsset::query()->count());
+    }
+
+    /** Writes to the public disk fail the way a full volume does: an empty file is left behind. */
+    private function failPublicWrites(): void
+    {
+        $disk = Storage::disk('public');
+        $failing = Mockery::mock($disk);
+        $failing->shouldReceive('put')->andReturnUsing(function (string $path) use ($disk): bool {
+            $disk->put($path, '');
+
+            return false;
+        });
+        Storage::set('public', $failing);
     }
 
     public function test_a_url_without_a_valid_host_stages_no_favicon(): void

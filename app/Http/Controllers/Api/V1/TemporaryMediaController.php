@@ -12,6 +12,7 @@ use App\Http\Traits\ApiResponse;
 use App\Models\Page;
 use App\Models\TemporaryAsset;
 use App\Services\TemporaryAssetService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -61,7 +62,7 @@ final class TemporaryMediaController extends Controller
                 $kind,
                 $request->validated('url'),
             ));
-        } catch (QuotaExceededException $exception) {
+        } catch (QuotaExceededException|QueryException $exception) {
             throw $exception;
         } catch (RuntimeException $exception) {
             return $this->error($exception->getMessage(), 422, ['url' => [$exception->getMessage()]]);

@@ -19,7 +19,7 @@ class PageQrCodeService
 
     public function generate(Page $page): void
     {
-        Storage::disk('public')->put(
+        $stored = Storage::disk('public')->put(
             $this->path($page),
             Builder::create()
                 ->writer(new SvgWriter)
@@ -33,6 +33,10 @@ class PageQrCodeService
                 ->build()
                 ->getString(),
         );
+        if (! $stored) {
+            // A failed write leaves an empty or short file that url() would serve.
+            $this->delete($page);
+        }
     }
 
     public function url(Page $page): ?string

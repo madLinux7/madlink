@@ -15,7 +15,12 @@ class PruneSecurityAudits extends Command
 {
     public function handle(): int
     {
-        $days = (int) config('madlink.audit_retention_days', 400);
+        $days = config('madlink.audit_retention_days');
+        if ($days === null) {
+            $this->info('Audit pruning disabled (audit_retention_days is null).');
+
+            return self::SUCCESS;
+        }
         $deleted = SecurityAudit::query()
             ->where('created_at', '<', now()->subDays($days))
             ->delete();

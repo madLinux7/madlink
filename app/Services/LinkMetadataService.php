@@ -10,6 +10,7 @@ use App\Models\User;
 use DOMDocument;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
@@ -40,6 +41,8 @@ class LinkMetadataService
             try {
                 $staged = $this->assets->stageRemoteMedia($page, $user, 'link-thumbnail', $imageUrl);
                 $thumbnail = ['asset_key' => $staged['key'], 'url' => $staged['url']];
+            } catch (QueryException $exception) {
+                throw $exception;
             } catch (RuntimeException|ApiValidationException) {
                 $thumbnail = null;
             }

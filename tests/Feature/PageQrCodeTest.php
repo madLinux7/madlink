@@ -8,6 +8,8 @@ use App\Models\Page;
 use App\Models\User;
 use App\Services\PageQrCodeService;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
+use Override;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,7 +19,7 @@ class PageQrCodeTest extends TestCase
 
     private User $user;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -78,6 +80,30 @@ class PageQrCodeTest extends TestCase
             ->assertSuccessful();
 
         Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_a_failed_write_leaves_no_qr_code_behind(): void
+    {
+        $this->failPublicWrites();
+
+        $page = Page::factory()->create();
+        app(PageQrCodeService::class)->generate($page);
+
+        $this->assertNull(app(PageQrCodeService::class)->url($page));
+        Storage::disk('public')->assertMissing("uploads/qr-codes/{$page->id}.svg");
+    }
+
+    /** Writes to the public disk fail the way a full volume does: an empty file is left behind. */
+    private function failPublicWrites(): void
+    {
+        $disk = Storage::disk('public');
+        $failing = Mockery::mock($disk);
+        $failing->shouldReceive('put')->andReturnUsing(function (string $path) use ($disk): bool {
+            $disk->put($path, '');
+
+            return false;
+        });
+        Storage::set('public', $failing);
     }
 
     public function test_page_deletion_removes_its_qr_code_svg(): void

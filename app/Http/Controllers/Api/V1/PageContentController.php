@@ -9,9 +9,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PageContentSaveRequest;
 use App\Models\Page;
 use App\Services\PageContentSaveService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class PageContentController extends Controller
 {
@@ -33,7 +35,8 @@ final class PageContentController extends Controller
 
         try {
             $result = $this->service->save($page, $request->user(), $idempotencyKey, $request->validated(), $request);
-        } catch (QuotaExceededException $exception) {
+        } catch (QuotaExceededException|QueryException|HttpExceptionInterface $exception) {
+            // Both extend RuntimeException: a database failure is no validation error, and aborts keep their status.
             throw $exception;
         } catch (InvalidArgumentException|RuntimeException $exception) {
             return response()->json([

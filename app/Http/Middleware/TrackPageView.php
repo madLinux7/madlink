@@ -37,8 +37,7 @@ class TrackPageView
         }
 
         // Extract referrer domain only (not full URL) — privacy-first
-        $referrer = $request->header('referer');
-        $referrerDomain = $referrer ? parse_url($referrer, PHP_URL_HOST) : null;
+        $referrerDomain = PageViewEuAttributionService::referrerHost($request->header('referer'));
 
         // Resolve country from IP — IP is used only for this lookup and never stored
         $ip = $request->ip();

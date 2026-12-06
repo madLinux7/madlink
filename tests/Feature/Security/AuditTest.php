@@ -77,4 +77,17 @@ class AuditTest extends TestCase
         $this->assertDatabaseMissing('security_audits', ['event' => 'expired']);
         $this->assertDatabaseHas('security_audits', ['event' => 'retained']);
     }
+
+    public function test_prune_command_keeps_everything_when_retention_is_null(): void
+    {
+        config(['madlink.audit_retention_days' => null]);
+        SecurityAudit::create(['event' => 'old', 'created_at' => now()->subDays(4000)]);
+
+        $this
+            ->artisan('audit:prune')
+            ->expectsOutput('Audit pruning disabled (audit_retention_days is null).')
+            ->assertSuccessful();
+
+        $this->assertDatabaseHas('security_audits', ['event' => 'old']);
+    }
 }

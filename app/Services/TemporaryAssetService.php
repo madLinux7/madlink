@@ -13,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -276,7 +277,12 @@ class TemporaryAssetService
                 ) {
                     throw new RuntimeException('No usable favicon could be retrieved.');
                 }
-                Storage::disk('public')->put($path, $response->body());
+                // A failed write leaves an empty or short file that the exists() checks would trust.
+                if (! Storage::disk('public')->put($path, $response->body())) {
+                    Storage::disk('public')->delete($path);
+                    Log::error('Favicon could not be stored.', ['path' => $path]);
+                    throw new RuntimeException('No usable favicon could be retrieved.');
+                }
             }
 
             $asset = TemporaryAsset::query()->updateOrCreate(
@@ -326,6 +332,9 @@ class TemporaryAssetService
 
             if (! Storage::disk('public')->exists($persistentPath)) {
                 if (! Storage::disk('public')->copy($asset->path, $persistentPath)) {
+                    // copy() leaves a partial target behind, which would count as the persistent favicon.
+                    Storage::disk('public')->delete($persistentPath);
+
                     return null;
                 }
             }

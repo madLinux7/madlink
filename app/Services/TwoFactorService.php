@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\RecoveryCode;
 use PragmaRX\Google2FA\Google2FA;
+use SensitiveParameter;
 
 class TwoFactorService
 {
@@ -68,12 +69,12 @@ class TwoFactorService
     /**
      * @return list<string>
      */
-    public function confirmEnrollment(User $user, string $code): array
+    public function confirmEnrollment(User $user, #[SensitiveParameter] string $code): array
     {
         return $this->locked($user, fn (User $fresh): array => $this->confirmEnrollmentLocked($fresh, $code));
     }
 
-    private function confirmEnrollmentLocked(User $user, string $code): array
+    private function confirmEnrollmentLocked(User $user, #[SensitiveParameter] string $code): array
     {
         if ($user->two_factor_secret === null || $user->two_factor_confirmed_at !== null) {
             throw ValidationException::withMessages(['code' => ['Two-factor enrollment is not pending.']]);
@@ -96,12 +97,12 @@ class TwoFactorService
         return $codes;
     }
 
-    public function verifyTotp(User $user, string $code): bool
+    public function verifyTotp(User $user, #[SensitiveParameter] string $code): bool
     {
         return $this->locked($user, fn (User $fresh): bool => $this->verifyTotpLocked($fresh, $code));
     }
 
-    private function verifyTotpLocked(User $user, string $code): bool
+    private function verifyTotpLocked(User $user, #[SensitiveParameter] string $code): bool
     {
         if ($user->two_factor_secret === null) {
             return false;
@@ -118,7 +119,7 @@ class TwoFactorService
             return false;
         }
 
-        $timestep = is_int($verification)
+        $timestep = \is_int($verification)
             ? $verification
             : $this->google2fa->getTimestamp();
 
@@ -128,17 +129,17 @@ class TwoFactorService
         return true;
     }
 
-    public function consumeRecoveryCode(User $user, string $code): bool
+    public function consumeRecoveryCode(User $user, #[SensitiveParameter] string $code): bool
     {
         return $this->locked($user, fn (User $fresh): bool => $this->consumeRecoveryCodeLocked($fresh, $code));
     }
 
-    private function consumeRecoveryCodeLocked(User $user, string $code): bool
+    private function consumeRecoveryCodeLocked(User $user, #[SensitiveParameter] string $code): bool
     {
         $hashes = json_decode($user->two_factor_recovery_codes ?? '[]', true);
 
         foreach ($hashes as $index => $hash) {
-            if (! is_string($hash) || ! Hash::check($code, $hash)) {
+            if (! \is_string($hash) || ! Hash::check($code, $hash)) {
                 continue;
             }
 

@@ -17,8 +17,11 @@ use App\Services\ThemeService;
 use App\Theming\Catalog\ThemeCatalog;
 use App\Theming\Distribution\ThemeInstaller;
 use App\Theming\ThemeRegistry;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class ThemeController extends Controller
 {
@@ -46,7 +49,7 @@ final class ThemeController extends Controller
         abort_unless($request->user()?->canInstallThemes(), 403);
         try {
             return $this->success($catalog->refresh());
-        } catch (\RuntimeException $exception) {
+        } catch (RuntimeException $exception) {
             return $this->error('Theme catalog refresh failed. The last successful catalog is retained.', 503);
         }
     }
@@ -90,7 +93,9 @@ final class ThemeController extends Controller
             );
 
             return $this->created(new ThemeMarketplaceResource($marketplace->detail($request->user(), $data['slug'])));
-        } catch (\RuntimeException $exception) {
+        } catch (QueryException|HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (RuntimeException $exception) {
             return $this->error($exception->getMessage(), 409);
         }
     }
@@ -107,7 +112,9 @@ final class ThemeController extends Controller
             $marketplace->uninstall($slug, $request->user());
 
             return $this->success(null, 'Theme uninstalled.');
-        } catch (\RuntimeException $exception) {
+        } catch (QueryException|HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (RuntimeException $exception) {
             return $this->error($exception->getMessage(), 409);
         }
     }

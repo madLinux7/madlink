@@ -55,9 +55,11 @@ class FaviconService
             $response = Http::timeout(5)->get(self::lookupUrl($host));
 
             if ($response->successful()) {
-                Storage::disk('public')->put($cachePath, $response->body());
-
-                return $cachePath;
+                if (Storage::disk('public')->put($cachePath, $response->body())) {
+                    return $cachePath;
+                }
+                // A failed write leaves an empty or short file that would count as a cache hit.
+                Storage::disk('public')->delete($cachePath);
             }
         } catch (Throwable $e) {
             Log::error("Favicon fetch error for {$host}: ".$e->getMessage());
@@ -113,8 +115,11 @@ class FaviconService
             $cachePath = $this->cachePath($host);
 
             if ($response instanceof Response && $response->successful()) {
-                Storage::disk('public')->put($cachePath, $response->body());
-                $result[$url] = $cachePath;
+                $stored = Storage::disk('public')->put($cachePath, $response->body());
+                if (! $stored) {
+                    Storage::disk('public')->delete($cachePath);
+                }
+                $result[$url] = $stored ? $cachePath : null;
             } else {
                 if ($response instanceof Throwable) {
                     Log::error("Favicon fetch error for {$host} in batch: ".$response->getMessage());

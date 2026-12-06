@@ -8,8 +8,8 @@ use App\Enums\GlobalSetting;
 use App\Models\Page;
 use App\Services\GeoIpService;
 use App\Services\GlobalSettingsService;
-use App\Services\PageViewEuAttributionService;
 use App\Services\PageViewDataService;
+use App\Services\PageViewEuAttributionService;
 use App\Theming\ThemeRegistry;
 use App\Theming\ValidThemeScope;
 use Illuminate\Http\RedirectResponse;
@@ -102,12 +102,10 @@ final class PageViewController extends Controller
         return DB::transaction(function () use ($request, $page, $links, $strict, $utms): Response {
             $token = null;
             if ($strict && $utms !== []) {
-                $referrer = $request->header('referer');
-                $host = $referrer ? parse_url($referrer, PHP_URL_HOST) : null;
                 $ip = $request->ip();
                 $token = app(PageViewEuAttributionService::class)->record($page, [
                     'visited_at' => now(),
-                    'referrer' => is_string($host) ? $host : null,
+                    'referrer' => PageViewEuAttributionService::referrerHost($request->header('referer')),
                     'country' => $ip ? app(GeoIpService::class)->resolveCountry($ip) : null,
                 ], $utms);
                 $request->attributes->set('_view_recorded', true);

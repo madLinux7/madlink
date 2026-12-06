@@ -37,7 +37,8 @@ class GeoIpService
             // Private/reserved IP or not in database — expected for local dev
             return null;
         } catch (Exception $e) {
-            Log::warning('GeoIP lookup failed', ['error' => $e->getMessage()]);
+            // Reader messages embed the looked-up address; log only the type.
+            Log::warning('GeoIP lookup failed', ['error' => $e::class]);
 
             return null;
         }

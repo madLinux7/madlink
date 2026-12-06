@@ -10,6 +10,7 @@ use App\Models\PageView;
 use App\Models\User;
 use App\Services\PageViewEuAttributionService;
 use Illuminate\Support\Facades\DB;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
@@ -20,7 +21,7 @@ class TrackPageViewMiddlewareTest extends TestCase
 
     private Page $page;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -48,6 +49,30 @@ class TrackPageViewMiddlewareTest extends TestCase
 
         $pageView = PageView::first();
         $this->assertSame('twitter.com', $pageView->referrer);
+    }
+
+    public function test_page_view_stores_an_ascii_host_for_a_referrer_with_invalid_bytes(): void
+    {
+        $this->get('/'.$this->page->slug, ['referer' => "https://caf\xe9\xff.example/"]);
+
+        $referrer = PageView::first()->referrer;
+        $this->assertNotNull($referrer);
+        $this->assertTrue(mb_check_encoding($referrer, 'ASCII'));
+        $this->assertNotFalse(json_encode($referrer));
+    }
+
+    public function test_page_view_stores_null_referrer_when_it_is_not_a_url(): void
+    {
+        $this->get('/'.$this->page->slug, ['referer' => 'not a url']);
+
+        $this->assertNull(PageView::first()->referrer);
+    }
+
+    public function test_page_view_stores_null_referrer_when_the_host_exceeds_the_column(): void
+    {
+        $this->get('/'.$this->page->slug, ['referer' => 'https://'.str_repeat('a.', 130).'example/']);
+
+        $this->assertNull(PageView::first()->referrer);
     }
 
     public function test_page_view_stores_null_referrer_when_missing(): void

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use function is_string;
-
 use App\Models\Page;
 use App\Models\PageView;
 use App\Models\PageViewDaily;
 use App\Models\PageViewEuAttributionReceipt;
+use Uri\WhatWg\Url;
 
 class PageViewEuAttributionService
 {
@@ -19,13 +18,25 @@ class PageViewEuAttributionService
 
     public function __construct(private readonly AnalyticsWriteLock $lock) {}
 
+    /**
+     * Host of a Referer header as printable ASCII, or null when it does not parse as a URL.
+     * parse_url() would pass raw header bytes on, which the JSON analytics responses cannot encode.
+     */
+    public static function referrerHost(?string $referrer): ?string
+    {
+        $host = $referrer === null ? null : Url::parse($referrer)?->getAsciiHost();
+
+        // Longer than the column: dropped, because a cut-off host would name a site the visitor did not come from.
+        return $host && \strlen($host) <= 255 ? $host : null;
+    }
+
     /** @param array<string, mixed> $utms */
     public static function filteredUtms(array $utms): array
     {
         $values = [];
         foreach (self::UTM_FIELDS as $field) {
             $value = $utms[$field] ?? null;
-            if (is_string($value) && mb_check_encoding($value, 'UTF-8')) {
+            if (\is_string($value) && mb_check_encoding($value, 'UTF-8')) {
                 $values[$field] = $value;
             }
         }
@@ -59,7 +70,7 @@ class PageViewEuAttributionService
     public function attribute(Page $page, string $token, array $utms): bool
     {
         $parts = explode('.', $token);
-        if (count($parts) !== 2 || ! hash_equals($this->signature($page->id, $parts[0]), $parts[1])) {
+        if (\count($parts) !== 2 || ! hash_equals($this->signature($page->id, $parts[0]), $parts[1])) {
             return false;
         }
 
@@ -108,7 +119,7 @@ class PageViewEuAttributionService
         $input = self::filteredUtms($input);
         $values = [];
         foreach (self::UTM_FIELDS as $field) {
-            $values[$field] = is_string($input[$field] ?? null) ? mb_strcut($input[$field], 0, 255, 'UTF-8') : null;
+            $values[$field] = \is_string($input[$field] ?? null) ? mb_strcut($input[$field], 0, 255, 'UTF-8') : null;
         }
 
         return $values;
@@ -120,7 +131,7 @@ class PageViewEuAttributionService
         $utms = self::filteredUtms($utms);
         $values = [];
         foreach (self::UTM_FIELDS as $field) {
-            $values[$field] = is_string($utms[$field] ?? null) ? $utms[$field] : null;
+            $values[$field] = \is_string($utms[$field] ?? null) ? $utms[$field] : null;
         }
 
         return hash_hmac('sha256', 'utm:'.json_encode($values, JSON_THROW_ON_ERROR), (string) config('app.key'));

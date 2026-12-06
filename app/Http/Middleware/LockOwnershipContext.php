@@ -38,7 +38,7 @@ class LockOwnershipContext
             ? ['owner_user_id']
             : ($request->is('api/v1/accounts', 'api/v1/invitations') ? ['account_owner_id'] : []);
         foreach ($destinationKeys as $key) {
-            if (! is_string($request->input($key))) {
+            if (! \is_string($request->input($key))) {
                 continue;
             }
 
@@ -83,11 +83,14 @@ class LockOwnershipContext
         // Request serialization must not keep database transactions open during remote I/O
         // or defer the media lifecycle's after-commit cleanup until after response shaping.
         $driver = config('cache.stores.'.config('cache.default').'.driver');
-        $store = in_array($driver, ['array', 'null', 'octane', 'failover'], true) ? 'file' : config('cache.default');
+        $store = \in_array($driver, ['array', 'null', 'octane', 'failover'], true) ? 'file' : config('cache.default');
         $id = array_shift($ids);
+        // Octane kills a request at its wall-clock limit without running finally, so a
+        // longer TTL only prolongs the lockout a killed request leaves behind.
+        $limit = (int) config('octane.max_execution_time');
         try {
             return Cache::store($store)
-                ->lock('ownership-request:'.$id, 300)
+                ->lock('ownership-request:'.$id, $limit > 0 ? $limit * 2 : 300)
                 ->block(10, fn (): Response => $this->withLocks($ids, $operation));
         } catch (LockTimeoutException) {
             abort(409, 'Account is busy. Reload and try again.');

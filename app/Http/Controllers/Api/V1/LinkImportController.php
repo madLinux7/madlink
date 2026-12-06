@@ -15,6 +15,8 @@ use App\Services\LinkImportService;
 use App\Services\Scraper\HeadlessFetcher;
 use App\Services\Scraper\ScraperFactory;
 use Illuminate\Http\JsonResponse;
+use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 final class LinkImportController extends Controller
@@ -39,7 +41,7 @@ final class LinkImportController extends Controller
             $data = $scraper->scrape($request->input('url'), $request->boolean('scrape_thumbnails'));
 
             return $this->success($data);
-        } catch (Throwable $e) {
+        } catch (InvalidArgumentException|RuntimeException $e) {
             return $this->error($e->getMessage(), 422);
         }
     }
