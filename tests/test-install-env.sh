@@ -115,6 +115,17 @@ done
 valid_port 8081 || fail "valid_port rejected 8081"
 valid_port 0 && fail "valid_port accepted 0"
 valid_port 70000 && fail "valid_port accepted 70000"
+valid_port 08 && fail "valid_port accepted 08"
+valid_port 010 && fail "valid_port accepted 010"
+
+# Ctrl+C (gum exits 130) at a validated prompt ends the script, not only the $(...) subshell.
+printf '#!/bin/sh\nexit 130\n' >"$work/gum"
+chmod +x "$work/gum"
+rc=0
+timeout 5 bash -c 'source "$1"; GUM=$2; trap "exit 130" INT TERM
+    v=$(ask_valid valid_port Port 1 invalid); echo "continued with [$v]"' _ "$repo/install.sh" "$work/gum" \
+    >/dev/null 2>&1 || rc=$?
+((rc == 130)) || fail "Ctrl+C at a prompt: exit status $rc, expected 130"
 valid_size 64M || fail "valid_size rejected 64M"
 valid_size 64 && fail "valid_size accepted 64"
 

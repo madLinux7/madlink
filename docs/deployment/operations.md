@@ -113,8 +113,9 @@ docker compose pull
 docker compose up -d
 ```
 
-`sudo bash install.sh` in the madlink directory does the same as a guided
-upgrade. It keeps a copy of the SQLite database while the new version starts
+`sudo bash install.sh` does the same as a guided upgrade. It looks for the
+installation in `/opt/madlink`; for another directory, run
+`sudo MADLINK_DIR=<directory> bash install.sh`. It keeps a copy of the SQLite database while the new version starts
 and offers to go back to the previous image if the health check fails.
 
 With `MADLINK_VERSION` in `.env`, Compose stays on that release. Change the

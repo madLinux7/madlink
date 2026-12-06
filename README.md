@@ -198,7 +198,8 @@ A complete backup has three parts: the Docker volumes `madlink_data` and
 encrypts two-factor secrets, so a backup without it is incomplete.
 
 To upgrade, take a backup first. Then pull the newest image and recreate the
-containers, or run `sudo bash install.sh` again for the guided upgrade:
+containers, or run `sudo bash install.sh` again for the guided upgrade (add
+`MADLINK_DIR=<directory>` after `sudo` when madlink is not in `/opt/madlink`):
 
 ```bash
 docker compose pull && docker compose up -d

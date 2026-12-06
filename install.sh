@@ -125,6 +125,7 @@ declare -A T_EN=(
     [done_standalone]="madlink runs. Open %s now and create the first account; it becomes the superadmin. Until then anyone who reaches the address can create it."
     [done_nginx]="madlink runs on 127.0.0.1:%s. Add this virtual host to Nginx, with your certificate paths, then run nginx -t and reload Nginx:"
     [done_nginx_next]="Then open %s right away and create the first account; it becomes the superadmin. Until then anyone who reaches the address can create it."
+    [elsewhere]="madlink already runs from %s. To upgrade it, run: sudo MADLINK_DIR=%s bash install.sh"
     [clone]="%s is a clone of the repository. Upgrade it with: git pull && docker compose up -d --build"
     [up_checking]="Looking for a newer image"
     [up_current]="madlink is up to date."
@@ -196,6 +197,7 @@ declare -A T_DE=(
     [done_standalone]="madlink läuft. Öffne jetzt %s und lege das erste Konto an; es wird Superadmin. Bis dahin kann jeder, der die Adresse erreicht, es anlegen."
     [done_nginx]="madlink läuft auf 127.0.0.1:%s. Trage diesen virtuellen Host mit deinen Zertifikatspfaden in Nginx ein, dann nginx -t und Nginx neu laden:"
     [done_nginx_next]="Öffne danach sofort %s und lege das erste Konto an; es wird Superadmin. Bis dahin kann jeder, der die Adresse erreicht, es anlegen."
+    [elsewhere]="madlink läuft bereits aus %s. Zum Aktualisieren: sudo MADLINK_DIR=%s bash install.sh"
     [clone]="%s ist ein Clone des Repositorys. Aktualisiere ihn mit: git pull && docker compose up -d --build"
     [up_checking]="Suche nach einem neueren Image"
     [up_current]="madlink ist aktuell."
@@ -243,6 +245,8 @@ gum_or_exit() {
     local rc=0
     "$GUM" "$@" || rc=$?
     if ((rc == 130)); then
+        # Inside $(...) exit only leaves the subshell, so stop the main shell too.
+        kill -TERM "$$"
         exit 130
     fi
     return "$rc"
@@ -262,7 +266,7 @@ ask_valid() {
     local validator=$1 header=$2 value=$3 error=$4
     shift 4
     while true; do
-        value=$(ask_input "$header" "$value" "$@")
+        value=$(ask_input "$header" "$value" "$@") || exit $?
         if "$validator" "$value"; then
             printf '%s' "$value"
             return
@@ -285,7 +289,7 @@ valid_email() {
 }
 
 valid_port() {
-    [[ $1 =~ ^[0-9]{1,5}$ ]] && (($1 >= 1 && $1 <= 65535))
+    [[ $1 =~ ^[1-9][0-9]{0,4}$ ]] && (($1 <= 65535))
 }
 
 valid_size() {
@@ -394,7 +398,7 @@ ask_questions() {
         done
     fi
 
-    A_EXPERT=no
+    A_EXPERT=no A_PORT= A_UPLOAD= A_POST= A_GEOIP= A_MAXMIND_KEY= A_THEME_MODE=
     if ask_yes_no "$(t expert)"; then
         A_EXPERT=yes
         A_PORT=$(ask_valid valid_port "$(t port)" 8081 "$(t port_invalid)")
@@ -691,7 +695,11 @@ run_upgrade() {
     else
         warn "$(t up_no_rollback)"
     fi
-    ask_yes_no "$(t up_confirm)" || exit 0
+    if ! ask_yes_no "$(t up_confirm)"; then
+        # The pull moved the tag; without this the next "up -d" upgrades with no copy.
+        if [[ -n $old ]]; then docker tag "$old" "$ref"; fi
+        exit 0
+    fi
 
     if [[ -n $db && -n $old ]]; then
         say "$(t up_backup)"
@@ -738,6 +746,7 @@ rollback() {
 main() {
     preflight
     trap cleanup EXIT
+    trap 'exit 130' INT TERM
     find_or_fetch_gum
     choose_language
     ensure_docker
@@ -745,6 +754,12 @@ main() {
     if [[ -e $MADLINK_DIR/.env ]]; then
         run_upgrade
         return
+    fi
+    local running
+    running=$(docker ps -a --filter label=com.docker.compose.project=madlink \
+        --format '{{.Label "com.docker.compose.project.working_dir"}}' | head -n1)
+    if [[ -n $running ]]; then
+        die "$(t elsewhere "$running" "$running")"
     fi
 
     while true; do

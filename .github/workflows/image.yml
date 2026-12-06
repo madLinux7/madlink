@@ -47,8 +47,9 @@ jobs:
             scraper="$IMAGE:$version-scraper"
           fi
           if ! printf '%s' "$version" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}$' \
-            || [ "$version" = latest ] || [ "${version%-scraper}" != "$version" ]; then
-            echo "::error::Unusable image tag: $version"
+            || [ "$version" = latest ] || [ "${version%-scraper}" != "$version" ] \
+            || { [ "$EVENT" != push ] && printf '%s' "$version" | grep -Eq '^v?[0-9]'; }; then
+            echo "::error::Unusable image tag: $version (trial tags must not look like a release)"
             exit 1
           fi
           {
