@@ -6,12 +6,11 @@ start with [Deploying madlink](README.md).
 
 ## Running commands
 
-Run every command from the madlink checkout, the directory that contains
-`docker-compose.yml` and `.env`.
+Run every command from the madlink directory, the one that contains
+`docker-compose.yml` and `.env` (`/opt/madlink` after the guided install).
 
-In standalone mode, add `--profile standalone` directly after `docker compose`
-in every command, for example `docker compose --profile standalone ps`.
-Without it Compose leaves Caddy out.
+In standalone mode the line `COMPOSE_PROFILES=standalone` in `.env` makes every
+command include Caddy.
 
 ## Check health
 
@@ -43,7 +42,7 @@ docker compose logs -f app
 In standalone mode, Caddy has its own log:
 
 ```bash
-docker compose --profile standalone logs --tail=100 caddy
+docker compose logs --tail=100 caddy
 ```
 
 No log contains visitor IP addresses. See
@@ -107,36 +106,49 @@ the dashboard. Never run `migrate:fresh`; it deletes all data.
 ## Upgrade
 
 1. [Back up](#back-up) the instance.
-2. Check out the release tag you want.
-3. Rebuild and recreate the containers.
+2. Pull the new image and recreate the containers:
 
 ```bash
-git fetch --tags
-git checkout <release-tag>
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-In standalone mode the last command is
-`docker compose --profile standalone up -d --build`.
+`sudo bash install.sh` in the madlink directory does the same as a guided
+upgrade. It keeps a copy of the SQLite database while the new version starts
+and offers to go back to the previous image if the health check fails.
+
+With `MADLINK_VERSION` in `.env`, Compose stays on that release. Change the
+value to the release you want before pulling.
+
+In a clone of the repository, update the checkout and rebuild instead:
+
+```bash
+git pull
+docker compose up -d --build
+```
 
 The container applies new database migrations on startup. Signed-in users have
 to sign in again, because sessions do not survive a recreated container.
 
-Compare `.env.production.example` with your `.env` after the checkout. A
+Compare `.env.production.example` of the new release with your `.env`. A
 release may add settings.
 
 Link import from Linktree and Beacons is opt-in. An instance that should keep
-it needs `FEATURE_SCRAPER=true` in `.env` before the rebuild, see
+it needs `MADLINK_VARIANT=-scraper` in `.env` before the pull, see
 [Optional values](README.md#optional-values).
 
 ## Roll back
 
-Check out the previous release tag and recreate the containers:
+Set `MADLINK_VERSION` in `.env` to the previous release, for example `0.1`,
+then pull and recreate the containers:
 
 ```bash
-git checkout <previous-release-tag>
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
+
+In a clone, check out the previous release tag and run
+`docker compose up -d --build`.
 
 Database migrations are not reversed. If the older version cannot work with
 the migrated database, [restore](#restore) the backup you took before the
@@ -284,4 +296,4 @@ Nginx error log after 7 days at most.
 | Caddy gets no certificate | See [If the certificate fails](host-standalone.md#if-the-certificate-fails). |
 | The app stays `unhealthy` | Read `docker compose logs app`. Typical causes are a failed migration, a `.env` the container cannot write to, or an invalid value in `.env`. |
 | A changed `.env` value has no effect | Run `docker compose up -d`. A restart does not reload the file. |
-| Link import stays hidden after setting `FEATURE_SCRAPER=true` | The image has no Chromium yet. Run `docker compose up -d --build`. Check that the value is exactly `true` and that it is in the `.env` next to `docker-compose.yml`, because Compose reads the build value only from there or from the shell. |
+| Link import stays hidden after setting `MADLINK_VARIANT=-scraper` | Run `docker compose pull && docker compose up -d`, then check with `docker compose images` that the app runs the `-scraper` tag. A line `FEATURE_SCRAPER=false` in `.env` turns the import off again; remove it. |

@@ -36,8 +36,8 @@ Known limits of this release:
   PostgreSQL, but this release was not tested with it and the guides do not
   cover it.
 - **Installation:** Docker Compose on a Linux server is the only supported way
-  to install. Compose builds the image on your server; there is no prebuilt
-  image.
+  to install. The image comes prebuilt from `ghcr.io/madlinux7/madlink` for
+  amd64 and arm64.
 - **Accounts:** There is no public sign-up. The superadmin creates accounts,
   and further people join through an email invitation.
 - **API:** The REST API is used with the dashboard's session sign-in. This
@@ -122,40 +122,74 @@ proxy in front of it handles TLS, and you pick one of two modes:
 
 | Mode | Reverse proxy | Choose it when |
 | --- | --- | --- |
-| [Host Nginx](docs/deployment/host-nginx.md) | The Nginx that already runs on the host | The server hosts other sites on ports 80 and 443. |
 | [Standalone](docs/deployment/host-standalone.md) | Caddy, started by Compose | madlink is the only web service on the server. |
+| [Host Nginx](docs/deployment/host-nginx.md) | The Nginx that already runs on the host | The server hosts other sites on ports 80 and 443. |
 
 You need:
 
-- A Linux server with Git, Docker Engine and the Docker Compose plugin, version
-  2.24 or newer.
+- A Linux server with Docker Engine and the Docker Compose plugin, version
+  2.24 or newer. The guided install offers to set up Docker.
 - A domain whose DNS record points to the server.
-- Outbound HTTPS access for the build, the core themes and the GeoIP database.
+- Outbound HTTPS access to `ghcr.io` for the image, and to GitHub for the core
+  themes and the GeoIP database.
 - Room for the app container, which may use up to 1 GB of memory and 2 CPU
   cores.
 - Optional: an SMTP account for password reset and invitations by email.
 
-The first installation has four steps:
+There are three ways to install. All of them leave a directory with
+`docker-compose.yml` and `.env`, and the commands for starting, stopping and
+upgrading are the same afterwards.
 
-1. Fetch the release and create the configuration file:
+### Guided
+
+Download the installer, then run it. It asks for your domain and the other
+values and starts madlink in `/opt/madlink`:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/madLinux7/madlink/v0.1/install.sh && sudo bash install.sh
+```
+
+### By hand
+
+1. Fetch the Compose file and the configuration template:
 
    ```bash
-   git clone https://github.com/madLinux7/madlink.git
-   cd madlink
-   git checkout v0.1
-   cp .env.production.example .env
+   mkdir madlink && cd madlink
+   curl -fLO https://raw.githubusercontent.com/madLinux7/madlink/v0.1/docker-compose.yml
+   curl -fL -o .env https://raw.githubusercontent.com/madLinux7/madlink/v0.1/.env.production.example
    ```
 
 2. Set your domain and the other required values in `.env`. The
    [deployment guide](docs/deployment/README.md#configure-env) explains each
-   one.
+   one. The line `COMPOSE_PROFILES=standalone` selects the standalone mode;
+   delete it for host Nginx.
 3. Start madlink with the guide for your mode. Each guide ends with a check of
    the public address.
-4. Open `https://<your-domain>/dashboard` right away and create the first
-   account. It becomes the superadmin.
 
-Do not delay step 4. Until setup is finished, anyone who reaches the address
-can create that account.
+### From the repository
+
+Clone the repository and build the image from source, for example to run your
+own changes or to build the GeoIP database into the image with your
+`MAXMIND_LICENSE_KEY`:
+
+```bash
+git clone https://github.com/madLinux7/madlink.git
+cd madlink
+cp .env.production.example .env
+# Set the required values in .env
+docker compose up -d --build
+```
+
+`docker-compose.override.yml` exists only in the repository and tells Compose
+to build. Set `FEATURE_SCRAPER=true` in `.env` to build with link import.
+
+### Create the first account
+
+Open `https://<your-domain>/dashboard` right away and create the first
+account. It becomes the superadmin.
+
+Do not delay this step. Until setup is finished, anyone who reaches the
+address can create that account.
 
 ## Backup, upgrade and restore
 
@@ -163,18 +197,15 @@ A complete backup has three parts: the Docker volumes `madlink_data` and
 `madlink_themes`, and the `.env` file. The file holds the application key that
 encrypts two-factor secrets, so a backup without it is incomplete.
 
-To upgrade, take a backup first. Then check out the new release tag and
-rebuild:
+To upgrade, take a backup first. Then pull the newest image and recreate the
+containers, or run `sudo bash install.sh` again for the guided upgrade:
 
 ```bash
-git fetch --tags
-git checkout <release-tag>
-docker compose up -d --build
+docker compose pull && docker compose up -d
 ```
 
-In standalone mode, the last command is
-`docker compose --profile standalone up -d --build`. The container applies new
-database migrations when it starts.
+In a clone of the repository, run `git pull && docker compose up -d --build`
+instead. The container applies new database migrations when it starts.
 
 A restore replaces the database, the uploads and the themes with the state of
 a backup. The [operations guide](docs/deployment/operations.md) has the exact

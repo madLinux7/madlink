@@ -16,12 +16,16 @@ binds it to `127.0.0.1:8081`.
 
 ## Start the app
 
-Build the image and start the container. The first build takes several
-minutes.
+Delete the line `COMPOSE_PROFILES=standalone` from `.env`, so Compose does not
+start Caddy on ports 80 and 443. Then start the container. The first start
+pulls the image and takes a few minutes.
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
+
+In a clone of the repository, run `docker compose up -d --build` to build the
+image from source.
 
 Wait until `docker compose ps` shows the app as `healthy`, then ask the app
 directly:

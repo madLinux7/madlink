@@ -65,7 +65,7 @@ public network users remain release acceptance work in G01/G02.
 Remaining review includes exact package associations for existing upstream notices, precise font binary
 provenance, runtime/base-image components (FrankenPHP/Caddy/PHP, Alpine packages,
 optional Chromium and its fonts, present only in images built with
-`FEATURE_SCRAPER=true` and in the theme checker image), and operator-supplied data/media or externally copied
+`FEATURE_SCRAPER=true`, such as the published `-scraper` image, and in the theme checker image), and operator-supplied data/media or externally copied
 templates. No repository-shipped photo/demo-media files were found under public,
 dashboard/public or resources during this review. This does not audit private
 uploads, external theme installations, or remote media.
