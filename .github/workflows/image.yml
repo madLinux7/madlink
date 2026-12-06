@@ -1,0 +1,112 @@
+name: Image
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag for a trial build, for example test-1. Never moves latest."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      IMAGE: ghcr.io/madlinux7/madlink
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve tags
+        id: tags
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT" = "push" ]; then
+            version="${REF_NAME#v}"
+            plain="$IMAGE:$version,$IMAGE:latest"
+            scraper="$IMAGE:$version-scraper,$IMAGE:latest-scraper"
+          else
+            version="$INPUT_TAG"
+            plain="$IMAGE:$version"
+            scraper="$IMAGE:$version-scraper"
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}$' \
+            || [ "$version" = latest ] || [ "${version%-scraper}" != "$version" ]; then
+            echo "::error::Unusable image tag: $version"
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "plain=$plain"
+            echo "scraper=$scraper"
+          } >> "$GITHUB_OUTPUT"
+
+      # Same pinned base images as the theme checker.
+      - name: Load base images
+        run: grep -E '^[A-Z_]+_IMAGE=' docker/theme-checker/build-inputs.env >> "$GITHUB_ENV"
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the standard image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: production
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.tags.outputs.plain }}
+          build-args: |
+            FRANKENPHP_IMAGE=${{ env.FRANKENPHP_IMAGE }}
+            NODE_IMAGE=${{ env.NODE_IMAGE }}
+            COMPOSER_IMAGE=${{ env.COMPOSER_IMAGE }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.tags.outputs.version }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+
+      # Shares the builder's layer cache with the step above; only the Chromium layer differs.
+      - name: Build and push the image with link import
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: production
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.tags.outputs.scraper }}
+          build-args: |
+            FRANKENPHP_IMAGE=${{ env.FRANKENPHP_IMAGE }}
+            NODE_IMAGE=${{ env.NODE_IMAGE }}
+            COMPOSER_IMAGE=${{ env.COMPOSER_IMAGE }}
+            FEATURE_SCRAPER=true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.tags.outputs.version }}-scraper
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
