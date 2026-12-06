@@ -123,6 +123,7 @@ final class ThemeReviewTest extends TestCase
         yield ['@php foreach (["x"] as $page->title) {} @endphp'];
         yield ['@php foreach (["x"] as $page->title => $value) {} @endphp'];
         yield ['@php foreach ([1] as FOO->bar) {} @endphp'];
+        yield ['@php foreach ($page->links as &$link) {} @endphp'];
     }
 
     #[DataProvider('forbiddenPhp')]

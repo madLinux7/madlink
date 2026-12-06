@@ -221,10 +221,12 @@ final class PhpPresentationPolicy
             throw new RuntimeException('Dynamic variables and application globals are forbidden.');
         }
         // A foreach target is an assignment too; PHP 8.6 also accepts a constant-held object there.
+        // By reference it writes into the iterated value, which may be application state.
         if (
             $node instanceof Node\Stmt\Foreach_
             && (
-                ! $node->valueVar instanceof Node\Expr\Variable
+                $node->byRef
+                || ! $node->valueVar instanceof Node\Expr\Variable
                 || $node->keyVar !== null && ! $node->keyVar instanceof Node\Expr\Variable
             )
         ) {
