@@ -87,9 +87,9 @@ Repository stars and the repository owner's avatar are separate from package pre
 
 ### Design defaults — exact shape
 
-Only existing editor options are allowed. Unknown nested keys, media paths/IDs, permissions, executable expressions, and author-supplied `computed_accent_color` are rejected. The same underlying validation and resolution rules MUST serve theme defaults, REST writes, and preview; do not create a second business-logic path. The table lists author inputs, not already resolved render values.
+Only existing editor options are allowed. Unknown nested keys, media paths/IDs, permissions, executable expressions, and author-supplied `computed_accent_color` are rejected. The same underlying validation and resolution rules MUST serve theme defaults, REST writes, and preview; do not create a second business-logic path. The table lists author inputs, not already resolved render values. A manifest states a standard value only by supplying it; each Core value in the table is what a page shows when its switch is off or the field is missing.
 
-| Key | Type, accepted values, and fallback when omitted |
+| Key | Type, accepted values, and Core value |
 | --- | --- |
 | `background` | `gradient`, `profile_pic`, or `custom`; fallback `gradient`. Missing media uses the core gradient fallback; defaults cannot attach media. |
 | `gradient` | Existing core preset key or `custom`; fallback `brand-default`. |
@@ -100,22 +100,21 @@ Only existing editor options are allowed. Unknown nested keys, media paths/IDs, 
 | `link_button` | Object containing only the following listed properties; not additional tile/editor controls. |
 | `link_button.gap_x`, `.gap_y` | Integers 0–228 and 8–72 respectively; fallbacks 0 and 14. |
 | `link_button.form` | `rect` or `rounded`; fallback `rounded`. |
-| `link_button.shadow_type` | `drop_right`, `drop_left`, `none`, `plain`, `inset`, `lgbtq`, `glossy`; fallback `drop_right`. |
+| `link_button.shadow_type` | `drop_right`, `drop_left`, `none`, `plain`, `inset`, `lgbtq`, `glossy`; fallback `none`. |
 | `link_button.type` | `filled` or `outlined`; fallback `filled`. |
 | `link_button.default_color`, `.default_text_color`, `.shadow_color` | One safe CSS color, max 50 characters; fallback `null`. Accepted forms: hex RGB/RGBA, CSS named colors, `transparent`, `currentColor`, and numeric `rgb()`/`rgba()`/`hsl()`/`hsla()`. No `url()`, `var()`, expression, or additional declaration. |
 | `qr_code` | `toggle`, `always`, or `hide`; fallback `toggle`. |
-| `accent_color` | Six-digit `#RRGGBB`; omission resolves to `null`. |
-| `accent_color_active` | Boolean, fallback `false`; when true, requires a non-null valid accent color. |
+| `accent_color` | Six-digit `#RRGGBB`; omission resolves to `null` (Auto). Supplying it is enough for the standard values to switch the accent on. |
 
 Current preset keys are `brand-default`, `yoda`, `neuro-mancer`, `black-rose`, `vice-city`, `pure-lust`, `after-the-rain`, `rastafari`, `high-flame`, `sunset-lavender`, `summer-ice`, `void-purple`, `aurora`, `deep-space`, `navy-abyss`, `deep-ocean`, `midnight`, `pure-dark`, `egg-shell`. The core owns this catalog; themes do not register presets.
 
 Current font keys are `geist`, `inter`, `cascadiaMono`, `habibi`, `archivo`, `dmSans`, `saria`, `cause`, `googleSansFlex`, `roboto`, `quanticoRegular`, `quanticoBold`, `quanticoItalic`, `quanticoBoldItalic`, `abel`, `domine`, `merriweather`, `playfairDisplay`, `cormorantGaramond`, `geistMono`, `jetBrainsMono`. The core resolves actual style/weight for fixed-weight fonts; authors must not synthesize another font catalog or load remote fonts.
 
-Saved page values and activation are independent. Page configurations alone accept `font.custom`, `avatar.custom`, and `link_button.{gap_x_custom,gap_y_custom,shadow_custom,color_custom,text_color_custom,shadow_color_custom}`. All default to `false` (Standard); `true` selects Custom. Resolution is active saved value → current manifest default → core fallback. Explicit color `null` means Auto and stops color inheritance; zero, empty breakpoint lists, and shadow `none` are values, not missing inputs. Manifests contain only defaults, never these switches. Legacy `use_theme_defaults`, `*_use_theme_defaults`, and `*_global` fields are rejected by the API and manifest validator.
+Saved page values and activation are independent. Page configurations alone accept `accent_color_active`, `font.custom`, `avatar.custom`, and `link_button.{gap_x_custom,gap_y_custom,shadow_custom,color_custom,text_color_custom,shadow_color_custom}`; manifests never contain these switches. A switch that is on renders the saved value. A switch that is off renders the Core value from the table above for every theme, so a theme switch changes neither saved values nor the look of switched-off controls. The avatar is the one exception: switched off, it renders the current theme's avatar defaults. A field without a switch (`background`, `gradient`, `custom_gradient`, `qr_code`, `link_button.form`, `link_button.type`) renders its saved value or the Core value. An invalid saved value falls back to the same off value. Explicit color `null` means Auto; zero, empty breakpoint lists, and shadow `none` are values, not missing inputs. Legacy `use_theme_defaults`, `*_use_theme_defaults`, and `*_global` fields are rejected by the API and manifest validator.
 
-Enabling Custom initializes only missing values. Disabling it, changing themes, package/local refresh, and resetting must preserve saved custom values. Reset disables the eight switches and resets direct settings (including button form/type and background) to the selected theme defaults. `reset_config` is a complete standard template, not a replacement for a populated page configuration. Render values never flow back into storage.
+Enabling a switch initializes only missing values, from the value the control showed while off. Disabling it, changing themes, and package/local refresh preserve saved values. Applying a theme's standard values is the only operation that copies manifest values into a page: every switch whose value the manifest supplies is turned on with that value, every other switch is turned off without touching its saved value, the avatar switch is turned on with the theme's avatar defaults, and the fields without a switch take the manifest or Core value. `reset_config` is this standard config as a patch; the dashboard stages it over the draft, `POST /api/v1/pages/{page}/theme/reset` merges it over the saved configuration, and `POST /api/v1/pages` with an optional `theme` creates the page with it. Render values never flow back into storage.
 
-Accent calculation remains independent: manual override, then declared static accent, then background-based resolution and its existing fallback. Themes consume the resolved accent rather than re-reading images or writing computed values.
+Accent calculation remains independent: active page accent, then declared static accent, then background-based resolution and its existing fallback. Themes consume the resolved accent rather than re-reading images or writing computed values.
 
 ## Render data — closed interface
 
@@ -638,7 +637,7 @@ All entries below describe required evidence, not tests already passed. Exercise
 | --- | --- | --- |
 | Identity/schema | Slug mismatch, reserved slug impersonation, invalid slug prefix, duplicate TOML keys, wrong object/list/boolean/integer types, missing required files, unknown catalog fields. Local extras cannot grant capabilities. | 13; generator integration 14, catalog admission 15 |
 | Versions | Each origin; missing/malformed three version fields, unsupported contract, below minimum, removed-field rejection, prerelease/build precedence, unchanged local version across edits. | 13; update integration 17 |
-| Defaults | Invalid nested fields, every listed enum/boundary, avatar on/off and empty breakpoints, fixed-weight fonts, gradients and safe colors, user overrides and explicit reset; no stored values overwritten by refresh/update. | 13; actual package-update case 17 |
+| Defaults | Invalid nested fields, every listed enum/boundary, rejected switches in manifests, Core values for switched-off fields on every theme, avatar on/off and empty breakpoints, fixed-weight fonts, gradients and safe colors, user overrides and the standard config; no stored values overwritten by refresh/update. | 13; actual package-update case 17 |
 | Data boundary | Foreign-account sentinel data, unauthorized media and storage paths absent; authorized private preview URLs remain usable; no ORM/request/session/container objects or inherited shell data in theme context; no theme-triggered DB queries/writes or media authorization bypass. | 13 |
 | Functions | Empty/full content, title/bio escaping, context-appropriate visibility/scheduling, core ordering and UTM handling, button/tile/top tile, social/support, page verification, all QR modes, configured/missing legal texts; default and theme-selected background/QR/legal-sheet positions, duplicate-placement diagnostics, no claim leakage between renders/accounts. | 13 |
 | Media/assets | JPEG/PNG/WebP/GIF/MP4/WebM where supported by the existing field; profile/background/thumbnail removal and fallback; temporary authorized preview assets; CSS/JS/font/SVG package assets; no manifest/Blade/path escape exposure. | 13; archive extraction attacks 16 |

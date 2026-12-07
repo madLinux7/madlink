@@ -10,6 +10,7 @@ use App\Models\Media;
 use App\Models\Page;
 use App\Models\PageContentSaveOperation;
 use App\Models\User;
+use App\Theming\DesignConfigDefaults;
 use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
 use Illuminate\Http\Request;
@@ -256,26 +257,10 @@ class PageContentSaveService
     private function saveDesign(Page $page, array $fields): void
     {
         if (\array_key_exists('theme_config', $fields)) {
-            $fields['theme_config'] = $this->mergeThemeConfig($page->theme_config ?? [], $fields['theme_config'] ?? []);
+            $fields['theme_config'] = DesignConfigDefaults::merge($page->theme_config ?? [], $fields['theme_config'] ?? []);
         }
 
         $page->fill($fields);
-    }
-
-    /**
-     * @param  array<string, mixed>  $current
-     * @param  array<string, mixed>  $updates
-     * @return array<string, mixed>
-     */
-    private function mergeThemeConfig(array $current, array $updates): array
-    {
-        $config = array_replace_recursive($current, $updates);
-
-        if (\array_key_exists('breakpoints', $updates['avatar'] ?? [])) {
-            $config['avatar']['breakpoints'] = $updates['avatar']['breakpoints'];
-        }
-
-        return $config;
     }
 
     /**

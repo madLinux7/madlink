@@ -11,6 +11,7 @@ use App\Theming\DesignConfigDefaults;
 use App\Theming\Manifest\DesignConfigRules;
 use App\Theming\Theme;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Override;
 
 /**
  * Shapes a {@see Theme} value object for the /themes API response.
@@ -25,7 +26,7 @@ final class ThemeResource extends JsonResource
     /**
      * @return array<string, mixed>
      */
-    #[\Override]
+    #[Override]
     public function toArray($request): array
     {
         /** @var Theme $theme */
@@ -66,7 +67,7 @@ final class ThemeResource extends JsonResource
             'preview_thumbnail' => $theme->previewThumbnail,
             'preview_image_url' => $previewImageUrl,
             'default_config' => DesignConfigRules::toObject($theme->defaultConfig ?? []),
-            'reset_config' => DesignConfigRules::toObject(DesignConfigDefaults::forTheme($theme)),
+            'reset_config' => DesignConfigRules::toObject(DesignConfigDefaults::standard($theme)),
         ];
     }
 }

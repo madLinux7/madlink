@@ -93,7 +93,7 @@ class FontConfigTest extends TestCase
         }
     }
 
-    public function test_public_page_uses_theme_font_defaults_when_enabled(): void
+    public function test_public_page_uses_core_fonts_when_the_switch_is_off(): void
     {
         $page = Page::factory()->create([
             'is_published' => true,
@@ -110,11 +110,12 @@ class FontConfigTest extends TestCase
         $response = $this->get("/{$page->slug}");
 
         $response->assertOk();
-        $response->assertSee("--font-head: 'Inter'", false);
-        $response->assertSee("--font-body: 'Inter'", false);
+        $response->assertSee("--font-head: 'Geist'", false);
+        $response->assertSee("--font-body: 'Geist'", false);
+        $response->assertDontSee("--font-head: 'Inter'", false);
         $response->assertDontSee("--font-head: 'Habibi'", false);
         $response->assertSee('--font-head-weight: 700', false);
-        $response->assertSee('--font-body-weight: 600', false);
+        $response->assertSee('--font-body-weight: 500', false);
     }
 
     public function test_public_page_renders_custom_avatar_radius(): void

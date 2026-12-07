@@ -13,6 +13,7 @@ use App\Theming\ThemeRegistry;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
@@ -23,7 +24,7 @@ class ThemeDefaultsResetTest extends TestCase
 
     private string $themeRoot;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -41,7 +42,7 @@ class ThemeDefaultsResetTest extends TestCase
         $this->actingAs(User::factory()->superadmin()->create());
     }
 
-    #[\Override]
+    #[Override]
     protected function tearDown(): void
     {
         File::deleteDirectory($this->themeRoot);
@@ -49,7 +50,7 @@ class ThemeDefaultsResetTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_gap_defaults_toggle_independently_and_preserve_saved_custom_values(): void
+    public function test_gap_switches_toggle_independently_render_core_values_when_off_and_preserve_saved_values(): void
     {
         $this->writeDefaults(['link_button' => ['gap_x' => 12, 'gap_y' => 24]]);
         $page = Page::factory()->create(['theme' => 'reset-fixture']);
@@ -60,7 +61,7 @@ class ThemeDefaultsResetTest extends TestCase
         $theme = app(ThemeRegistry::class)->get('reset-fixture');
         $factory = app(DisplayDataFactory::class);
         $design = $factory->design($page, $theme);
-        $this->assertSame(12, $design['link_button']['gap_x']);
+        $this->assertSame(0, $design['link_button']['gap_x']);
         $this->assertSame(40, $design['link_button']['gap_y']);
 
         $button['gap_x_custom'] = true;
@@ -68,7 +69,7 @@ class ThemeDefaultsResetTest extends TestCase
         $this->putJson('/api/v1/pages/'.$page->slug, ['theme_config' => ['link_button' => $button]])->assertOk();
         $design = $factory->design($page->refresh(), $theme);
         $this->assertSame(30, $design['link_button']['gap_x']);
-        $this->assertSame(24, $design['link_button']['gap_y']);
+        $this->assertSame(14, $design['link_button']['gap_y']);
 
         $this
             ->putJson('/api/v1/pages/'.$page->slug, ['theme_config' => ['link_button' => ['gap_x_custom' => 'true']]])
@@ -76,7 +77,7 @@ class ThemeDefaultsResetTest extends TestCase
             ->assertJsonValidationErrors('theme_config.link_button.gap_x_custom');
     }
 
-    public function test_shadow_defaults_preserve_custom_shadow_including_none(): void
+    public function test_switched_off_shadow_is_none_on_every_theme_and_keeps_the_custom_shadow(): void
     {
         $page = Page::factory()->create(['theme' => 'reset-fixture']);
         foreach (['drop_right', 'drop_left', 'none'] as $default) {
@@ -84,17 +85,17 @@ class ThemeDefaultsResetTest extends TestCase
             app(ThemeRegistry::class)->scan();
             $theme = app(ThemeRegistry::class)->get('reset-fixture');
             foreach (['none', 'glossy'] as $custom) {
-                foreach ([true, false] as $useDefaults) {
+                foreach ([true, false] as $switchedOff) {
                     $this->putJson('/api/v1/pages/'.$page->slug, [
                         'theme_config' => ['link_button' => [
                             'shadow_type' => $custom,
-                            'shadow_custom' => ! $useDefaults,
+                            'shadow_custom' => ! $switchedOff,
                         ]],
                     ])->assertOk();
                     $page->refresh();
                     $this->assertSame($custom, $page->theme_config['link_button']['shadow_type']);
                     $design = app(DisplayDataFactory::class)->design($page, $theme);
-                    $this->assertSame($useDefaults ? $default : $custom, $design['link_button']['shadow_type']);
+                    $this->assertSame($switchedOff ? 'none' : $custom, $design['link_button']['shadow_type']);
                 }
             }
         }
@@ -104,56 +105,38 @@ class ThemeDefaultsResetTest extends TestCase
             ->assertJsonValidationErrors('theme_config.link_button.shadow_custom');
     }
 
-    public function test_empty_author_defaults_expose_a_complete_reset_without_changing_raw_metadata(): void
+    public function test_empty_author_defaults_switch_everything_off_except_the_avatar(): void
     {
         $response = $this->getJson('/api/v1/themes')->assertOk();
-        $entry = $response->json('data.0');
 
         $this->assertSame('{}', json_encode(json_decode($response->getContent())->data[0]->default_config));
-        $this->assertArrayHasKey('reset_config', $entry);
-        $reset = $entry['reset_config'];
-        $this->assertSame('gradient', $reset['background']);
-        $this->assertSame('brand-default', $reset['gradient']);
-        $this->assertNull($reset['custom_gradient']);
-        $this->assertNull($reset['accent_color']);
-        $this->assertFalse($reset['accent_color_active']);
-        $this->assertSame('toggle', $reset['qr_code']);
-        $this->assertSame(
-            [
-                'custom' => false,
-                'head' => ['family' => 'geist', 'weight' => 700],
-                'body' => ['family' => 'geist', 'weight' => 500],
-            ],
-            $reset['font'],
-        );
-        $this->assertSame(['custom' => false, 'border-radius' => '50%', 'breakpoints' => []], $reset['avatar']);
-        $this->assertSame(
-            [
+        $this->assertSame([
+            'background' => 'gradient',
+            'gradient' => 'brand-default',
+            'custom_gradient' => null,
+            'qr_code' => 'toggle',
+            'accent_color_active' => false,
+            'font' => ['custom' => false],
+            'avatar' => ['custom' => true, 'border-radius' => '50%', 'breakpoints' => []],
+            'link_button' => [
+                'form' => 'rounded',
+                'type' => 'filled',
                 'gap_x_custom' => false,
                 'gap_y_custom' => false,
                 'shadow_custom' => false,
-                'gap_x' => 0,
-                'gap_y' => 14,
-                'form' => 'rounded',
-                'shadow_type' => 'drop_right',
-                'type' => 'filled',
                 'color_custom' => false,
-                'default_color' => null,
                 'text_color_custom' => false,
-                'default_text_color' => null,
                 'shadow_color_custom' => false,
-                'shadow_color' => null,
             ],
-            $reset['link_button'],
-        );
-        $this->assertArrayNotHasKey('computed_accent_color', $reset);
+        ], $response->json('data.0.reset_config'));
     }
 
-    public function test_partial_author_defaults_fill_each_nested_field_without_expanding_raw_metadata(): void
+    public function test_supplied_author_values_turn_their_switches_on_without_expanding_raw_metadata(): void
     {
         $this->writeDefaults([
+            'accent_color' => '#123456',
             'font' => ['head' => ['family' => 'inter'], 'body' => []],
-            'link_button' => ['gap_y' => 24, 'default_color' => null],
+            'link_button' => ['gap_y' => 24, 'shadow_type' => 'glossy'],
             'avatar' => ['border-radius' => '12%', 'breakpoints' => []],
         ], true);
 
@@ -163,21 +146,39 @@ class ThemeDefaultsResetTest extends TestCase
         $this->assertFalse(property_exists($raw->font, 'custom'));
         $this->assertFalse(property_exists($raw->font->head, 'weight'));
         $this->assertFalse(property_exists($raw->link_button, 'form'));
+        $this->assertFalse(property_exists($raw, 'accent_color_active'));
         $response
-            ->assertJsonPath('data.0.reset_config.font.head', ['family' => 'inter', 'weight' => 700])
-            ->assertJsonPath('data.0.reset_config.font.body', ['family' => 'geist', 'weight' => 500])
-            ->assertJsonPath('data.0.reset_config.font.custom', false)
+            ->assertJsonPath('data.0.reset_config.accent_color_active', true)
+            ->assertJsonPath('data.0.reset_config.accent_color', '#123456')
+            ->assertJsonPath('data.0.reset_config.font', [
+                'custom' => true,
+                'head' => ['family' => 'inter', 'weight' => 700],
+                'body' => ['family' => 'geist', 'weight' => 500],
+            ])
+            ->assertJsonPath('data.0.reset_config.link_button.gap_y_custom', true)
             ->assertJsonPath('data.0.reset_config.link_button.gap_y', 24)
+            ->assertJsonPath('data.0.reset_config.link_button.shadow_custom', true)
+            ->assertJsonPath('data.0.reset_config.link_button.shadow_type', 'glossy')
+            ->assertJsonPath('data.0.reset_config.link_button.gap_x_custom', false)
             ->assertJsonPath('data.0.reset_config.link_button.form', 'rounded')
-            ->assertJsonPath('data.0.reset_config.link_button.default_color', null)
-            ->assertJsonPath('data.0.reset_config.avatar.custom', false)
-            ->assertJsonPath('data.0.reset_config.avatar.border-radius', '12%')
-            ->assertJsonPath('data.0.reset_config.avatar.breakpoints', []);
+            ->assertJsonPath('data.0.reset_config.avatar', ['custom' => true, 'border-radius' => '12%', 'breakpoints' => []]);
+        $this->assertArrayNotHasKey('gap_x', $response->json('data.0.reset_config.link_button'));
+    }
+
+    public function test_a_manifest_with_only_one_font_channel_still_turns_the_font_switch_on(): void
+    {
+        $this->writeDefaults(['font' => ['head' => ['family' => 'inter', 'weight' => 600]]]);
+
+        $this->getJson('/api/v1/themes')->assertOk()->assertJsonPath('data.0.reset_config.font', [
+            'custom' => true,
+            'head' => ['family' => 'inter', 'weight' => 600],
+            'body' => ['family' => 'geist', 'weight' => 500],
+        ]);
     }
 
     /** @param array<string, mixed> $defaults */
     #[DataProvider('themeDefaults')]
-    public function test_saved_reset_disables_custom_and_preserves_values_and_increments_only_the_design_revision(
+    public function test_saved_reset_merges_the_standard_values_keeps_custom_values_and_increments_only_the_design_revision(
         array $defaults,
         bool $avatarCustomizable,
     ): void {
@@ -185,24 +186,8 @@ class ThemeDefaultsResetTest extends TestCase
         $page = $this->customizedPage();
         $reset = $this->getJson('/api/v1/themes')->assertOk()->json('data.0.reset_config');
 
-        $expected = [...$page->theme_config, ...$reset];
-        $expected['font'] = [...$page->theme_config['font'], 'custom' => false];
-        $expected['avatar'] = [...$page->theme_config['avatar'], 'custom' => false];
-        $expected['link_button'] = [
-            ...$page->theme_config['link_button'],
-            'form' => $reset['link_button']['form'],
-            'type' => $reset['link_button']['type'],
-        ];
-        foreach ([
-            'gap_x_custom',
-            'gap_y_custom',
-            'shadow_custom',
-            'color_custom',
-            'text_color_custom',
-            'shadow_color_custom',
-        ] as $flag) {
-            $expected['link_button'][$flag] = false;
-        }
+        $expected = array_replace_recursive($page->theme_config, $reset);
+        $expected['avatar']['breakpoints'] = $reset['avatar']['breakpoints'];
         $this
             ->postJson("/api/v1/pages/{$page->slug}/theme/reset", ['theme' => 'reset-fixture'])
             ->assertOk()
@@ -212,6 +197,11 @@ class ThemeDefaultsResetTest extends TestCase
 
         $page->refresh();
         $this->assertSame($expected, $page->theme_config);
+        $suppliesColor = \array_key_exists('default_color', $defaults['link_button'] ?? []);
+        $this->assertSame($suppliesColor, $page->theme_config['link_button']['color_custom']);
+        $this->assertSame($suppliesColor ? 'red' : '#ff0000', $page->theme_config['link_button']['default_color']);
+        $this->assertSame('inset', $page->theme_config['link_button']['shadow_type']);
+        $this->assertFalse($page->theme_config['link_button']['shadow_custom']);
         $this->assertSame('Keep title', $page->title);
         $this->assertSame('main { color: red; }', $page->custom_css);
         $this->assertNull($page->background_path);
@@ -219,7 +209,7 @@ class ThemeDefaultsResetTest extends TestCase
 
     /** @param array<string, mixed> $defaults */
     #[DataProvider('themeDefaults')]
-    public function test_complete_reset_payload_previews_without_writes_then_saves_through_revision_checks(
+    public function test_reset_payload_previews_without_writes_then_saves_through_revision_checks(
         array $defaults,
         bool $avatarCustomizable,
     ): void {
@@ -227,21 +217,7 @@ class ThemeDefaultsResetTest extends TestCase
         $page = $this->customizedPage();
         $original = $page->refresh()->getAttributes();
         $reset = $this->getJson('/api/v1/themes')->assertOk()->json('data.0.reset_config');
-        $display = [...$reset, 'avatar' => $avatarCustomizable ? $reset['avatar'] : null];
-        unset($display['font']['custom']);
-        if ($display['avatar'] !== null) {
-            unset($display['avatar']['custom']);
-        }
-        foreach ([
-            'gap_x_custom',
-            'gap_y_custom',
-            'shadow_custom',
-            'color_custom',
-            'text_color_custom',
-            'shadow_color_custom',
-        ] as $flag) {
-            unset($display['link_button'][$flag]);
-        }
+        $display = $this->expectedDisplay($defaults, $avatarCustomizable);
 
         $preview = $this
             ->postJson("/api/v1/pages/{$page->slug}/preview/render", [
@@ -262,9 +238,10 @@ class ThemeDefaultsResetTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.revisions.design', 1);
         $saved = $page->fresh();
-        foreach ($reset as $key => $expected) {
-            $this->assertEquals($expected, $saved?->theme_config[$key], $key);
-        }
+        $this->assertSame(
+            \array_key_exists('default_color', $defaults['link_button'] ?? []) ? 'red' : '#ff0000',
+            $saved?->theme_config['link_button']['default_color'],
+        );
         $this->assertEquals($display, app(DisplayDataFactory::class)->design(
             $saved,
             app(ThemeRegistry::class)->get('reset-fixture'),
@@ -329,14 +306,14 @@ class ThemeDefaultsResetTest extends TestCase
         $this->assertSame($expected, $page->fresh()?->theme_config);
     }
 
-    public function test_rendering_uses_current_author_defaults_for_missing_values(): void
+    public function test_missing_values_render_core_values_regardless_of_author_defaults(): void
     {
         $this->writeDefaults(['gradient' => 'pure-dark', 'qr_code' => 'hide', 'link_button' => ['gap_y' => 42]]);
         $page = Page::factory()->create(['theme' => 'reset-fixture', 'theme_config' => []]);
         $design = app(DisplayDataFactory::class)->design($page, app(ThemeRegistry::class)->get('reset-fixture'));
-        $this->assertSame('pure-dark', $design['gradient']);
-        $this->assertSame('hide', $design['qr_code']);
-        $this->assertSame(42, $design['link_button']['gap_y']);
+        $this->assertSame('brand-default', $design['gradient']);
+        $this->assertSame('toggle', $design['qr_code']);
+        $this->assertSame(14, $design['link_button']['gap_y']);
         $this->assertSame([], $page->fresh()?->theme_config);
     }
 
@@ -360,12 +337,11 @@ class ThemeDefaultsResetTest extends TestCase
                 ],
                 true,
             ],
-            'active custom defaults and explicit false flags' => [
+            'custom values including an accent' => [
                 [
                     'gradient' => 'custom',
                     'custom_gradient' => 'linear-gradient(90deg, black, white)',
                     'accent_color' => '#123456',
-                    'accent_color_active' => true,
                     'font' => ['body' => ['family' => 'habibi']],
                     'avatar' => ['border-radius' => '10%', 'breakpoints' => []],
                     'link_button' => ['default_color' => 'red'],
@@ -373,6 +349,46 @@ class ThemeDefaultsResetTest extends TestCase
                 true,
             ],
         ];
+    }
+
+    /**
+     * Core values everywhere, the author's values where supplied, and the page's saved accent kept
+     * but switched off when the author supplies none.
+     *
+     * @param  array<string, mixed>  $defaults
+     * @return array<string, mixed>
+     */
+    private function expectedDisplay(array $defaults, bool $avatarCustomizable): array
+    {
+        $display = array_replace_recursive([
+            'background' => 'gradient',
+            'gradient' => 'brand-default',
+            'custom_gradient' => null,
+            'font' => [
+                'head' => ['family' => 'geist', 'weight' => 700],
+                'body' => ['family' => 'geist', 'weight' => 500],
+            ],
+            'avatar' => ['border-radius' => '50%', 'breakpoints' => []],
+            'link_button' => [
+                'gap_x' => 0,
+                'gap_y' => 14,
+                'form' => 'rounded',
+                'shadow_type' => 'none',
+                'type' => 'filled',
+                'default_color' => null,
+                'default_text_color' => null,
+                'shadow_color' => null,
+            ],
+            'qr_code' => 'toggle',
+            'accent_color' => '#abcdef',
+            'accent_color_active' => false,
+        ], $defaults);
+        $display['accent_color_active'] = \array_key_exists('accent_color', $defaults);
+        if (! $avatarCustomizable) {
+            $display['avatar'] = null;
+        }
+
+        return $display;
     }
 
     private function customizedPage(): Page

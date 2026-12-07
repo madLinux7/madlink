@@ -122,8 +122,29 @@ final class DesignConfigRules
         ]);
     }
 
-    /** @return array<string, list<mixed>> */
+    /**
+     * Manifests state standard values only by supplying them, so every switch is rejected.
+     *
+     * @return array<string, list<mixed>>
+     */
     public static function manifestRules(string $prefix, bool $requireAvatarDefaults = false): array
+    {
+        $rules = self::withoutGroupSwitches($prefix, $requireAvatarDefaults);
+        unset($rules[$prefix.'.accent_color_active']);
+        foreach ([$prefix, $prefix.'.accent_color'] as $field) {
+            $rules[$field] = array_values(array_filter(
+                array_map(static fn (mixed $rule): mixed => \is_string($rule) && str_starts_with($rule, 'array:')
+                    ? 'array:'.implode(',', array_diff(explode(',', substr($rule, 6)), ['accent_color_active']))
+                    : $rule, $rules[$field]),
+                static fn (mixed $rule): bool => ! (\is_string($rule) && str_starts_with($rule, 'required_if:')),
+            ));
+        }
+
+        return $rules;
+    }
+
+    /** @return array<string, list<mixed>> */
+    private static function withoutGroupSwitches(string $prefix, bool $requireAvatarDefaults = false): array
     {
         $rules = self::rules($prefix, $requireAvatarDefaults);
         foreach ([
@@ -142,7 +163,7 @@ final class DesignConfigRules
                 unset($rules[$prefix.'.'.$group.'.'.$flag]);
             }
             foreach ($rules[$prefix.'.'.$group] as &$rule) {
-                if (! (is_string($rule) && str_starts_with($rule, 'array:'))) {
+                if (! (\is_string($rule) && str_starts_with($rule, 'array:'))) {
                     continue;
                 }
 
@@ -157,7 +178,7 @@ final class DesignConfigRules
     /** @return array<string, list<mixed>> */
     public static function resolvedRules(string $prefix): array
     {
-        $rules = self::manifestRules($prefix);
+        $rules = self::withoutGroupSwitches($prefix);
         foreach ($rules as $field => &$constraints) {
             if (str_contains($field, '*')) {
                 continue;
@@ -176,7 +197,7 @@ final class DesignConfigRules
     public static function toObject(array $config): stdClass
     {
         foreach (['font', 'avatar', 'link_button'] as $key) {
-            if (! (isset($config[$key]) && is_array($config[$key]))) {
+            if (! (isset($config[$key]) && \is_array($config[$key]))) {
                 continue;
             }
 
@@ -219,7 +240,7 @@ final class DesignConfigRules
             }
         }
         if (($config->avatar ?? null) instanceof stdClass && property_exists($config->avatar, 'breakpoints')) {
-            if (! is_array($config->avatar->breakpoints)) {
+            if (! \is_array($config->avatar->breakpoints)) {
                 $faults[] = 'default_config.avatar.breakpoints must be a TOML array';
             } else {
                 foreach ($config->avatar->breakpoints as $index => $breakpoint) {

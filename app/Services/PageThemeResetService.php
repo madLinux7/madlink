@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Theming\DesignConfigDefaults;
 use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
+use LogicException;
 
 final class PageThemeResetService
 {
@@ -21,12 +22,12 @@ final class PageThemeResetService
             $theme = $this->themeRegistry->requireAvailable($themeSlug);
 
             if ($theme->defaultConfig === null) {
-                throw new \LogicException("Theme [{$themeSlug}] is not available for reset.");
+                throw new LogicException("Theme [{$themeSlug}] is not available for reset.");
             }
 
             $page->update([
                 'theme' => $theme->slug,
-                'theme_config' => DesignConfigDefaults::reset($page->theme_config ?? [], $theme),
+                'theme_config' => DesignConfigDefaults::merge($page->theme_config ?? [], DesignConfigDefaults::standard($theme)),
             ]);
         });
     }

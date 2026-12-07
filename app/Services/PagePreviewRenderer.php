@@ -8,6 +8,7 @@ use App\Models\Legal;
 use App\Models\Link;
 use App\Models\Page;
 use App\Models\User;
+use App\Theming\DesignConfigDefaults;
 use App\Theming\ThemeRegistry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -63,7 +64,7 @@ readonly class PagePreviewRenderer
             $pageFields = $payload['page'] ?? [];
             /** @var User $user */
             $user = $request->user();
-            if (array_key_exists('image_asset_key', $pageFields)) {
+            if (\array_key_exists('image_asset_key', $pageFields)) {
                 $key = $pageFields['image_asset_key'];
                 unset($pageFields['image_asset_key']);
                 $profileMedia = $key === null
@@ -73,7 +74,7 @@ readonly class PagePreviewRenderer
                 $page->setAttribute('preview_image_url', $page->image_path);
                 $page->setAttribute('preview_image_mime_type', $profileMedia['mime_type'] ?? null);
             }
-            if (array_key_exists('background_asset_key', $pageFields)) {
+            if (\array_key_exists('background_asset_key', $pageFields)) {
                 $key = $pageFields['background_asset_key'];
                 unset($pageFields['background_asset_key']);
                 $backgroundMedia = $key === null
@@ -83,15 +84,15 @@ readonly class PagePreviewRenderer
                 $page->setAttribute('preview_background_url', $page->background_path);
                 $page->setAttribute('preview_background_mime_type', $backgroundMedia['mime_type'] ?? null);
             }
-            if (array_key_exists('theme_config', $pageFields)) {
-                $pageFields['theme_config'] = $this->mergeThemeConfig(
+            if (\array_key_exists('theme_config', $pageFields)) {
+                $pageFields['theme_config'] = DesignConfigDefaults::merge(
                     $persistedPage->theme_config ?? [],
                     $pageFields['theme_config'] ?? [],
                 );
             }
             $effectiveConfig = $pageFields['theme_config'] ?? $persistedPage->theme_config ?? [];
             if (
-                array_key_exists('image_asset_key', $payload['page'] ?? [])
+                \array_key_exists('image_asset_key', $payload['page'] ?? [])
                 && ($effectiveConfig['background'] ?? null) === 'profile_pic'
             ) {
                 if ($payload['page']['image_asset_key'] === null) {
@@ -109,12 +110,12 @@ readonly class PagePreviewRenderer
             }
             if (
                 isset($payload['page']['background_asset_key'])
-                && ! array_key_exists('background', $payload['page']['theme_config'] ?? [])
+                && ! \array_key_exists('background', $payload['page']['theme_config'] ?? [])
             ) {
                 $effectiveConfig['background'] = 'custom';
             }
             if (
-                array_key_exists('background_asset_key', $payload['page'] ?? [])
+                \array_key_exists('background_asset_key', $payload['page'] ?? [])
                 && ($effectiveConfig['background'] ?? null) === 'custom'
             ) {
                 if ($payload['page']['background_asset_key'] === null) {
@@ -135,7 +136,7 @@ readonly class PagePreviewRenderer
             $legalIds = $payload['legal_ids'] ?? $persistedPage->legals()->pluck('legals.id')->all();
             $page->setRelation('legals', Legal::query()->whereKey($legalIds)->get());
 
-            $links = array_key_exists('link_delta', $payload)
+            $links = \array_key_exists('link_delta', $payload)
                 ? $this->deltaLinks($persistedPage, $user, $payload['link_delta'])
                 : $persistedPage->links()->where('is_visible', true)->orderBy('sort_order')->get();
 
@@ -147,22 +148,6 @@ readonly class PagePreviewRenderer
                 false,
             ))->render();
         });
-    }
-
-    /**
-     * @param  array<string, mixed>  $current
-     * @param  array<string, mixed>  $updates
-     * @return array<string, mixed>
-     */
-    private function mergeThemeConfig(array $current, array $updates): array
-    {
-        $config = array_replace_recursive($current, $updates);
-
-        if (array_key_exists('breakpoints', $updates['avatar'] ?? [])) {
-            $config['avatar']['breakpoints'] = $updates['avatar']['breakpoints'];
-        }
-
-        return $config;
     }
 
     /**
@@ -202,7 +187,7 @@ readonly class PagePreviewRenderer
             $links->put($item['client_key'], $link);
         }
 
-        if (array_key_exists('order', $delta)) {
+        if (\array_key_exists('order', $delta)) {
             $links = collect($delta['order'])->mapWithKeys(fn (string $key): array => [$key => $links->get($key)]);
         }
 
@@ -218,14 +203,14 @@ readonly class PagePreviewRenderer
     {
         $link->fill(Arr::except($attributes, ['id', 'client_key', 'thumbnail_asset_key', 'favicon_key']));
 
-        if (array_key_exists('favicon_key', $attributes)) {
+        if (\array_key_exists('favicon_key', $attributes)) {
             $faviconPath = $attributes['favicon_key'] === null
                 ? null
                 : $this->temporaryAssets->faviconPath($attributes['favicon_key'], $link->url);
             $link->favicon_path = $faviconPath;
             $link->setAttribute('preview_favicon_path', $faviconPath);
         }
-        if (array_key_exists('thumbnail_asset_key', $attributes)) {
+        if (\array_key_exists('thumbnail_asset_key', $attributes)) {
             $link->thumbnail_path = $attributes['thumbnail_asset_key'] === null
                 ? null
                 : $this->temporaryAssets->previewMediaUrl(

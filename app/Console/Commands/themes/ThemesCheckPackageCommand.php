@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Console\Commands\themes;
 
 use App\Models\Page;
+use App\Services\ColorService;
 use App\Services\FontService;
 use App\Services\GradientValue;
 use App\Theming\Assets\ThemeAssetPolicy;
 use App\Theming\Assets\ThemeCssPolicy;
 use App\Theming\Assets\ThemePackageSnapshot;
-use App\Theming\DesignConfigResolver;
+use App\Theming\DesignConfigDefaults;
 use App\Theming\Distribution\CommitClient;
 use App\Theming\Distribution\ThemeArchive;
 use App\Theming\Rendering\DisplayDataFactory;
@@ -49,7 +50,7 @@ final class ThemesCheckPackageCommand extends Command
                 );
             }
             $slug = (string) $this->argument('slug');
-            if (preg_match(ThemeValidator::SLUG_PATTERN, $slug) !== 1 || strlen($slug) > 64) {
+            if (preg_match(ThemeValidator::SLUG_PATTERN, $slug) !== 1 || \strlen($slug) > 64) {
                 throw new RuntimeException('Invalid review slug.');
             }
             $archive = (string) $this->argument('archive');
@@ -58,7 +59,7 @@ final class ThemesCheckPackageCommand extends Command
             }
             $bytes = file_get_contents($archive);
             if (
-                ! is_string($this->option('sha256'))
+                ! \is_string($this->option('sha256'))
                 || ! hash_equals($this->option('sha256'), hash('sha256', $bytes))
             ) {
                 throw new RuntimeException('Candidate archive checksum mismatch.');
@@ -68,7 +69,7 @@ final class ThemesCheckPackageCommand extends Command
             $commit = $this->option('commit');
             $root = $slug;
             if ($commit !== null) {
-                if (! is_string($commit) || preg_match('/\A[a-f0-9]{40}\z/', $commit) !== 1) {
+                if (! \is_string($commit) || preg_match('/\A[a-f0-9]{40}\z/', $commit) !== 1) {
                     throw new RuntimeException('Full source commit required.');
                 }
                 $root = CommitClient::archiveRoot(
@@ -133,14 +134,23 @@ final class ThemesCheckPackageCommand extends Command
                 'type' => 'image/svg+xml',
             ];
             $resources['/favicon.ico'] = $resources['/favicon.svg'];
-            $model = new Page(['theme' => $slug, 'theme_config' => []]);
-            $design = app(DesignConfigResolver::class)->resolve([], $theme)->values;
+            // Review the theme as a page that applied its standard values.
+            $model = new Page(['theme' => $slug, 'theme_config' => DesignConfigDefaults::standard($theme)]);
+            $design = app(DisplayDataFactory::class)->design($model, $theme);
             $design['background'] = 'gradient';
             $design['qr_code'] = 'none';
             $fonts = app(DisplayDataFactory::class)->fonts(app(
                 FontService::class,
             )->resolveForPage($model));
-            $buttons = app(DisplayDataFactory::class)->buttons($design, '#ffffff', '#ffffff');
+            $accent = app(ColorService::class)->resolveAccentColor(
+                new Page(['theme' => $slug, 'theme_config' => $design]),
+                false,
+            );
+            $buttons = app(DisplayDataFactory::class)->buttons(
+                $design,
+                $accent,
+                ColorService::resolveAccentColorFromGradient($design),
+            );
             foreach (['en', 'de'] as $locale) {
                 foreach ([false, true] as $preview) {
                     $page = new PageDisplay(
@@ -169,12 +179,12 @@ final class ThemesCheckPackageCommand extends Command
                         'backgroundMimeType' => null,
                         'qrCodeUrl' => null,
                         'gradient' => new GradientValue('custom', 'Review', 'linear-gradient(45deg, #112233, #334455)'),
-                        'accentColor' => '#ffffff',
+                        'accentColor' => $accent,
                         'fontConfig' => $fonts,
                         'linkButtonConfig' => $buttons,
-                        'avatarBorderRadius' => '50%',
+                        'avatarBorderRadius' => $design['avatar']['border-radius'] ?? '50%',
                         'avatarBreakpointClass' => $theme->avatarBreakpointClass,
-                        'avatarBreakpoints' => [],
+                        'avatarBreakpoints' => $design['avatar']['breakpoints'] ?? [],
                         'legals' => [],
                         'locale' => $locale,
                         'isPreview' => $preview,

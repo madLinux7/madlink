@@ -4,61 +4,49 @@
     {
       "slug": "aviditas",
       "theme_version": 1,
-      "commit": "807ae25abbddd52ce3248c5c0c2901609352e17e",
+      "commit": "d2e4f7c6a916f31ecf1b2c3a795c502643272087",
       "repository_url": "https://github.com/madLinux7/aviditas-madlink-theme",
       "files": {
-        "1.png": "fb840bc489434ddc1f1a3579690cf7f9640f89f6",
-        "2.png": "17817258c4c43418efe2ea742d23d05e54578fce",
-        "3.png": "869afd77de2fd7f54e72198a28185dd4833662d5",
-        "4.png": "cb67cc89b0079250ca2ddf922ae4d153044ed477",
-        "5.png": "325e9c9cb6d3807af4c76de81bfd21c85a7fb5cb",
-        "6.png": "a9301c52ec4f986e27cc953e4f5874e047cf8c7c",
         "LICENSE": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e",
-        "NOTICE": "a04a8e2f9ce2128b47a02c7046666f5a82a4b32f",
-        "README.md": "32c797b3648b3f7f5478955394f27f62d7dc89bb",
+        "README.md": "a97d4d5ed2d09b712b50ad5ef83c5e211333aa1d",
         "css.blade.php": "0d54886f5650467b383880ae3f00feb44ca26cc9",
+        "preview_mobile_full.webp": "4fcd5cf92caab1105d07f8660919728f08d92a4e",
+        "preview_mobile_iPhone16ProMax.webp": "9eb57f2ae1554ea6cdee6fda9d8652926044cb26",
+        "preview_wide_1.webp": "561761b6a6f5fdafd4459a6419934468db504945",
         "theme.blade.php": "7c6e9245e7905f84e2991f03acaa8052d9fd4395",
-        "theme.toml": "3f273cf8b62c6d2f5dcab8b209bfff9b461f4d16"
+        "theme.toml": "ae44371caa763acd3807aa50ffd181af9f90cc65"
       }
     },
     {
       "slug": "humilis",
       "theme_version": 1,
-      "commit": "bcab8d7ac01f88a917f6011767e88371887642d5",
+      "commit": "d29db265f4bad50ca61b8ffbed6d33c03b88defb",
       "repository_url": "https://github.com/madLinux7/humilis-madlink-theme",
       "files": {
-        "1.png": "fb840bc489434ddc1f1a3579690cf7f9640f89f6",
-        "2.png": "17817258c4c43418efe2ea742d23d05e54578fce",
-        "3.png": "869afd77de2fd7f54e72198a28185dd4833662d5",
-        "4.png": "cb67cc89b0079250ca2ddf922ae4d153044ed477",
-        "5.png": "325e9c9cb6d3807af4c76de81bfd21c85a7fb5cb",
-        "6.png": "a9301c52ec4f986e27cc953e4f5874e047cf8c7c",
         "LICENSE": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e",
-        "NOTICE": "bbfa6057e957f4e3c5427d60d65ecb3a939d3fb2",
-        "README.md": "1a95de751adeb700be04d83b1e698d90e6c9e4bc",
+        "README.md": "e846d2798eac4ba4cb8f842f6d6a34e69be5b87e",
         "css.blade.php": "1e99033433277ca2bb8604ed721ec884661e5f51",
+        "preview_desktop_1.webp": "6086c658237eeb82906bb08677ef4dc4bb9a094e",
+        "preview_desktop_2.webp": "92261315620aaa6ac774c9079805dee223eeff5e",
+        "preview_mobile_iPhone16ProMax_1.webp": "7363a581d99c17cd2aa845dce92b54b8e62364ba",
+        "preview_mobile_iPhone16ProMax_2.webp": "715d7fe936e7b72dd55f314815188acc6e40b602",
         "theme.blade.php": "0dc87eab38cf93cb9847d09ac9100424c8de1925",
-        "theme.toml": "add15340ba8f3afa51f00f81f19d860d075089bd"
+        "theme.toml": "8fb39531bd76b59a72b9552cc6b90a5b524e81f2"
       }
     },
     {
       "slug": "aura",
       "theme_version": 1,
-      "commit": "a6360975a966aa98f701dd4e22b0a9c815807362",
+      "commit": "b14a97b09beb0d83887702c835a66afbda9b883b",
       "repository_url": "https://github.com/madLinux7/aura-madlink-theme",
       "files": {
-        "1.png": "fb840bc489434ddc1f1a3579690cf7f9640f89f6",
-        "2.png": "17817258c4c43418efe2ea742d23d05e54578fce",
-        "3.png": "869afd77de2fd7f54e72198a28185dd4833662d5",
-        "4.png": "cb67cc89b0079250ca2ddf922ae4d153044ed477",
-        "5.png": "325e9c9cb6d3807af4c76de81bfd21c85a7fb5cb",
-        "6.png": "a9301c52ec4f986e27cc953e4f5874e047cf8c7c",
         "LICENSE": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e",
-        "NOTICE": "2b8dff7ffe9ac45c04a5e9b002ad964182a284a9",
-        "README.md": "45e4209a41d2814c92a87d3fcb3b96647a49ba9c",
+        "README.md": "873bbb141d929ec9a7587ffd5d90f479b397619e",
         "css.blade.php": "1f3b1a66b7080c29d646a1661fb1959c9b4e32bf",
+        "preview_desktop_1.webp": "1de519868c8d6c64d9f234f53cd3ac69274ac90a",
+        "preview_mobile_iPhoneProMax_1.webp": "d1bda1bed2f67c76bf417b3831f84daa9909eba7",
         "theme.blade.php": "eae5bc4c259a5b34de58ff66d91997c3f28fcf72",
-        "theme.toml": "1d2a020bf6241c2bc07c00022e09239a767ee3f7"
+        "theme.toml": "377629ed74c6bb27173b0f638a151e71b24273ad"
       }
     }
   ]

@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Theming;
 
 use App\Enums\GradientPreset;
-use App\Enums\LinkType;
 use App\Http\Resources\ThemeResource;
 use App\Services\FontService;
-use App\Theming\Assets\ThemePackage;
 use App\Theming\DesignConfigDefaults;
 use App\Theming\Manifest\DesignConfigRules;
 use App\Theming\Manifest\ManifestSchema;
@@ -20,14 +18,17 @@ use App\Theming\Theme;
 use App\Theming\ThemeValidator;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
+use stdClass;
 use Tests\TestCase;
 
 final class ManifestContractTest extends TestCase
 {
     private string $path;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,10 +38,10 @@ final class ManifestContractTest extends TestCase
         file_put_contents($this->path.'/css.blade.php', '.example { color: white; }');
     }
 
-    #[\Override]
+    #[Override]
     protected function tearDown(): void
     {
-        File::deleteDirectory(dirname($this->path));
+        File::deleteDirectory(\dirname($this->path));
         parent::tearDown();
     }
 
@@ -280,7 +281,7 @@ final class ManifestContractTest extends TestCase
     public function test_builtin_origin_cannot_be_forged_even_with_matching_manifest_claim(): void
     {
         foreach (['aura', 'aviditas', 'humilis'] as $slug) {
-            $path = dirname($this->path).'/'.$slug;
+            $path = \dirname($this->path).'/'.$slug;
             File::copyDirectory($this->path, $path);
             file_put_contents($path.'/theme.toml', TomlManifest::encode([
                 ...$this->manifest(),
@@ -343,7 +344,7 @@ final class ManifestContractTest extends TestCase
 
     public function test_invalid_toml_utf8_and_json_documents_are_rejected(): void
     {
-        foreach (['[]', '[{"slug":"example"}]', 'true', 'text = "'.chr(255).'"', 'a = [', 'a = null'] as $toml) {
+        foreach (['[]', '[{"slug":"example"}]', 'true', 'text = "'.\chr(255).'"', 'a = [', 'a = null'] as $toml) {
             file_put_contents($this->path.'/theme.toml', $toml);
             $theme = new ThemeValidator()->validate($this->path);
             $this->assertFalse($theme->valid);
@@ -361,11 +362,11 @@ final class ManifestContractTest extends TestCase
         $this->assertTrue($manifest->flag);
         $this->assertSame('1', $manifest->text);
         $this->assertSame([], $manifest->list);
-        $this->assertInstanceOf(\stdClass::class, $manifest->empty);
+        $this->assertInstanceOf(stdClass::class, $manifest->empty);
         $this->assertSame(1, $manifest->items[0]->x);
         $encoded = TomlManifest::encode($manifest);
         $roundTrip = TomlManifest::decode($encoded);
-        $this->assertInstanceOf(\stdClass::class, $roundTrip->empty);
+        $this->assertInstanceOf(stdClass::class, $roundTrip->empty);
         $this->assertSame([], $roundTrip->list);
         $grouped = TomlManifest::encode(array_reverse([
             ...$this->manifest(),
@@ -396,7 +397,7 @@ final class ManifestContractTest extends TestCase
             try {
                 TomlManifest::decode($toml);
                 $this->fail('Unsupported value accepted: '.$toml);
-            } catch (\RuntimeException $exception) {
+            } catch (RuntimeException $exception) {
                 $this->assertStringContainsString('TOML', $exception->getMessage());
             }
         }
@@ -589,20 +590,24 @@ final class ManifestContractTest extends TestCase
         }
     }
 
-    public function test_custom_gradient_and_active_accent_require_values_but_inactive_valid_values_are_retained(): void
+    public function test_custom_gradient_requires_a_value_and_manifests_reject_every_switch(): void
     {
         foreach ([
             ['gradient' => 'custom'],
             ['gradient' => 'custom', 'custom_gradient' => null],
             ['accent_color_active' => true],
+            ['accent_color_active' => false, 'accent_color' => '#abcdef'],
+            ['accent_color' => '#abcdef', 'font' => ['custom' => true]],
+            ['link_button' => ['color_custom' => true, 'default_color' => '#abcdef']],
         ] as $design) {
             $theme = $this->validate([...$this->manifest(), 'default_config' => (object) $design]);
-            $this->assertFalse($theme->valid);
+            $this->assertFalse($theme->valid, json_encode($design));
         }
+        $theme = $this->validate([...$this->manifest(), 'default_config' => (object) ['accent_color_active' => true]]);
+        $this->assertStringContainsString('default_config', implode(' | ', $theme->faults));
         $design = [
             'gradient' => 'brand-default',
             'custom_gradient' => 'linear-gradient(red, blue)',
-            'accent_color_active' => false,
             'accent_color' => '#abcdef',
         ];
         $theme = $this->validate([...$this->manifest(), 'default_config' => (object) $design]);
@@ -688,7 +693,7 @@ final class ManifestContractTest extends TestCase
     public function test_slug_length_structure_and_case_are_exact(): void
     {
         foreach (['a', str_repeat('a', 64), 'example-1'] as $slug) {
-            $path = dirname($this->path).'/'.$slug;
+            $path = \dirname($this->path).'/'.$slug;
             File::copyDirectory($this->path, $path);
             file_put_contents($path.'/theme.toml', TomlManifest::encode([...$this->manifest(), 'slug' => $slug]));
             $theme = new ThemeValidator()->validate($path);
@@ -703,7 +708,7 @@ final class ManifestContractTest extends TestCase
             'example.test',
             str_repeat('a', 65),
         ] as $slug) {
-            $path = dirname($this->path).'/'.$slug;
+            $path = \dirname($this->path).'/'.$slug;
             File::copyDirectory($this->path, $path);
             file_put_contents($path.'/theme.toml', TomlManifest::encode([...$this->manifest(), 'slug' => $slug]));
             $theme = new ThemeValidator()->validate($path);

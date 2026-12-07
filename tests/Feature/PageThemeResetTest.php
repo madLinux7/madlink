@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\User;
 use App\Services\PageThemeResetService;
 use Illuminate\Validation\ValidationException;
+use Override;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,7 +20,7 @@ class PageThemeResetTest extends TestCase
 
     private Page $page;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -69,12 +70,21 @@ class PageThemeResetTest extends TestCase
 
         $this->assertSame('humilis', $this->page->theme);
         $this->assertSame($expectedDefaults['gradient'], $this->page->theme_config['gradient']);
-        $this->assertSame(
-            ['custom' => false, 'head' => ['family' => 'inter', 'weight' => 900]],
-            $this->page->theme_config['font'],
-        );
-        $this->assertSame(['custom' => false], $this->page->theme_config['avatar']);
+        $this->assertSame([
+            'custom' => true,
+            'head' => ['family' => 'inter', 'weight' => 700],
+            'body' => ['family' => 'inter', 'weight' => 600],
+        ], $this->page->theme_config['font']);
+        $this->assertSame([
+            'custom' => true,
+            'border-radius' => '50%',
+            'breakpoints' => [['x' => 7680, 'max-width' => 168, 'max-height' => 168]],
+        ], $this->page->theme_config['avatar']);
+        $this->assertTrue($this->page->theme_config['link_button']['gap_y_custom']);
+        $this->assertSame(14, $this->page->theme_config['link_button']['gap_y']);
         $this->assertFalse($this->page->theme_config['link_button']['color_custom']);
+        $this->assertFalse($this->page->theme_config['accent_color_active']);
+        $this->assertNull($this->page->theme_config['custom_gradient']);
     }
 
     public function test_other_user_cannot_reset_page_theme(): void

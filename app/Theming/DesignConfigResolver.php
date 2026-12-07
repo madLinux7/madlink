@@ -17,11 +17,15 @@ final readonly class DesignConfigResolver
     ) {}
 
     /**
-     * @param array<string, mixed> $saved
+     * @param  array<string, mixed>  $saved
      */
     public function resolve(array $saved, ?Theme $theme): ResolvedDesignConfig
     {
-        $defaults = $theme === null ? DesignConfigDefaults::core() : DesignConfigDefaults::forTheme($theme);
+        // Switched-off values are theme-independent; only the avatar follows the theme.
+        $defaults = DesignConfigDefaults::core();
+        if ($theme !== null) {
+            $defaults['avatar'] = DesignConfigDefaults::forTheme($theme)['avatar'];
+        }
         $resolved = DesignConfigDefaults::complete($saved, $defaults);
         foreach (['font', 'avatar'] as $group) {
             if (($saved[$group]['custom'] ?? false) === true) {
@@ -59,7 +63,7 @@ final readonly class DesignConfigResolver
         }
         $validation = $this->validator->make(['design' => $resolved], DesignConfigRules::resolvedRules('design'));
         foreach (array_keys($validation->errors()->messages()) as $field) {
-            $key = substr($field, strlen('design.'));
+            $key = substr($field, \strlen('design.'));
             if (str_starts_with($key, 'avatar.breakpoints')) {
                 $key = 'avatar.breakpoints';
             }
