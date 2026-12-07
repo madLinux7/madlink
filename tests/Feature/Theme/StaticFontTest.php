@@ -144,13 +144,9 @@ class StaticFontTest extends TestCase
         }
     }
 
-    public function test_theme_defaults_and_variable_weights_are_preserved(): void
+    public function test_switched_off_fonts_render_core_values_and_variable_weights_are_preserved(): void
     {
-        foreach ([
-            'aviditas' => ['Geist', 700, 600],
-            'humilis' => ['Inter', 700, 600],
-            'aura' => ['Habibi', 400, 400],
-        ] as $theme => [$family, $headWeight, $bodyWeight]) {
+        foreach (['aviditas', 'humilis', 'aura'] as $theme) {
             $page = new Page([
                 'theme' => $theme,
                 'theme_config' => [
@@ -162,10 +158,10 @@ class StaticFontTest extends TestCase
                 ],
             ]);
             $fonts = app(FontService::class)->resolveForPage($page);
-            $this->assertSame($family, $fonts['head']['family']);
-            $this->assertSame($family, $fonts['body']['family']);
-            $this->assertSame($headWeight, $fonts['head']['weight']);
-            $this->assertSame($bodyWeight, $fonts['body']['weight']);
+            $this->assertSame('Geist', $fonts['head']['family']);
+            $this->assertSame('Geist', $fonts['body']['family']);
+            $this->assertSame(700, $fonts['head']['weight']);
+            $this->assertSame(500, $fonts['body']['weight']);
             $this->assertSame('normal', $fonts['head']['style']);
         }
 
