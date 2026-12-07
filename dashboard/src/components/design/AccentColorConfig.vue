@@ -13,7 +13,13 @@ const pageStore = usePageDraftStore()
 const accentActive = computed({
   get: () => pageStore.page?.theme_config?.accent_color_active ?? false,
   set: (val) => {
-    const config = { ...(pageStore.page?.theme_config ?? {}), accent_color_active: val }
+    const current = pageStore.page?.theme_config ?? {}
+    // An active accent needs a color; start a never-chosen accent on the white swatch.
+    const config = {
+      ...current,
+      accent_color_active: val,
+      ...(val && !current.accent_color ? { accent_color: '#FFFFFF' } : {}),
+    }
     pageStore.patchPage({ theme_config: config }, 'immediate')
   },
 })
