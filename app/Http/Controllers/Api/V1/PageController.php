@@ -22,6 +22,7 @@ use App\Services\ImageService;
 use App\Services\PageResponseService;
 use App\Services\PageThemeResetService;
 use App\Services\TemporaryAssetService;
+use App\Theming\DesignConfigDefaults;
 use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
 use Illuminate\Http\JsonResponse;
@@ -57,7 +58,7 @@ final class PageController extends Controller
         $page = app(ThemeStorage::class)->locked(fn (): Page => $this->quotas->transaction($request
             ->user()
             ->accountOwnerId(), function (User $owner) use ($validated): Page {
-                app(ThemeRegistry::class)->requireAvailable('aviditas');
+                $theme = app(ThemeRegistry::class)->requireAvailable($validated['theme'] ?? 'aviditas');
                 $this->quotas->assertGrowth($owner, QuotaType::Pages, 1);
 
                 return Page::create([
@@ -65,6 +66,8 @@ final class PageController extends Controller
                     'slug' => $validated['slug'],
                     'title' => $validated['slug'],
                     'is_published' => false,
+                    'theme' => $theme->slug,
+                    'theme_config' => DesignConfigDefaults::standard($theme),
                 ]);
             }));
 

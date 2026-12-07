@@ -11,6 +11,8 @@ use App\Http\Resources\UserResource;
 use App\Models\Page;
 use App\Models\User;
 use App\Rules\AvailablePageSlug;
+use App\Theming\DesignConfigDefaults;
+use App\Theming\ThemeRegistry;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -35,11 +37,12 @@ final class SetupController extends Controller
         }
 
         $data = $request->validated();
+        $theme = app(ThemeRegistry::class)->requireAvailable('aviditas');
 
         try {
             // No read may precede the insert here: SQLite fails a read-then-write transaction with a lock
             // error while a parallel setup holds the write lock, but lets a write-first one wait for it.
-            $user = DB::transaction(function () use ($data): User {
+            $user = DB::transaction(function () use ($data, $theme): User {
                 /** @var User $user */
                 $user = User::create([
                     'name' => $data['name'],
@@ -58,6 +61,8 @@ final class SetupController extends Controller
                     'slug' => $slug,
                     'title' => $data['name'],
                     'is_published' => false,
+                    'theme' => $theme->slug,
+                    'theme_config' => DesignConfigDefaults::standard($theme),
                 ]);
 
                 return $user;

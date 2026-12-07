@@ -6,8 +6,10 @@ namespace App\Http\Requests;
 
 use App\Models\Page;
 use App\Rules\AvailablePageSlug;
+use App\Theming\ThemeRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PageStoreRequest extends FormRequest
 {
@@ -31,6 +33,7 @@ class PageStoreRequest extends FormRequest
             'account_owner_id' => ['missing'],
 
             'slug' => ['required', 'string', 'max:255', 'unique:pages,slug', 'regex:/^[a-z0-9\-]+$/i', new AvailablePageSlug],
+            'theme' => ['sometimes', 'string', Rule::in(app(ThemeRegistry::class)->validSlugs())],
         ];
     }
 }

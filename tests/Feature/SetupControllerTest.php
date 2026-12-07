@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\AccountRole;
+use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +67,13 @@ class SetupControllerTest extends TestCase
         ]);
         $this->assertDatabaseHas('pages', ['slug' => 'alice', 'owner_user_id' => $res->json('data.user.id')]);
         $this->assertAuthenticated();
+        $page = Page::query()->where('slug', 'alice')->firstOrFail();
+        $this->assertSame('aviditas', $page->theme);
+        $this->assertSame(
+            collect($this->getJson('/api/v1/themes')->assertOk()->json('data'))
+                ->firstWhere('slug', 'aviditas')['reset_config'],
+            $page->theme_config,
+        );
     }
 
     public function test_complete_returns_409_when_user_already_exists(): void
