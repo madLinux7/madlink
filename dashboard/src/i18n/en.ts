@@ -1244,6 +1244,7 @@ export default {
     create: 'Create',
     error_update: 'Error updating slug',
     error_create: 'Error creating page',
+    slug_taken: 'This URL is already taken.',
     theme_dialog_title: 'Choose a theme for your new page',
     theme_dialog_desc: 'The starting point for your new page. You can personalize everything afterwards!',
     error_delete: 'Error deleting page',

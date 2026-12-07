@@ -43,6 +43,11 @@ export async function getAllPages(): Promise<Page[]> {
   return res.data.data
 }
 
+/** Validates a new page's slug instance-wide without creating the page; rejects with the 422 envelope. */
+export async function validateNewPageSlug(slug: string): Promise<void> {
+  await client.post('/pages', { slug }, { headers: { Precognition: 'true', 'Precognition-Validate-Only': 'slug' } })
+}
+
 export async function createPage(slug: string, theme: string): Promise<Page> {
   const res = await client.post<ApiEnvelope<Page>>('/pages', { slug, theme })
   return res.data.data

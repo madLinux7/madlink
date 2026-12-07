@@ -2,6 +2,8 @@
 import { nextTick, ref, watch } from 'vue'
 import { getAccountQuota, type AccountQuota } from '@/api/quota'
 import { quotaErrorMessage } from '@/api/quotaError'
+import { validateNewPageSlug } from '@/api/page'
+import { isAxiosError } from 'axios'
 import AccountQuotaSummary from '@/components/accounts/AccountQuotaSummary.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -46,6 +48,7 @@ watch(
 const newPageSlug = ref('')
 const newPageError = ref('')
 const themeDialogOpen = ref(false)
+const checkingSlug = ref(false)
 const deletingSlug = ref<string | null>(null)
 const deleteConfirmText = ref('')
 const deleteError = ref('')
@@ -88,10 +91,23 @@ function startEditSlug(slug: string) {
   editSlugError.value = ''
 }
 
-function chooseTheme() {
+async function chooseTheme() {
   newPageError.value = ''
-  if (!newPageSlug.value.trim()) return
-  themeDialogOpen.value = true
+  const slug = newPageSlug.value.trim()
+  if (!slug || checkingSlug.value) return
+
+  checkingSlug.value = true
+  try {
+    await validateNewPageSlug(slug)
+    themeDialogOpen.value = true
+  } catch (e: unknown) {
+    newPageError.value =
+      isAxiosError(e) && e.response?.status === 422 && e.response.data?.errors?.slug
+        ? t('page_switcher.slug_taken')
+        : (quotaErrorMessage(e) ?? t('page_switcher.error_create'))
+  } finally {
+    checkingSlug.value = false
+  }
 }
 
 async function createPage(theme: string) {
@@ -353,7 +369,7 @@ function switchPage(slug: string) {
           <button
             type="submit"
             class="btn btn-primary"
-            :disabled="pageStore.saving || !newPageSlug"
+            :disabled="pageStore.saving || checkingSlug || !newPageSlug"
           >
             {{ t('page_switcher.create') }}
           </button>

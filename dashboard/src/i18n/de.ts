@@ -1258,6 +1258,7 @@ export default {
     create: 'Erstellen',
     error_update: 'Fehler beim Aktualisieren der URL',
     error_create: 'Fehler beim Erstellen der Seite',
+    slug_taken: 'Diese URL ist bereits vergeben.',
     theme_dialog_title: 'Theme für neue Seite auswählen',
     theme_dialog_desc: 'Der Startpunkt für deine neue Seite. Du kannst im Anschluss alles personalisieren!',
     error_delete: 'Fehler beim Löschen der Seite',

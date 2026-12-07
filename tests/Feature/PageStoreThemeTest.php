@@ -90,6 +90,22 @@ class PageStoreThemeTest extends TestCase
         $this->assertDatabaseMissing('pages', ['slug' => 'employee-page']);
     }
 
+    public function test_precognition_checks_the_slug_across_the_instance_without_creating_a_page(): void
+    {
+        Page::factory()->unpublished()->create(['slug' => 'taken-elsewhere']);
+        Sanctum::actingAs(User::factory()->owner()->create());
+        $headers = ['Precognition' => 'true', 'Precognition-Validate-Only' => 'slug'];
+        $pages = Page::query()->count();
+
+        $this->postJson('/api/v1/pages', ['slug' => 'taken-elsewhere'], $headers)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('slug');
+        $this->postJson('/api/v1/pages', ['slug' => 'still-free'], $headers)
+            ->assertNoContent()
+            ->assertHeader('Precognition-Success', 'true');
+        $this->assertSame($pages, Page::query()->count());
+    }
+
     /** @return array<string, mixed> */
     private function resetConfig(string $slug): array
     {

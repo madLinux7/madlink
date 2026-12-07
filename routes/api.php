@@ -40,6 +40,7 @@ use App\Http\Middleware\LockOwnershipContext;
 use App\Http\Middleware\LockUserSecurity;
 use App\Http\Middleware\RecoveryEnrollmentContext;
 use App\Http\Middleware\RequireStatefulSession;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
@@ -136,7 +137,8 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
 
         // Pages
         Route::get('/pages', [PageController::class, 'index']);
-        Route::post('/pages', [PageController::class, 'store']);
+        // Precognition (`Precognition-Validate-Only: slug`) checks a slug against the store rules without creating a page.
+        Route::post('/pages', [PageController::class, 'store'])->middleware(HandlePrecognitiveRequests::class);
         Route::delete('/pages/{page:slug}', [PageController::class, 'destroy']);
 
         // Resources under a specific page
