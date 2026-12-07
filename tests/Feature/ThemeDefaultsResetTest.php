@@ -306,6 +306,36 @@ class ThemeDefaultsResetTest extends TestCase
         $this->assertSame($expected, $page->fresh()?->theme_config);
     }
 
+    public function test_switching_the_theme_changes_no_design_value(): void
+    {
+        $this->writeTheme('other-fixture', [
+            'gradient' => 'pure-dark',
+            'accent_color' => '#123456',
+            'font' => ['head' => ['family' => 'inter']],
+            'link_button' => ['gap_y' => 42, 'shadow_type' => 'glossy'],
+        ]);
+        $this->app->instance(ThemeRegistry::class, new ThemeRegistry($this->themeRoot.'/pages/themes'));
+        $page = $this->customizedPage();
+        $saved = $page->refresh()->theme_config;
+        $expected = app(DisplayDataFactory::class)->design($page, app(ThemeRegistry::class)->get('reset-fixture'));
+
+        $preview = $this->postJson("/api/v1/pages/{$page->slug}/preview/render", [
+            'revision' => 1,
+            'page' => ['theme' => 'other-fixture'],
+        ])->assertOk();
+        $this->assertStringContainsString(e(json_encode($expected, JSON_THROW_ON_ERROR)), $preview->json('data.html'));
+
+        $this
+            ->withHeader('Idempotency-Key', (string) Str::ulid())
+            ->patchJson("/api/v1/pages/{$page->slug}/content", [
+                'revisions' => ['design' => 0],
+                'design' => ['theme' => 'other-fixture'],
+            ])
+            ->assertOk();
+        $this->assertSame('other-fixture', $page->fresh()?->theme);
+        $this->assertSame($saved, $page->fresh()?->theme_config);
+    }
+
     public function test_missing_values_render_core_values_regardless_of_author_defaults(): void
     {
         $this->writeDefaults(['gradient' => 'pure-dark', 'qr_code' => 'hide', 'link_button' => ['gap_y' => 42]]);
@@ -438,16 +468,26 @@ class ThemeDefaultsResetTest extends TestCase
     /** @param array<string, mixed> $defaults */
     private function writeDefaults(array $defaults, bool $avatarCustomizable = false): void
     {
-        File::put($this->themeRoot.'/pages/themes/reset-fixture/theme.toml', TomlManifest::encode([
-            'slug' => 'reset-fixture',
-            'name' => 'Reset fixture',
+        $this->writeTheme('reset-fixture', $defaults, $avatarCustomizable);
+    }
+
+    /** @param array<string, mixed> $defaults */
+    private function writeTheme(string $slug, array $defaults, bool $avatarCustomizable = false): void
+    {
+        $dir = $this->themeRoot.'/pages/themes/'.$slug;
+        if (! File::exists($dir.'/theme.blade.php')) {
+            File::copyDirectory($this->themeRoot.'/pages/themes/reset-fixture', $dir);
+        }
+        File::put($dir.'/theme.toml', TomlManifest::encode([
+            'slug' => $slug,
+            'name' => Str::headline($slug),
             'contract_version' => 1,
             'theme_version' => 1,
             'madlink_min_version' => '0.1.0',
             'preview_gradient' => 'brand-default',
             'link_type' => 'link_button',
             'avatar_customizable' => $avatarCustomizable,
-            'avatar_breakpoint_class' => $avatarCustomizable ? 'reset-fixture-avatar' : null,
+            'avatar_breakpoint_class' => $avatarCustomizable ? $slug.'-avatar' : null,
             'default_config' => DesignConfigRules::toObject($defaults),
         ]));
     }

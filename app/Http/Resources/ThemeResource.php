@@ -18,8 +18,10 @@ use Override;
  *
  * Exposes the slug (canonical id), display name, builtin flag, the preview
  * preset or CSS gradient and thumbnail mode used for the dashboard picker, and the raw default_config
- * block. reset_config adds the core fallbacks for explicit resets; consumers
- * must not apply it when refreshing theme metadata.
+ * block. reset_config is the theme's standard values as a patch: switches the
+ * manifest supplies are on with its value, the avatar switch is always on with
+ * the theme's avatar, every other switch is off without a value. Merge it over a page config for an explicit reset; consumers must not
+ * apply it when refreshing theme metadata.
  */
 final class ThemeResource extends JsonResource
 {

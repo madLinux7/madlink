@@ -7,7 +7,7 @@ namespace App\Console\Commands\themes;
 use App\Models\Page;
 use App\Services\ColorService;
 use App\Services\FontService;
-use App\Services\GradientValue;
+use App\Services\ThemeService;
 use App\Theming\Assets\ThemeAssetPolicy;
 use App\Theming\Assets\ThemeCssPolicy;
 use App\Theming\Assets\ThemePackageSnapshot;
@@ -178,7 +178,7 @@ final class ThemesCheckPackageCommand extends Command
                         'backgroundUrl' => null,
                         'backgroundMimeType' => null,
                         'qrCodeUrl' => null,
-                        'gradient' => new GradientValue('custom', 'Review', 'linear-gradient(45deg, #112233, #334455)'),
+                        'gradient' => ThemeService::resolveGradient($design),
                         'accentColor' => $accent,
                         'fontConfig' => $fonts,
                         'linkButtonConfig' => $buttons,

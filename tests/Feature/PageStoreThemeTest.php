@@ -6,6 +6,8 @@ namespace Tests\Feature;
 
 use App\Models\Page;
 use App\Models\User;
+use App\Theming\ThemeRegistry;
+use Illuminate\Support\Facades\File;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
@@ -39,6 +41,28 @@ class PageStoreThemeTest extends TestCase
         $page = Page::query()->where('slug', 'plain-page')->firstOrFail();
         $this->assertSame('aviditas', $page->theme);
         $this->assertSame($this->resetConfig('aviditas'), $page->theme_config);
+        $this->assertSame(['custom' => true, 'head' => ['family' => 'geist', 'weight' => 700], 'body' => ['family' => 'geist', 'weight' => 600]], $page->theme_config['font']);
+        $this->assertFalse($page->theme_config['accent_color_active']);
+        $this->assertArrayNotHasKey('accent_color', $page->theme_config);
+        $this->assertFalse($page->theme_config['link_button']['shadow_custom']);
+        $this->assertTrue($page->theme_config['avatar']['custom']);
+    }
+
+    public function test_a_faulty_theme_is_rejected_without_creating_a_page(): void
+    {
+        $root = storage_path('framework/testing/page-store-theme-'.uniqid());
+        File::ensureDirectoryExists($root.'/broken-theme');
+        $this->app->instance(ThemeRegistry::class, new ThemeRegistry($root));
+        try {
+            Sanctum::actingAs(User::factory()->owner()->create());
+
+            $this->postJson('/api/v1/pages', ['slug' => 'broken-page', 'theme' => 'broken-theme'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('theme');
+            $this->assertDatabaseMissing('pages', ['slug' => 'broken-page']);
+        } finally {
+            File::deleteDirectory($root);
+        }
     }
 
     public function test_an_unknown_theme_is_rejected_without_creating_a_page(): void
