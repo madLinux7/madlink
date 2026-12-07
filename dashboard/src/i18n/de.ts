@@ -999,6 +999,8 @@ export default {
     link_button_shadow_color: 'Schatten-Farbe',
     config_custom: 'Custom',
     config_standard: 'Standard',
+    config_off: 'Aus',
+    config_off_accent: 'Akzent',
     color_global_activated: 'Aktiviert',
     color_global_deactivated: 'Deaktiviert',
     accent_color: 'Akzentfarbe',
@@ -1256,6 +1258,8 @@ export default {
     create: 'Erstellen',
     error_update: 'Fehler beim Aktualisieren der URL',
     error_create: 'Fehler beim Erstellen der Seite',
+    theme_dialog_title: 'Theme für neue Seite auswählen',
+    theme_dialog_desc: 'Der Startpunkt für deine neue Seite. Du kannst im Anschluss alles personalisieren!',
     error_delete: 'Fehler beim Löschen der Seite',
   },
   dialog: {

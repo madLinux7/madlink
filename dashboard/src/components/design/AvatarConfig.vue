@@ -14,7 +14,7 @@ import {
 
 import { usePageDraftStore } from '@/stores/pageDraft'
 import { useThemeStore } from '@/stores/theme'
-import { themeDefaults } from '@/utils/themeConfig'
+import { offValues } from '@/utils/themeConfig'
 import MadlinkSlider from '@/components/ui/MadlinkSlider.vue'
 import type { AvatarBreakpoint, AvatarConfig } from '@/types'
 
@@ -29,7 +29,7 @@ const activeTheme = computed(() => {
   return themes.find((theme) => theme.slug === pageStore.page?.theme)
 })
 
-const avatarDefaults = computed(() => themeDefaults(activeTheme.value?.default_config).avatar)
+const avatarDefaults = computed(() => offValues(activeTheme.value?.default_config).avatar)
 
 const isCustomizable = computed(() => activeTheme.value?.avatar_customizable === true)
 

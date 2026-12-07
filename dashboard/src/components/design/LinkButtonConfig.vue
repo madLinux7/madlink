@@ -8,7 +8,7 @@ import { usePageDraftStore } from '@/stores/pageDraft'
 import { useThemeStore } from '@/stores/theme'
 import ButtonColorPicker from '@/components/links/ButtonColorPicker.vue'
 import MadlinkSlider from '@/components/ui/MadlinkSlider.vue'
-import { BUTTON_CUSTOM_FIELDS, resolveThemeConfig, themeDefaults } from '@/utils/themeConfig'
+import { BUTTON_CUSTOM_FIELDS, CORE_BUTTON, resolveThemeConfig } from '@/utils/themeConfig'
 import { resolveThemeFontSelection } from '@/utils/fonts'
 import type { LinkButtonConfig } from '@/types'
 
@@ -25,7 +25,6 @@ const activeTheme = computed(() => {
   return themes.find((theme) => theme.slug === pageStore.page?.theme)
 })
 
-const buttonDefaults = computed(() => themeDefaults(activeTheme.value?.default_config).link_button)
 const effectiveDesign = computed(() =>
   resolveThemeConfig(pageStore.page?.theme_config, activeTheme.value?.default_config),
 )
@@ -54,13 +53,13 @@ const gapY = computed({
   set: (value: number) => updateLinkButton('gap_y', value),
 })
 const buttonForm = computed(
-  () => pageStore.page?.theme_config?.link_button?.form ?? buttonDefaults.value.form,
+  () => pageStore.page?.theme_config?.link_button?.form ?? CORE_BUTTON.form,
 )
 const shadowType = computed(
-  () => pageStore.page?.theme_config?.link_button?.shadow_type ?? 'drop_right',
+  () => pageStore.page?.theme_config?.link_button?.shadow_type ?? CORE_BUTTON.shadow_type,
 )
 const buttonType = computed(
-  () => pageStore.page?.theme_config?.link_button?.type ?? buttonDefaults.value.type,
+  () => pageStore.page?.theme_config?.link_button?.type ?? CORE_BUTTON.type,
 )
 const defaultColor = computed(
   () => pageStore.page?.theme_config?.link_button?.default_color ?? null,
@@ -78,9 +77,10 @@ function updateLinkButton<Key extends keyof LinkButtonConfig>(
 ): void {
   const current = { ...pageStore.page?.theme_config?.link_button }
   if (value === true && key in BUTTON_CUSTOM_FIELDS) {
+    // Start from the value shown while off, so the preview does not jump.
     const field = BUTTON_CUSTOM_FIELDS[key as keyof typeof BUTTON_CUSTOM_FIELDS]
     if (current[field] === undefined) {
-      Object.assign(current, { [field]: buttonDefaults.value[field] })
+      Object.assign(current, { [field]: CORE_BUTTON[field] })
     }
   }
   pageStore.patchPage(
@@ -150,7 +150,7 @@ const shadowOptions = computed(() => {
 const buttonSwatchColor = computed(() => {
   if (effectiveButton.value.default_color !== null) return effectiveButton.value.default_color
 
-  const config = { ...activeTheme.value?.default_config, ...pageStore.page?.theme_config }
+  const config = { ...pageStore.page?.theme_config }
   const hasImageBackground =
     (config.background === 'profile_pic' && pageStore.page?.image_url) ||
     (config.background === 'custom' && pageStore.page?.background_url)
@@ -354,7 +354,7 @@ function getSwatchStyle(boxShadow: string, shadow: LinkButtonConfig['shadow_type
             for="color-global-switch"
             class="switch-label"
           >
-            {{ customColor ? t('theme.config_custom') : t('theme.config_standard') }}
+            {{ customColor ? t('theme.config_custom') : t('theme.config_off_accent') }}
           </label>
           <MadlinkSwitch
             v-model="customColor"
@@ -382,7 +382,7 @@ function getSwatchStyle(boxShadow: string, shadow: LinkButtonConfig['shadow_type
             for="text-color-global-switch"
             class="switch-label"
           >
-            {{ customTextColor ? t('theme.config_custom') : t('theme.config_standard') }}
+            {{ customTextColor ? t('theme.config_custom') : t('theme.config_off_accent') }}
           </label>
           <MadlinkSwitch
             v-model="customTextColor"
@@ -414,7 +414,7 @@ function getSwatchStyle(boxShadow: string, shadow: LinkButtonConfig['shadow_type
             for="gap-x-custom-switch"
             class="switch-label"
           >
-            {{ customGapX ? t('theme.config_custom') : t('theme.config_standard') }}
+            {{ customGapX ? t('theme.config_custom') : t('theme.config_off') }}
           </label>
           <MadlinkSwitch
             id="gap-x-custom-switch"
@@ -451,7 +451,7 @@ function getSwatchStyle(boxShadow: string, shadow: LinkButtonConfig['shadow_type
             for="gap-y-custom-switch"
             class="switch-label"
           >
-            {{ customGapY ? t('theme.config_custom') : t('theme.config_standard') }}
+            {{ customGapY ? t('theme.config_custom') : `${CORE_BUTTON.gap_y}px` }}
           </label>
           <MadlinkSwitch
             id="gap-y-custom-switch"
@@ -488,7 +488,7 @@ function getSwatchStyle(boxShadow: string, shadow: LinkButtonConfig['shadow_type
             for="shadow-switch"
             class="switch-label"
           >
-            {{ customShadow ? t('theme.config_custom') : t('theme.config_standard') }}
+            {{ customShadow ? t('theme.config_custom') : t('theme.config_off') }}
           </label>
           <MadlinkSwitch
             id="shadow-switch"
@@ -536,7 +536,7 @@ function getSwatchStyle(boxShadow: string, shadow: LinkButtonConfig['shadow_type
             for="shadow-color-global-switch"
             class="switch-label"
           >
-            {{ customShadowColor ? t('theme.config_custom') : t('theme.config_standard') }}
+            {{ customShadowColor ? t('theme.config_custom') : t('theme.config_off') }}
           </label>
           <MadlinkSwitch
             v-model="customShadowColor"

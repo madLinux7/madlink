@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import { usePageStore } from '@/stores/page'
 import { DialogPortal, DialogOverlay, DialogContent, DialogTitle } from 'reka-ui'
 import DialogCloseButton from '@/components/ui/DialogCloseButton.vue'
+import NewPageThemeDialog from '@/components/nav/NewPageThemeDialog.vue'
 import ErrorToast from '@/components/ui/ErrorToast.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePageDraftStore } from '@/stores/pageDraft'
@@ -44,6 +45,7 @@ watch(
 
 const newPageSlug = ref('')
 const newPageError = ref('')
+const themeDialogOpen = ref(false)
 const deletingSlug = ref<string | null>(null)
 const deleteConfirmText = ref('')
 const deleteError = ref('')
@@ -86,13 +88,19 @@ function startEditSlug(slug: string) {
   editSlugError.value = ''
 }
 
-async function createPage() {
+function chooseTheme() {
   newPageError.value = ''
+  if (!newPageSlug.value.trim()) return
+  themeDialogOpen.value = true
+}
+
+async function createPage(theme: string) {
   const slug = newPageSlug.value.trim()
-  if (!slug) return
+  if (!slug || pageStore.saving) return
 
   try {
-    await pageStore.create(slug)
+    await pageStore.create(slug, theme)
+    themeDialogOpen.value = false
     emit('close')
     newPageSlug.value = ''
     router.push({
@@ -101,6 +109,7 @@ async function createPage() {
       query: { fresh: 'true' },
     })
   } catch (e: unknown) {
+    themeDialogOpen.value = false
     newPageError.value = quotaErrorMessage(e) ?? t('page_switcher.error_create')
   }
 }
@@ -330,8 +339,9 @@ function switchPage(slug: string) {
       >
         <h4 class="create-page-title">{{ t('page_switcher.create_title') }}</h4>
         <form
-          @submit.prevent="createPage"
+          @submit.prevent="chooseTheme"
           class="create-page-form"
+          :data-theme-dialog-open="themeDialogOpen ? '' : undefined"
         >
           <input
             v-model="newPageSlug"
@@ -354,6 +364,11 @@ function switchPage(slug: string) {
         >
           {{ newPageError }}
         </div>
+        <NewPageThemeDialog
+          v-model:open="themeDialogOpen"
+          :busy="pageStore.saving"
+          @select="createPage"
+        />
       </div>
 
       <DialogCloseButton class="dialog-close" />

@@ -43,8 +43,8 @@ export async function getAllPages(): Promise<Page[]> {
   return res.data.data
 }
 
-export async function createPage(slug: string): Promise<Page> {
-  const res = await client.post<ApiEnvelope<Page>>('/pages', { slug })
+export async function createPage(slug: string, theme: string): Promise<Page> {
+  const res = await client.post<ApiEnvelope<Page>>('/pages', { slug, theme })
   return res.data.data
 }
 

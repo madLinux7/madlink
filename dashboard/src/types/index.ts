@@ -184,7 +184,6 @@ export interface ThemeDefaultConfig {
   gradient?: string
   custom_gradient?: string | null
   accent_color?: string | null
-  accent_color_active?: boolean
   avatar?: {
     'border-radius': string
     breakpoints: AvatarBreakpoint[]
@@ -207,12 +206,27 @@ export interface ThemeDefaultConfig {
   qr_code?: 'toggle' | 'always' | 'hide'
 }
 
+/** The theme's standard values as a patch; switches the manifest omits carry only `false`. */
 export interface ThemeResetConfig extends Required<
-  Omit<ThemeConfig, 'font' | 'avatar' | 'link_button' | 'computed_accent_color'>
+  Pick<ThemeConfig, 'background' | 'gradient' | 'custom_gradient' | 'qr_code' | 'accent_color_active'>
 > {
-  font: { custom: boolean; head: FontSelection; body: FontSelection }
+  accent_color?: string
+  font: { custom: boolean; head?: FontSelection; body?: FontSelection }
   avatar: Required<AvatarConfig>
-  link_button: LinkButtonConfig
+  link_button: Partial<LinkButtonConfig> &
+    Required<
+      Pick<
+        LinkButtonConfig,
+        | 'form'
+        | 'type'
+        | 'gap_x_custom'
+        | 'gap_y_custom'
+        | 'shadow_custom'
+        | 'color_custom'
+        | 'text_color_custom'
+        | 'shadow_color_custom'
+      >
+    >
 }
 
 export interface ThemePreset {

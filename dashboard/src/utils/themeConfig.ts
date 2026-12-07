@@ -20,7 +20,7 @@ export const CORE_BUTTON: LinkButtonConfig = {
   gap_x: 0,
   gap_y: 14,
   form: 'rounded',
-  shadow_type: 'drop_right',
+  shadow_type: 'none',
   type: 'filled',
   default_color: null,
   default_text_color: null,
@@ -41,14 +41,12 @@ export function fontSelection(
   return { ...fallback, ...value }
 }
 
-export function themeDefaults(defaults?: ThemeDefaultConfig) {
+/** Values a switched-off control shows: Core values, except the avatar, which follows the theme. */
+export function offValues(defaults?: ThemeDefaultConfig) {
   return {
-    font: {
-      head: fontSelection(defaults?.font?.head, CORE_FONT.head),
-      body: fontSelection(defaults?.font?.body, CORE_FONT.body),
-    },
+    font: { head: { ...CORE_FONT.head }, body: { ...CORE_FONT.body } },
     avatar: { 'border-radius': '50%', breakpoints: [], ...defaults?.avatar },
-    link_button: { ...CORE_BUTTON, ...defaults?.link_button },
+    link_button: { ...CORE_BUTTON },
   }
 }
 
@@ -62,7 +60,7 @@ export function resolveThemeConfig(
   saved: ThemeConfig | null | undefined,
   defaults?: ThemeDefaultConfig,
 ): ResolvedThemeConfig {
-  const base = themeDefaults(defaults)
+  const base = offValues(defaults)
   const font = saved?.font?.custom ? saved.font : undefined
   const avatar = saved?.avatar?.custom ? saved.avatar : undefined
   const button = { ...base.link_button, ...saved?.link_button }
@@ -86,21 +84,26 @@ export function resolveThemeConfig(
   }
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function mergeDeep(
+  target: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged = { ...target }
+  for (const [key, value] of Object.entries(patch)) {
+    merged[key] =
+      isPlainObject(value) && isPlainObject(merged[key]) ? mergeDeep(merged[key], value) : value
+  }
+  return merged
+}
+
+/** Stage the theme's standard values the same way the reset endpoint saves them. */
 export function resetThemeConfig(
   saved: ThemeConfig | null | undefined,
-  template: ThemeResetConfig,
+  standard: ThemeResetConfig,
 ): ThemeConfig {
-  const button = {
-    ...saved?.link_button,
-    form: template.link_button.form,
-    type: template.link_button.type,
-  }
-  for (const flag of Object.keys(BUTTON_CUSTOM_FIELDS)) Object.assign(button, { [flag]: false })
-  return {
-    ...saved,
-    ...template,
-    font: { ...saved?.font, custom: false },
-    avatar: { ...saved?.avatar, custom: false },
-    link_button: button as LinkButtonConfig,
-  }
+  return mergeDeep({ ...saved }, { ...standard }) as ThemeConfig
 }

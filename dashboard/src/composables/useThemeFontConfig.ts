@@ -2,7 +2,7 @@ import { computed, type ComputedRef, type WritableComputedRef } from 'vue'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import { useThemeStore } from '@/stores/theme'
 import { THEME_FONTS, type ThemeFontCategory, type ThemeFontKey } from '@/utils/fonts'
-import { themeDefaults, fontSelection } from '@/utils/themeConfig'
+import { offValues, fontSelection } from '@/utils/themeConfig'
 import type { FontSelection } from '@/types'
 
 export interface ThemeFontOption {
@@ -49,10 +49,10 @@ export function useThemeFontConfig(): ThemeFontSelection {
     { label: 'Mono', options: fontOptions.filter((font) => font.category === 'mono') },
   ]
 
-  const activeThemeDefaults = computed(() => {
+  const fontOffValues = computed(() => {
     const themeList = Array.isArray(themeStore.themes) ? themeStore.themes : []
     const activeTheme = themeList.find((theme) => theme?.slug === pageStore.page?.theme)
-    return themeDefaults(activeTheme?.default_config).font
+    return offValues(activeTheme?.default_config).font
   })
 
   const currentSelection = fontSelection
@@ -61,7 +61,7 @@ export function useThemeFontConfig(): ThemeFontSelection {
     update: Partial<{ custom: boolean; head: FontSelection; body: FontSelection }>,
   ): void {
     const current = pageStore.page?.theme_config?.font ?? {}
-    const defaults = activeThemeDefaults.value
+    const defaults = fontOffValues.value
 
     pageStore.patchPage(
       {
@@ -90,14 +90,14 @@ export function useThemeFontConfig(): ThemeFontSelection {
 
   const headFont = computed({
     get: () =>
-      currentSelection(pageStore.page?.theme_config?.font?.head, activeThemeDefaults.value.head)
+      currentSelection(pageStore.page?.theme_config?.font?.head, fontOffValues.value.head)
         .family,
     set: (value: string) => {
       updateFontConfig({
         head: {
           ...currentSelection(
             pageStore.page?.theme_config?.font?.head,
-            activeThemeDefaults.value.head,
+            fontOffValues.value.head,
           ),
           family: value,
         },
@@ -107,14 +107,14 @@ export function useThemeFontConfig(): ThemeFontSelection {
 
   const bodyFont = computed({
     get: () =>
-      currentSelection(pageStore.page?.theme_config?.font?.body, activeThemeDefaults.value.body)
+      currentSelection(pageStore.page?.theme_config?.font?.body, fontOffValues.value.body)
         .family,
     set: (value: string) => {
       updateFontConfig({
         body: {
           ...currentSelection(
             pageStore.page?.theme_config?.font?.body,
-            activeThemeDefaults.value.body,
+            fontOffValues.value.body,
           ),
           family: value,
         },
@@ -124,14 +124,14 @@ export function useThemeFontConfig(): ThemeFontSelection {
 
   const headWeight = computed({
     get: () =>
-      currentSelection(pageStore.page?.theme_config?.font?.head, activeThemeDefaults.value.head)
+      currentSelection(pageStore.page?.theme_config?.font?.head, fontOffValues.value.head)
         .weight,
     set: (weight: number) => {
       updateFontConfig({
         head: {
           ...currentSelection(
             pageStore.page?.theme_config?.font?.head,
-            activeThemeDefaults.value.head,
+            fontOffValues.value.head,
           ),
           weight,
         },
@@ -141,14 +141,14 @@ export function useThemeFontConfig(): ThemeFontSelection {
 
   const bodyWeight = computed({
     get: () =>
-      currentSelection(pageStore.page?.theme_config?.font?.body, activeThemeDefaults.value.body)
+      currentSelection(pageStore.page?.theme_config?.font?.body, fontOffValues.value.body)
         .weight,
     set: (weight: number) => {
       updateFontConfig({
         body: {
           ...currentSelection(
             pageStore.page?.theme_config?.font?.body,
-            activeThemeDefaults.value.body,
+            fontOffValues.value.body,
           ),
           weight,
         },

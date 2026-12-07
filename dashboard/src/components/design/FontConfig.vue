@@ -37,7 +37,7 @@ const isCustomFonts = computed(() => useCustomFonts.value)
         for="font-defaults-switch"
         class="switch-label"
       >
-        {{ useCustomFonts ? t('theme.config_custom') : t('theme.config_standard') }}
+        {{ useCustomFonts ? t('theme.config_custom') : 'Geist' }}
       </label>
       <MadlinkSwitch
         id="font-defaults-switch"

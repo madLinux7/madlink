@@ -38,10 +38,10 @@ export const usePageStore = defineStore('page', () => {
     }
   }
 
-  async function create(slug: string): Promise<Page> {
+  async function create(slug: string, theme: string): Promise<Page> {
     saving.value = true
     try {
-      const newPage = await pageApi.createPage(slug)
+      const newPage = await pageApi.createPage(slug, theme)
       pages.value.push(newPage)
       return newPage
     } finally {
