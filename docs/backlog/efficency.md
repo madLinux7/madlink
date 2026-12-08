@@ -1,6 +1,8 @@
 # Backlog: Efficiency
 
-Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `PLANS/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`.
+Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `docs/plans/archive/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`, which predates the squashed history and exists only on the `forgejo` remote.
+
+IDs such as S07 or L09 refer to `docs/plans/archive/CHECKLIST__BEFORE_RELEASE.md`. File and line references were last checked on 2026-12-08.
 
 ## B03 — Every public page view holds an instance-wide exclusive lock
 
@@ -25,5 +27,5 @@ An author prepares such a page; after that, one anonymous caller is enough. A fe
 
 **Open before implementation**
 
-- Load measurement on the production image. KTD4 in the planning for step 17 requires a measurement of the wait times; no result is documented.
-- The fixing plan for step 20 (`PLANS/step_20_fix.md`) changes `CssSanitizer`. If sanitized CSS is later stored on save, the stored data must be sanitized again after every tightening of the sanitizer.
+- Load measurement on the production image. KTD4 in the planning for step 17 (same file) requires a measurement of the wait times; no result is documented.
+- The step 20 fixes changed `CssSanitizer` (B01). If sanitized CSS is later stored on save, the stored data must be sanitized again after every tightening of the sanitizer.

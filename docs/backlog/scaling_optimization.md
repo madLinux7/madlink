@@ -1,6 +1,8 @@
 # Backlog: Scaling
 
-Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `PLANS/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`.
+Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `docs/plans/archive/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`, which predates the squashed history and exists only on the `forgejo` remote.
+
+IDs such as S07 or L09 refer to `docs/plans/archive/CHECKLIST__BEFORE_RELEASE.md`. File and line references were last checked on 2026-12-08.
 
 ## B04 — Public statistics endpoints can be written to without limit
 
@@ -8,7 +10,7 @@ Deferred items from the security and privacy review of 2026-12-01 (step 20). The
 
 **Facts**
 
-- `GET /{slug}`, `GET /go/{link}`, `POST /go/{link}` and `POST /analytics/{page}/eu-attribute` have no rate limit (`routes/public.php:18-23`, `:62`). Every request writes a row.
+- `GET /{slug}`, `GET /go/{link}`, `POST /go/{link}` and `POST /analytics/{page}/eu-attribute` have no rate limit (`routes/public.php:27-32`, `:70`). Every request writes a row.
 - The five UTM fields (up to 255 bytes each, `PageViewEuAttributionService::utmValues`) and the host from the `Referer` header can be chosen freely and are also dimensions of the daily aggregation (`app/Console/Commands/analytics/AggregateAnalytics.php:58-64`).
 - Every new combination produces its own aggregate row, which stays for 400 days.
 

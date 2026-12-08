@@ -1,6 +1,8 @@
 # Backlog: Security
 
-Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `PLANS/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`.
+Deferred items from the security and privacy review of 2026-12-01 (step 20). The complete findings are in `docs/plans/archive/v0.1-release.md`, section "Schritt 20 — Befunde". Reviewed revision: `ba67975`, which predates the squashed history and exists only on the `forgejo` remote.
+
+IDs such as S07 or L09 refer to `docs/plans/archive/CHECKLIST__BEFORE_RELEASE.md`. File and line references were last checked on 2026-12-08.
 
 Severity ratings apply only to confirmed findings. "Validation pending" means: the source code proves the path, but a decisive fact lies outside the repository.
 
@@ -18,7 +20,7 @@ Severity ratings apply only to confirmed findings. "Validation pending" means: t
 
 - `InvitationService::assertAddressAvailable` answers distinguishably with "already registered" and "already has a pending invitation" (`app/Services/InvitationService.php:249-262`).
 - Consequence: An owner learns whether an address is registered or invited anywhere on the instance. Their pending invitation blocks the address for seven days for all other accounts and can be extended by sending it again; the superadmin can revoke it.
-- Related: The fixing plan for step 20 closes the same disclosure at login (B11). After that, the invitation remains the only way to check an address; it requires an owner account.
+- Related: The step 20 fixes closed the same disclosure at login (B11). The invitation remains the only way to check an address; it requires an owner account.
 
 ## B18 — Dashboard cookies and dashboard browser storage are not described anywhere
 
@@ -46,13 +48,13 @@ Severity ratings apply only to confirmed findings. "Validation pending" means: t
 - Reachable through `POST /links/scrape` with write permission for links, for `linktr.ee` and `beacons.ai` addresses.
 - Open: whether the container permits the Chromium sandbox.
 - Chromium is in the image only when it was built with `FEATURE_SCRAPER=true`. Without the switch the browser is missing and `POST /links/scrape` answers with 404.
-- In addition, `LinkImportController::scrape` returns the raw exception message to the client (`app/Http/Controllers/Api/V1/LinkImportController.php:34`).
+- In addition, `LinkImportController::scrape` returns the raw exception message to the client (`app/Http/Controllers/Api/V1/LinkImportController.php:45`).
 
 ## B21 — Uploads have no upper limit for image dimensions
 
 **Severity:** validation pending (S03, S07). **Status:** deferred on 2026-12-01.
 
-- `MediaValidationService` only checks that width and height are at least 1 (`app/Services/MediaValidationService.php:31-38`).
-- A heavily compressed PNG with extreme dimensions keeps image processing busy until the timeout of 60 s per request; the upload routes have no rate limit.
+- `MediaValidationService` only checks that width and height are at least 1 (`app/Services/MediaValidationService.php:31-39`).
+- A heavily compressed PNG with extreme dimensions keeps image processing busy until the timeout of 60 s per request; the direct upload routes have no rate limit (`routes/api.php:160`, `:169`, `:171`, `:188`); only the favicon and remote-import routes are throttled.
 - Open: measurement of the actual memory and time required.
 - Approach: upper limit for width, height and pixel count before decoding.
