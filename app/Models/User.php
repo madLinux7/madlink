@@ -27,6 +27,8 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use LogicException;
+use Override;
+use SensitiveParameter;
 
 #[Fillable([
     'name',
@@ -69,19 +71,19 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         return Attribute::make(set: fn (string $value): string => EmailAddress::normalize($value));
     }
 
-    #[\Override]
-    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    #[Override]
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
     {
         $this->notify(new PasswordRecoveryNotification($token)->locale($this->preferredLocale()));
     }
 
-    #[\Override]
+    #[Override]
     public function preferredLocale(): string
     {
-        return in_array($this->locale, ['de', 'en'], true) ? $this->locale : 'en';
+        return \in_array($this->locale, ['de', 'en'], true) ? $this->locale : 'en';
     }
 
-    #[\Override]
+    #[Override]
     protected static function booted(): void
     {
         static::saving(function (User $user): void {
@@ -132,7 +134,7 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         });
     }
 
-    #[\Override]
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -153,7 +155,7 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 
     public function isAccountOwner(): bool
     {
-        return in_array($this->role, [AccountRole::Superadmin, AccountRole::Owner], true);
+        return \in_array($this->role, [AccountRole::Superadmin, AccountRole::Owner], true);
     }
 
     public function canInstallThemes(): bool
@@ -283,6 +285,20 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
     {
         return [
             'edit' => $this->isSuperadmin() || ($this->globalPermissions?->infrastructure_edit ?? false),
+        ];
+    }
+
+    /**
+     * Assigning instance-wide legal texts also lets a user change them, so it
+     * holds only together with the right to edit legal texts.
+     *
+     * @return array{edit: bool}
+     */
+    public function effectiveGlobalInstanceWideLegalsCapabilities(): array
+    {
+        return [
+            'edit' => $this->isSuperadmin()
+                || (($this->globalPermissions?->instance_wide_legals_edit ?? false) && $this->effectiveGlobalLegalCapabilities()['edit']),
         ];
     }
 

@@ -25,6 +25,7 @@ class AccountPermissionsUpdateRequest extends FormRequest
     {
         return [
             ...array_fill_keys(array_filter(array_keys($this->all()), static fn (string $key): bool => str_starts_with($key, 'infrastructure_') && $key !== 'infrastructure_edit'), ['missing']),
+            ...array_fill_keys(array_filter(array_keys($this->all()), static fn (string $key): bool => str_starts_with($key, 'instance_wide_legals_')), ['missing']),
             'role' => ['missing'],
             'account_owner_id' => ['missing'],
             'account_version' => ['required', 'integer', 'min:1'],
@@ -39,6 +40,8 @@ class AccountPermissionsUpdateRequest extends FormRequest
 
             'infrastructure' => $this->user()?->isSuperadmin() ? ['sometimes', 'array:edit'] : ['missing'],
             'infrastructure.edit' => ['sometimes', 'required', 'boolean'],
+            'instance_wide_legals' => $this->user()?->isSuperadmin() ? ['sometimes', 'array:edit'] : ['missing'],
+            'instance_wide_legals.edit' => ['sometimes', 'required', 'boolean'],
             'legal' => ['required', 'array:create,edit,delete'],
             'legal.create' => ['required', 'boolean'],
             'legal.edit' => ['required', 'boolean'],

@@ -100,7 +100,9 @@ What this does not cover:
 
 - **The dashboard uses cookies.** It is a signed-in area with a session cookie
   and a CSRF cookie. It keeps display preferences in localStorage, and sign-in
-  rate limiting works with a keyed hash of the client address.
+  rate limiting works with a keyed hash of the client address. A generated
+  privacy policy assigned to the instance describes this processing at
+  `/data-privacy`, and the sign-in pages link to it.
 - **Consent mode stores a choice.** With the optional strict EU mode, a public
   page asks before it processes UTM parameters and keeps the answer in the
   visitor's localStorage.

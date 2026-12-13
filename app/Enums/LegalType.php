@@ -80,11 +80,24 @@ enum LegalType: string
         };
     }
 
+    /**
+     * Every public path of every type, canonical and German.
+     *
+     * @return list<string>
+     */
+    public static function publicPaths(): array
+    {
+        return array_merge(...array_map(
+            fn (self $type): array => [$type->canonicalPath(), $type->germanPath()],
+            self::cases(),
+        ));
+    }
+
     public static function fromPublicPath(string $path): ?self
     {
         return array_find(
             self::cases(),
-            fn ($type) => in_array(
+            fn ($type) => \in_array(
                 $path,
                 [$type->canonicalPath(), $type->germanPath()],
                 true,

@@ -11,6 +11,7 @@ import DashboardBrand from '@/components/ui/DashboardBrand.vue'
 import AppearanceMenu from '@/components/ui/AppearanceMenu.vue'
 import SuccessToast from '@/components/ui/SuccessToast.vue'
 import ErrorToast from '@/components/ui/ErrorToast.vue'
+import InstanceLegalLinks from '@/components/legal/InstanceLegalLinks.vue'
 const { t, locale } = useI18n()
 const auth = useAuthStore()
 const router = useRouter()
@@ -64,88 +65,91 @@ function finish() {
 <template>
   <main class="invitation-page">
     <div class="appearance"><AppearanceMenu /></div>
-    <div class="card invitation-card">
-      <DashboardBrand variant="lockup" />
-      <Transition
-        name="collapse"
-        mode="out-in"
-      >
-        <section
-          v-if="accepted"
-          key="security"
-          class="invitation-step"
+    <div class="invitation-column">
+      <div class="card invitation-card">
+        <DashboardBrand variant="lockup" />
+        <Transition
+          name="collapse"
+          mode="out-in"
         >
-          <h1>{{ t('invitations.security_title') }}</h1>
-          <p>{{ t('invitations.security_help') }}</p>
-          <p class="section-desc">{{ t('invitations.resume') }}</p>
-          <SecurityEnrollment />
-          <div class="finish-actions">
+          <section
+            v-if="accepted"
+            key="security"
+            class="invitation-step"
+          >
+            <h1>{{ t('invitations.security_title') }}</h1>
+            <p>{{ t('invitations.security_help') }}</p>
+            <p class="section-desc">{{ t('invitations.resume') }}</p>
+            <SecurityEnrollment />
+            <div class="finish-actions">
+              <button
+                class="btn btn-primary"
+                @click="finish"
+              >
+                {{ t('invitations.continue_to_account') }}
+              </button>
+            </div>
+          </section>
+          <section
+            v-else-if="invalid"
+            key="invalid"
+          >
+            <p role="alert">{{ t('invitations.invalid') }}</p>
+            <RouterLink to="/login">{{ t('invitations.resume') }}</RouterLink>
+          </section>
+          <section
+            v-else-if="auth.authenticated"
+            key="logout"
+          >
+            <p>{{ t('invitations.sign_out') }}</p>
             <button
               class="btn btn-primary"
-              @click="finish"
+              :disabled="busy"
+              @click="logout"
             >
-              {{ t('invitations.continue_to_account') }}
+              {{ t('invitations.logout') }}
             </button>
-          </div>
-        </section>
-        <section
-          v-else-if="invalid"
-          key="invalid"
-        >
-          <p role="alert">{{ t('invitations.invalid') }}</p>
-          <RouterLink to="/login">{{ t('invitations.resume') }}</RouterLink>
-        </section>
-        <section
-          v-else-if="auth.authenticated"
-          key="logout"
-        >
-          <p>{{ t('invitations.sign_out') }}</p>
-          <button
-            class="btn btn-primary"
-            :disabled="busy"
-            @click="logout"
+          </section>
+          <form
+            v-else-if="invitation"
+            key="accept"
+            class="invitation-step"
+            @submit.prevent="accept"
           >
-            {{ t('invitations.logout') }}
-          </button>
-        </section>
-        <form
-          v-else-if="invitation"
-          key="accept"
-          class="invitation-step"
-          @submit.prevent="accept"
-        >
-          <h1>{{ t('invitations.accept') }}</h1>
-          <p>{{ t(`accounts.roles.${invitation.role}`) }}</p>
-          <label
-            for="invited-email"
-            class="madlink-dense-label"
-            >{{ t('setup.email') }}</label
-          ><input
-            id="invited-email"
-            :value="invitation.email"
-            type="email"
-            readonly
-          />
-          <IdentityPasswordFields
-            prefix="invitation"
-            v-model:name="name"
-            v-model:password="password"
-            v-model:password-confirmation="confirmation"
-          />
-          <button
-            class="btn btn-primary"
-            :disabled="busy"
+            <h1>{{ t('invitations.accept') }}</h1>
+            <p>{{ t(`accounts.roles.${invitation.role}`) }}</p>
+            <label
+              for="invited-email"
+              class="madlink-dense-label"
+              >{{ t('setup.email') }}</label
+            ><input
+              id="invited-email"
+              :value="invitation.email"
+              type="email"
+              readonly
+            />
+            <IdentityPasswordFields
+              prefix="invitation"
+              v-model:name="name"
+              v-model:password="password"
+              v-model:password-confirmation="confirmation"
+            />
+            <button
+              class="btn btn-primary"
+              :disabled="busy"
+            >
+              {{ t('invitations.accept') }}
+            </button>
+          </form>
+          <p
+            v-else
+            key="loading"
           >
-            {{ t('invitations.accept') }}
-          </button>
-        </form>
-        <p
-          v-else
-          key="loading"
-        >
-          {{ t('common.loading') }}
-        </p>
-      </Transition>
+            {{ t('common.loading') }}
+          </p>
+        </Transition>
+      </div>
+      <InstanceLegalLinks />
     </div>
     <SuccessToast
       v-model:open="successToastOpen"
@@ -167,9 +171,12 @@ function finish() {
   top: 18px;
   right: 18px;
 }
-.invitation-card {
+.invitation-column {
+  position: relative;
   width: min(800px, 100%);
   margin: auto;
+}
+.invitation-card {
   padding: 24px;
   display: grid;
   gap: 20px;

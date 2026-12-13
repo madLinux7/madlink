@@ -144,8 +144,9 @@ readonly class LegalService
     /**
      * Render the privacy-policy Blade template using the provided config + lang.
      * Returns HTML suitable for preview display or for content_html caching.
+     * The instance variant describes the account and dashboard instead of the page statistics; it is never stored.
      */
-    public function renderPrivacyPreview(array $privacyConfig, string $lang, ?Legal $legal = null, ?Page $page = null, ?LegalInfrastructureSnapshot $snapshot = null): string
+    public function renderPrivacyPreview(array $privacyConfig, string $lang, ?Legal $legal = null, ?Page $page = null, ?LegalInfrastructureSnapshot $snapshot = null, bool $instance = false): string
     {
         $template = $lang === 'de' ? 'legal.privacy-template-de' : 'legal.privacy-template-en';
 
@@ -169,6 +170,7 @@ readonly class LegalService
             'centralManagementEnabled' => $snapshot->enabled,
             'infrastructureRevision' => $snapshot->revision,
             'page' => $page,
+            'instance' => $instance,
             'forwardUtms' => $page?->forward_utms ?? false,
             'strictEuCompliance' => DB::table('global_settings')->where('key', 'strict_eu_compliance_mode')->value('value') === 'true',
         ])->render();
@@ -232,7 +234,7 @@ readonly class LegalService
         }
     }
 
-    public function resolvedContent(Legal $legal, string $locale = 'en', ?Page $page = null, ?LegalInfrastructureSnapshot $snapshot = null): ?string
+    public function resolvedContent(Legal $legal, string $locale = 'en', ?Page $page = null, ?LegalInfrastructureSnapshot $snapshot = null, bool $instance = false): ?string
     {
         if ($legal->is_external || $legal->type !== LegalType::PrivacyPolicy || $legal->privacy_config === null) {
             return $legal->content_html;
@@ -260,8 +262,8 @@ readonly class LegalService
                 }, 5);
             }
         }
-        if ($page !== null) {
-            return $this->renderPrivacyPreview($legal->privacy_config, $locale, $legal, $page, $snapshot);
+        if ($page !== null || $instance) {
+            return $this->renderPrivacyPreview($legal->privacy_config, $locale, $legal, $page, $snapshot, $instance);
         }
 
         return $locale === 'de' ? $legal->content_html : $legal->content_html_en;

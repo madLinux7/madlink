@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Page;
 use App\Models\User;
+use Override;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,7 +18,7 @@ class PageUpdateValidationTest extends TestCase
 
     private Page $page;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -333,4 +334,20 @@ class PageUpdateValidationTest extends TestCase
         $this->assertSame(['family' => 'habibi', 'weight' => 300], $this->page->theme_config['font']['body']);
     }
 
+    public function test_legal_paths_are_reserved_for_creation_and_renaming_in_any_spelling(): void
+    {
+        $this->actingAs($this->user);
+        foreach (['imprint', 'Impressum', 'data-privacy', 'DATENSCHUTZ', 'tos', 'agb', 'cancellation-policy', 'widerruf'] as $slug) {
+            $this->postJson('/api/v1/pages', ['slug' => $slug])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('slug');
+            $this->postJson('/api/v1/pages', ['slug' => $slug], ['Precognition' => 'true', 'Precognition-Validate-Only' => 'slug'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('slug');
+            $this->putJson("/api/v1/pages/{$this->page->slug}", ['slug' => $slug])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('slug');
+        }
+        $this->assertDatabaseHas('pages', ['id' => $this->page->id, 'slug' => 'test-page']);
+    }
 }

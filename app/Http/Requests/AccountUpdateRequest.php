@@ -9,6 +9,7 @@ use App\Services\EmailAddress;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Override;
 
 class AccountUpdateRequest extends FormRequest
 {
@@ -17,10 +18,10 @@ class AccountUpdateRequest extends FormRequest
         return $this->user()?->can('update', $this->route('account')) ?? false;
     }
 
-    #[\Override]
+    #[Override]
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('email'))) {
+        if (\is_string($this->input('email'))) {
             $this->merge(['email' => EmailAddress::normalize($this->input('email'))]);
         }
     }
@@ -33,6 +34,8 @@ class AccountUpdateRequest extends FormRequest
         return [
             ...array_fill_keys(array_filter(array_keys($this->all()), static fn (string $key): bool => str_starts_with($key, 'infrastructure_') && $key !== 'infrastructure_edit'), ['missing']),
             'infrastructure' => ['missing'],
+            ...array_fill_keys(array_filter(array_keys($this->all()), static fn (string $key): bool => str_starts_with($key, 'instance_wide_legals_')), ['missing']),
+            'instance_wide_legals' => ['missing'],
             'themes' => ['missing'],
             'infrastructure_edit' => ['missing'],
             'theme_install' => ['missing'],

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\LegalType;
 use App\Http\Controllers\Api\V1\AboutAndLicenseController;
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AccountMediaController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\GlobalSettingsController;
+use App\Http\Controllers\Api\V1\InstanceLegalController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalController;
 use App\Http\Controllers\Api\V1\LegalInfrastructureController;
@@ -40,6 +42,7 @@ use App\Http\Middleware\LockOwnershipContext;
 use App\Http\Middleware\LockUserSecurity;
 use App\Http\Middleware\RecoveryEnrollmentContext;
 use App\Http\Middleware\RequireStatefulSession;
+use App\Services\InstanceLegalService;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +59,7 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
     Route::post('/invitations/accept', [InvitationController::class, 'accept'])->middleware([RequireStatefulSession::class, 'throttle:10,1']);
 
     Route::get('/auth/features', [GlobalSettingsController::class, 'features']);
+    Route::get('/instance-legals', [InstanceLegalController::class, 'index']);
 
     Route::middleware([RequireStatefulSession::class, 'throttle:password-recovery'])->group(function (): void {
         Route::post('/auth/forgot-password', [PasswordRecoveryController::class, 'forgot']);
@@ -230,5 +234,7 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
         Route::get('/legals/{legal}', [LegalController::class, 'show']);
         Route::put('/legals/{legal}', [LegalController::class, 'update']);
         Route::delete('/legals/{legal}', [LegalController::class, 'destroy']);
+        Route::put('/instance-legals/{type}', [InstanceLegalController::class, 'update'])
+            ->whereIn('type', array_map(fn (LegalType $type): string => $type->value, InstanceLegalService::TYPES));
     });
 });

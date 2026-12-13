@@ -61,6 +61,21 @@ export const useLegalStore = defineStore('legal', () => {
     }
   }
 
+  /** Copies flag and permissions onto the held documents so open editors keep unsaved input. */
+  function applyInstanceAssignment(updated: Legal[]): void {
+    for (const source of updated) {
+      for (const legal of [
+        ...legals.value,
+        activeLegal.value,
+        ...Object.values(pageAssignment.value ?? {}),
+      ]) {
+        if (legal?.id !== source.id) continue
+        legal.instance_wide = source.instance_wide
+        legal.permissions = { ...source.permissions }
+      }
+    }
+  }
+
   async function create(data: Partial<Legal>): Promise<Legal> {
     saving.value = true
     try {
@@ -180,6 +195,7 @@ export const useLegalStore = defineStore('legal', () => {
     isCreating,
     legalsByType,
     confirmInfrastructureReview,
+    applyInstanceAssignment,
     fetchAll,
     fetchPageAssignment,
     fetchPageOptions,

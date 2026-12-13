@@ -172,4 +172,30 @@ final class DashboardHostingTest extends TestCase
         $this->assertSame(self::DASHBOARD_ORIGIN.'/invitation?token=invitation-token', $invite->actionUrl);
         $this->assertSame(self::DASHBOARD_ORIGIN.'/reset-password?token=reset-token&email=recipient%40example.com', $reset->actionUrl);
     }
+
+    public function test_instance_legal_addresses_point_to_the_public_host(): void
+    {
+        $imprint = Legal::create(['name' => 'Imprint', 'type' => LegalType::Imprint, 'company' => 'Company', 'address' => 'Street 1', 'email' => 'imprint@example.com']);
+        $imprint->forceFill(['instance_wide' => true])->save();
+
+        $this->getJson(self::DASHBOARD_ORIGIN.'/api/v1/instance-legals')
+            ->assertOk()
+            ->assertJsonPath('data.imprint', self::PUBLIC_ORIGIN.'/imprint')
+            ->assertJsonPath('data.privacy_policy', null);
+    }
+
+    public function test_instance_legal_pages_live_on_the_public_host_and_legal_paths_stay_reserved(): void
+    {
+        $imprint = Legal::create(['name' => 'Imprint', 'type' => LegalType::Imprint, 'company' => 'Company', 'address' => 'Street 1', 'email' => 'imprint@example.com']);
+        $imprint->forceFill(['instance_wide' => true])->save();
+
+        $this->get(self::PUBLIC_ORIGIN.'/imprint')->assertOk()->assertHeaderMissing('Set-Cookie')->assertSeeText('Company');
+        $this->get(self::PUBLIC_ORIGIN.'/impressum')->assertRedirect(self::PUBLIC_ORIGIN.'/imprint')->assertHeaderMissing('Set-Cookie');
+        $this->get(self::DASHBOARD_ORIGIN.'/imprint')->assertDontSeeText('Company');
+
+        $this->actingAs(User::factory()->superadmin()->create())
+            ->postJson(self::DASHBOARD_ORIGIN.'/api/v1/pages', ['slug' => 'Impressum'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('slug');
+    }
 }

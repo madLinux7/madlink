@@ -24,9 +24,11 @@ final class SecurityHeadersTest extends TestCase
     public function test_public_page_legal_page_and_public_404_forbid_foreign_origins_and_framing_without_cookies(): void
     {
         $page = Page::factory()->create(['slug' => 'alice', 'is_published' => true]);
-        $page->legals()->attach(Legal::create(['type' => LegalType::Imprint, 'company' => 'Test GmbH']));
+        $imprint = Legal::create(['type' => LegalType::Imprint, 'company' => 'Test GmbH']);
+        $page->legals()->attach($imprint);
+        $imprint->forceFill(['instance_wide' => true])->save();
 
-        foreach (['/alice' => 200, '/alice/imprint' => 200, '/missing-page' => 404] as $path => $status) {
+        foreach (['/alice' => 200, '/alice/imprint' => 200, '/imprint' => 200, '/agb' => 404, '/missing-page' => 404] as $path => $status) {
             $response = $this->get($path)->assertStatus($status)->assertHeaderMissing('Set-Cookie');
             $policy = $this->policy($response);
 

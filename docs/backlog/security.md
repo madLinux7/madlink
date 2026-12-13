@@ -22,15 +22,6 @@ Severity ratings apply only to confirmed findings. "Validation pending" means: t
 - Consequence: An owner learns whether an address is registered or invited anywhere on the instance. Their pending invitation blocks the address for seven days for all other accounts and can be extended by sending it again; the superadmin can revoke it.
 - Related: The step 20 fixes closed the same disclosure at login (B11). The invitation remains the only way to check an address; it requires an owner account.
 
-## B18 — Dashboard cookies and dashboard browser storage are not described anywhere
-
-**Severity:** open product decision (L09). **Status:** deferred on 2026-12-01; not relevant at first for self-hosted operation.
-
-- The generated privacy policy explicitly applies only to the public page.
-- The dashboard sets the cookies `madlink-session` and `XSRF-TOKEN` when `/dashboard/login` is opened, and stores preview mode, preview device and appearance in localStorage (`dashboard/src/components/layout/GlobalLayout.vue:53-112`, `dashboard/src/composables/useAppearance.ts:25-70`).
-- L09 requires a correct description of the dashboard session and CSRF. Where this description should live is open (related: L01, L10, step 22).
-- Becomes relevant as soon as an instance offers accounts to third parties.
-
 ## B19 — Login limits do not count atomically on the file cache
 
 **Severity:** validation pending (S02). **Status:** deferred on 2026-12-01.

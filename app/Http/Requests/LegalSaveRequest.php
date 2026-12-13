@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use App\Enums\LegalType;
 use App\Models\Legal;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -27,7 +28,9 @@ class LegalSaveRequest extends FormRequest
 
         return [
             // Type: required on create, immutable thereafter.
-            'type' => [$isUpdate ? 'sometimes' : 'required', Rule::enum(LegalType::class)],
+            'type' => $isUpdate
+                ? ['sometimes', Rule::in([$this->route('legal')?->type->value])]
+                : ['required', Rule::enum(LegalType::class)],
 
             'name' => ['required', 'string', 'max:255'],
 
@@ -146,10 +149,10 @@ class LegalSaveRequest extends FormRequest
     /**
      * Custom validation closure that limits the number of newlines in a field.
      */
-    private static function maxLinesRule(int $max): \Closure
+    private static function maxLinesRule(int $max): Closure
     {
-        return function (string $attribute, mixed $value, \Closure $fail) use ($max) {
-            if (is_string($value) && substr_count($value, "\n") >= $max) {
+        return function (string $attribute, mixed $value, Closure $fail) use ($max) {
+            if (\is_string($value) && substr_count($value, "\n") >= $max) {
                 $fail("The {$attribute} must not exceed {$max} lines.");
             }
         };

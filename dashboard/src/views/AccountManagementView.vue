@@ -80,6 +80,7 @@ const createForm = ref(emptyCreateForm())
 const permissionsDraft = ref<Omit<AccountPermissionsPayload, 'account_version'>>({
   legal: { create: false, edit: false, delete: false },
   infrastructure: { edit: false },
+  instance_wide_legals: { edit: false },
   themes: { install: false, uninstall: false },
   page_access: [],
 })
@@ -105,6 +106,14 @@ const legalPermissionRows = computed(() => [
 const globalPermissionRows = computed(() => [
   ...legalPermissionRows.value,
   { key: 'infrastructure', label: t('infrastructure.permission_label') },
+  {
+    key: 'instance_wide_legals',
+    label: t('accounts.instance_wide_legals_permissions'),
+    disabled: !permissionsDraft.value.legal.edit,
+    disabledReason: permissionsDraft.value.legal.edit
+      ? null
+      : t('accounts.instance_wide_legals_requires_legal_edit'),
+  },
   ...(selected.value?.role === 'owner'
     ? [{ key: 'themes', label: t('accounts.theme_permissions') }]
     : []),
@@ -174,6 +183,8 @@ function updateCreatePermission(key: string, checked: CheckboxCheckedState): voi
 function selectedPermissionIsChecked(row: string, key: string): boolean {
   if (row === 'infrastructure')
     return key === 'edit' && (permissionsDraft.value.infrastructure?.edit ?? false)
+  if (row === 'instance_wide_legals')
+    return key === 'edit' && (permissionsDraft.value.instance_wide_legals?.edit ?? false)
   if (row === 'themes')
     return key === 'create'
       ? (permissionsDraft.value.themes?.install ?? false)
@@ -189,6 +200,14 @@ function updateSelectedPermission(row: string, key: string, checked: CheckboxChe
     syncAccountActiveWithPermissions()
     return
   }
+  if (
+    row === 'instance_wide_legals' &&
+    key === 'edit' &&
+    permissionsDraft.value.instance_wide_legals
+  ) {
+    permissionsDraft.value.instance_wide_legals.edit = checked === true
+    return
+  }
   if (row === 'themes' && permissionsDraft.value.themes) {
     if (key === 'create') permissionsDraft.value.themes.install = checked === true
     if (key === 'delete') permissionsDraft.value.themes.uninstall = checked === true
@@ -202,6 +221,8 @@ function updateSelectedPermission(row: string, key: string, checked: CheckboxChe
     if (!enabled) {
       permissionsDraft.value.legal.create = false
       permissionsDraft.value.legal.delete = false
+      if (permissionsDraft.value.instance_wide_legals)
+        permissionsDraft.value.instance_wide_legals.edit = false
     }
     syncAccountActiveWithPermissions()
     return
@@ -255,6 +276,9 @@ function resetPermissionsDraft(account: AccountRecord | null): void {
       ...(account?.global_infrastructure_capabilities ?? {
         edit: false,
       }),
+    },
+    instance_wide_legals: {
+      edit: account?.global_instance_wide_legals_capabilities.edit ?? false,
     },
     ...(account?.role === 'owner'
       ? {
@@ -845,23 +869,29 @@ onMounted(() => load(true))
                 :columns="legalPermissionColumns"
                 :rows="globalPermissionRows"
               >
-                <template #cell="{ row, column, disabled }">
-                  <CheckboxRoot
+                <template #cell="{ row, column, disabled, disabledReason }">
+                  <DisabledReasonTooltip
                     v-if="
                       (row.key !== 'themes' || column.key !== 'edit') &&
-                      (row.key !== 'infrastructure' || column.key === 'edit')
+                      ((row.key !== 'infrastructure' && row.key !== 'instance_wide_legals') ||
+                        column.key === 'edit')
                     "
-                    :id="`account-${row.key}-${column.key}`"
-                    class="permission-checkbox"
-                    :model-value="selectedPermissionIsChecked(row.key, column.key)"
-                    :disabled="disabled"
-                    :aria-label="`${row.label}: ${column.label}`"
-                    @update:model-value="updateSelectedPermission(row.key, column.key, $event)"
+                    :reason="disabledReason"
+                    reason-as-description
                   >
-                    <CheckboxIndicator class="permission-checkbox__indicator"
-                      ><PhCheck :size="14"
-                    /></CheckboxIndicator>
-                  </CheckboxRoot>
+                    <CheckboxRoot
+                      :id="`account-${row.key}-${column.key}`"
+                      class="permission-checkbox"
+                      :model-value="selectedPermissionIsChecked(row.key, column.key)"
+                      :disabled="disabled"
+                      :aria-label="`${row.label}: ${column.label}`"
+                      @update:model-value="updateSelectedPermission(row.key, column.key, $event)"
+                    >
+                      <CheckboxIndicator class="permission-checkbox__indicator"
+                        ><PhCheck :size="14"
+                      /></CheckboxIndicator>
+                    </CheckboxRoot>
+                  </DisabledReasonTooltip>
                 </template>
               </PermissionsTable>
 

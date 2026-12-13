@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import DisabledReasonTooltip from './DisabledReasonTooltip.vue'
+
 export interface MatrixColumn {
   key: string
   label: string
@@ -8,6 +10,7 @@ export interface MatrixRow {
   key: string
   label: string
   disabled?: boolean
+  disabledReason?: string | null
 }
 
 const props = withDefaults(
@@ -26,7 +29,12 @@ const props = withDefaults(
 defineSlots<{
   label?: (props: { row: MatrixRow }) => unknown
   icon?: () => unknown
-  cell: (props: { row: MatrixRow; column: MatrixColumn; disabled: boolean }) => unknown
+  cell: (props: {
+    row: MatrixRow
+    column: MatrixColumn
+    disabled: boolean
+    disabledReason: string | null
+  }) => unknown
 }>()
 </script>
 
@@ -74,8 +82,15 @@ defineSlots<{
             <slot
               name="label"
               :row="row"
-              >{{ row.label }}</slot
             >
+              <DisabledReasonTooltip
+                v-if="row.disabledReason"
+                :reason="row.disabledReason"
+                reason-as-description
+                >{{ row.label }}</DisabledReasonTooltip
+              >
+              <template v-else>{{ row.label }}</template>
+            </slot>
           </th>
           <td
             v-for="column in props.columns"
@@ -87,6 +102,7 @@ defineSlots<{
               :row="row"
               :column="column"
               :disabled="props.disabled || Boolean(row.disabled)"
+              :disabled-reason="row.disabledReason ?? null"
             />
           </td>
         </tr>

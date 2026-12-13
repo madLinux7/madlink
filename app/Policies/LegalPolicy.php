@@ -29,9 +29,16 @@ class LegalPolicy
         return $user->effectiveGlobalLegalCapabilities()['create'];
     }
 
+    /** The instance-wide texts are published for the whole instance, so only those who may assign them change them. */
     public function update(User $user, Legal $legal): bool
     {
-        return $user->effectiveGlobalLegalCapabilities()['edit'];
+        return $user->effectiveGlobalLegalCapabilities()['edit']
+            && (! $legal->instance_wide || $user->effectiveGlobalInstanceWideLegalsCapabilities()['edit']);
+    }
+
+    public function assignInstanceWide(User $user): bool
+    {
+        return $user->effectiveGlobalInstanceWideLegalsCapabilities()['edit'];
     }
 
     public function delete(User $user, Legal $legal): bool

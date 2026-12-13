@@ -10,6 +10,7 @@ import SecurityEnrollment from '@/components/setup/SecurityEnrollment.vue'
 import SuccessToast from '@/components/ui/SuccessToast.vue'
 import ErrorToast from '@/components/ui/ErrorToast.vue'
 import { useActionFeedback } from '@/composables/useActionFeedback'
+import InstanceLegalLinks from '@/components/legal/InstanceLegalLinks.vue'
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -53,58 +54,61 @@ async function finish() {
 </script>
 <template>
   <main class="recovery-page">
-    <div class="card recovery-card">
-      <Transition
-        name="collapse"
-        mode="out-in"
-      >
-        <div
-          v-if="enrollment"
-          key="enrollment"
-          class="recovery-step"
+    <div class="recovery-column">
+      <div class="card recovery-card">
+        <Transition
+          name="collapse"
+          mode="out-in"
         >
-          <h1>{{ t('recovery.security') }}</h1>
-          <p>{{ t('recovery.security_help') }}</p>
-          <SecurityEnrollment
-            :api="recoveryEnrollmentApi"
-            restricted
-            @busy="enrollmentBusy = $event"
-          />
-          <button
-            class="btn btn-primary"
-            :disabled="busy || enrollmentBusy"
-            @click="finish"
+          <div
+            v-if="enrollment"
+            key="enrollment"
+            class="recovery-step"
           >
-            {{ t('recovery.finish') }}
-          </button>
-        </div>
-        <form
-          v-else
-          key="password"
-          class="recovery-step"
-          @submit.prevent="submit"
-        >
-          <h1>{{ t('recovery.reset') }}</h1>
-          <p>{{ t('recovery.factor_removal') }}</p>
-          <p v-if="!enabled">{{ t('recovery.unavailable') }}</p>
-          <fieldset :disabled="busy || !enabled || !token">
-            <IdentityPasswordFields
-              v-model:name="name"
-              v-model:password="password"
-              v-model:password-confirmation="confirmation"
-              hide-name
-              prefix="reset"
+            <h1>{{ t('recovery.security') }}</h1>
+            <p>{{ t('recovery.security_help') }}</p>
+            <SecurityEnrollment
+              :api="recoveryEnrollmentApi"
+              restricted
+              @busy="enrollmentBusy = $event"
             />
-          </fieldset>
-          <button
-            class="btn btn-primary"
-            :disabled="busy || !enabled || !token"
+            <button
+              class="btn btn-primary"
+              :disabled="busy || enrollmentBusy"
+              @click="finish"
+            >
+              {{ t('recovery.finish') }}
+            </button>
+          </div>
+          <form
+            v-else
+            key="password"
+            class="recovery-step"
+            @submit.prevent="submit"
           >
-            {{ t('recovery.reset') }}
-          </button>
-          <RouterLink to="/login">{{ t('recovery.login') }}</RouterLink>
-        </form>
-      </Transition>
+            <h1>{{ t('recovery.reset') }}</h1>
+            <p>{{ t('recovery.factor_removal') }}</p>
+            <p v-if="!enabled">{{ t('recovery.unavailable') }}</p>
+            <fieldset :disabled="busy || !enabled || !token">
+              <IdentityPasswordFields
+                v-model:name="name"
+                v-model:password="password"
+                v-model:password-confirmation="confirmation"
+                hide-name
+                prefix="reset"
+              />
+            </fieldset>
+            <button
+              class="btn btn-primary"
+              :disabled="busy || !enabled || !token"
+            >
+              {{ t('recovery.reset') }}
+            </button>
+            <RouterLink to="/login">{{ t('recovery.login') }}</RouterLink>
+          </form>
+        </Transition>
+      </div>
+      <InstanceLegalLinks />
     </div>
   </main>
   <SuccessToast
@@ -122,9 +126,12 @@ async function finish() {
   place-items: center;
   padding: 24px;
 }
-.recovery-card {
+.recovery-column {
+  position: relative;
   width: 100%;
   max-width: 880px;
+}
+.recovery-card {
   padding: 24px;
 }
 .recovery-step {

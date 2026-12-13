@@ -665,6 +665,9 @@ export default {
     delete_permission: 'Löschen',
     theme_permissions: 'Themes',
     legal_permissions: 'Rechtliche Konfigurationen',
+    instance_wide_legals_permissions: 'Instanz-weites Rechtliches',
+    instance_wide_legals_requires_legal_edit:
+      'Die Zuweisung der Instanz-weiten Rechtstexte erfordert das Recht zur Bearbeitung der rechtlichen Konfigurationen',
     global_permissions: 'Globale Berechtigungen',
     permissions_desc: 'Setze Instanz-weite Berechtigungen des Nutzers',
     permission_actions: 'Aktionen',
@@ -1179,6 +1182,13 @@ export default {
     max_lines: 'Maximal {max} Zeilen erlaubt.',
     untitled: 'Unbenannt',
     no_assignment: 'Dieser Seite ist kein rechtliches Dokument zugewiesen.',
+    instance_links_title: 'Rechtliches',
+    instance_wide_title: 'Instanz-weite Zuweisung',
+    instance_no_assignment: 'Der Instanz ist kein rechtliches Dokument zugewiesen.',
+    instance_assigned: 'Instanz-weite Zuweisung gespeichert.',
+    instance_assign_failed: 'Die Instanz-weite Zuweisung konnte nicht gespeichert werden.',
+    instance_wide_delete_blocked:
+      'Dieses Dokument ist instanzweit zugewiesen. Entferne die Zuweisung, bevor du es löschst.',
     change: 'Ändern',
     unassign: 'Entfernen',
     select_existing: 'Eine bestehende Konfiguration zuweisen:',

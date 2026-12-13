@@ -54,6 +54,14 @@ A media slot is one position on a page where a media library file is displayed: 
 
 Assigning, replacing or removing the file in a slot requires media write on that page, whichever part of the page the request otherwise edits. The one exception: a profile writer may remove the share image, because the search settings remove it as part of the profile text. Each filled slot is recorded as a usage of its media file; a theme that uses the profile image as background records that as a further usage of the same file, not as a slot of its own.
 
+## Legal texts
+
+### Instance-wide legal text
+
+An instance-wide legal text is the imprint or privacy policy the instance itself publishes at `/imprint` and `/data-privacy`, as opposed to the legal texts of a page.
+
+It is a document from the shared legal text catalog that a superadmin, or an account holding the instance-wide legals permission, assigns to the instance; each of the two types has at most one. The sign-in pages and "About & licenses" link it. A generated privacy policy used this way describes the account and dashboard instead of the page statistics, while the same document on a page keeps its page wording. Nobody can delete an assigned document, and only those who may assign it can change it. Without an assignment the address answers 404 and no link appears.
+
 ## Deployment
 
 ### Proxy mode

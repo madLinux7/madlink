@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Override;
 
 class Legal extends Model
 {
@@ -18,6 +19,8 @@ class Legal extends Model
     public const IMPRINT_DETAIL_FIELDS = ['operator_type', 'legal_form', 'representative', 'register_type', 'register_court', 'register_number', 'supervisory_authority', 'professional_chamber', 'professional_title', 'professional_country', 'professional_rules', 'professional_rules_url', 'register_required', 'supervision_required', 'regulated_profession'];
 
     protected $appends = ['is_external', 'is_active'];
+
+    protected $attributes = ['instance_wide' => false];
 
     /**
      * Fillable via mass assignment. Note: structured imprint fields (company,
@@ -46,12 +49,13 @@ class Legal extends Model
         'content_html',
     ];
 
-    #[\Override]
+    #[Override]
     protected function casts(): array
     {
         return [
             'type' => LegalType::class,
             'dispute_resolution_participating' => 'boolean',
+            'instance_wide' => 'boolean',
             'privacy_config' => 'array',
             'register_required' => 'boolean',
             'supervision_required' => 'boolean',
@@ -91,6 +95,12 @@ class Legal extends Model
                 };
             },
         );
+    }
+
+    /** Whether a page or the instance may publish this text; an imprint is published even when incomplete. */
+    public function isDeliverable(): bool
+    {
+        return $this->type === LegalType::Imprint || $this->is_active;
     }
 
     public function pages(): BelongsToMany

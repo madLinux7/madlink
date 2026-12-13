@@ -6,6 +6,7 @@ import type { AboutInformation, LicenseCategory } from '@/api/about'
 import LicenseDisclosure from './LicenseDisclosure.vue'
 import LicenseTextBlock from './LicenseTextBlock.vue'
 import ThirdPartyLicenseEntry from './ThirdPartyLicenseEntry.vue'
+import InstanceLegalLinks from '@/components/legal/InstanceLegalLinks.vue'
 
 const props = defineProps<{ information: AboutInformation }>()
 const { t } = useI18n()
@@ -46,6 +47,7 @@ const licenseTexts = computed(
         </div>
       </div>
     </section>
+    <InstanceLegalLinks variant="card" />
     <section class="card card--border-heading">
       <h2 class="section-title card-border-heading">{{ information.license.spdx }}</h2>
       <p>{{ information.license.explanation }}</p>

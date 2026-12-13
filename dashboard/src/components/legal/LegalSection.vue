@@ -7,6 +7,9 @@ import { useLegalStore } from '@/stores/legal'
 import { useAuthStore } from '@/stores/auth'
 import LegalInfrastructureReviewNotice from './LegalInfrastructureReviewNotice.vue'
 import LegalConfigEditor from './LegalConfigEditor.vue'
+import LegalInstanceAssignment from './LegalInstanceAssignment.vue'
+import DisabledReasonTooltip from '@/components/ui/DisabledReasonTooltip.vue'
+import { Separator } from 'reka-ui'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import ErrorToast from '@/components/ui/ErrorToast.vue'
 import PageHeading from '@/components/ui/PageHeading.vue'
@@ -71,6 +74,21 @@ const typeLabelKey = {
 } satisfies Record<LegalType, string>
 
 const typeLabel = computed(() => t(typeLabelKey[props.type]))
+
+const instanceType = computed(() =>
+  props.type === 'imprint' || props.type === 'privacy_policy' ? props.type : null,
+)
+const showInstanceAssignment = computed(
+  () => instanceType.value !== null && auth.user?.global_instance_wide_legals_capabilities.edit,
+)
+
+/** An instance text stays visibly undeletable for everyone who could delete it otherwise. */
+function showsDelete(legal: Legal): boolean {
+  return (
+    legal.permissions.delete ||
+    (legal.instance_wide && Boolean(auth.user?.global_legal_capabilities.delete))
+  )
+}
 
 const headingDescription = computed(() => {
   switch (props.type) {
@@ -229,19 +247,29 @@ async function deleteLegal() {
             >
               <LegalInfrastructureReviewNotice :legal="l" />
             </div>
-            <button
-              v-if="l.permissions.delete"
-              type="button"
-              class="btn btn-danger-ghost legal-list-item__delete"
-              :title="t('common.delete')"
-              :aria-label="t('legal.delete_label', { name: getDisplayName(l) })"
-              @click.stop="requestDelete(l, $event)"
+            <span
+              v-if="showsDelete(l)"
+              class="legal-list-item__delete-slot"
+              @click.stop
             >
-              <PhTrash
-                :size="18"
-                aria-hidden="true"
-              />
-            </button>
+              <DisabledReasonTooltip
+                :reason="l.instance_wide ? t('legal.instance_wide_delete_blocked') : null"
+              >
+                <button
+                  type="button"
+                  class="btn btn-danger-ghost legal-list-item__delete"
+                  :title="l.instance_wide ? undefined : t('common.delete')"
+                  :aria-label="t('legal.delete_label', { name: getDisplayName(l) })"
+                  :disabled="l.instance_wide"
+                  @click.stop="requestDelete(l, $event)"
+                >
+                  <PhTrash
+                    :size="18"
+                    aria-hidden="true"
+                  />
+                </button>
+              </DisabledReasonTooltip>
+            </span>
           </div>
         </div>
       </div>
@@ -277,6 +305,10 @@ async function deleteLegal() {
         </div>
       </div>
     </div>
+    <template v-if="showInstanceAssignment && instanceType">
+      <Separator class="legal-instance-separator" />
+      <LegalInstanceAssignment :type="instanceType" />
+    </template>
     <ConfirmDialog
       :open="legalToDelete !== null"
       :title="t('legal.delete_confirm')"
@@ -320,6 +352,11 @@ async function deleteLegal() {
 .legal-route-stack {
   display: grid;
   gap: 16px;
+}
+
+.legal-instance-separator {
+  height: 1px;
+  background: var(--border);
 }
 
 .legal-section {
@@ -407,6 +444,10 @@ async function deleteLegal() {
   min-width: 0;
 }
 
+.legal-list-item__delete-slot {
+  display: inline-flex;
+}
+
 .legal-list-item__notice:empty {
   display: none;
 }
@@ -473,19 +514,6 @@ async function deleteLegal() {
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-.legal-read-only {
-  width: fit-content;
-  margin-bottom: 10px;
-  padding: 6px 10px;
-  color: var(--muted-foreground);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
 }
 
 .legal-editor-empty {

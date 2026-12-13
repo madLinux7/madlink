@@ -8,8 +8,8 @@ use App\Enums\AccountRole;
 use App\Models\Page;
 use App\Models\PageAccess;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -650,5 +650,90 @@ class AccountAuthorizationTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('data', null);
+    }
+
+    public function test_superadmin_grants_instance_wide_legals_only_together_with_legal_edit(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $owner = User::factory()->owner()->withGlobalPermissions(['legal_create' => false, 'legal_edit' => false, 'legal_delete' => false])->create();
+        Sanctum::actingAs($superadmin);
+        $url = "/api/v1/accounts/{$owner->id}/permissions";
+        $withEdit = ['legal' => ['create' => false, 'edit' => true, 'delete' => false], 'page_access' => []];
+        $withoutEdit = ['legal' => ['create' => false, 'edit' => false, 'delete' => false], 'page_access' => []];
+
+        $this->putJson($url, [...$withEdit, 'account_version' => $owner->fresh()->authentication_version, 'instance_wide_legals' => ['edit' => true]])
+            ->assertOk()->assertJsonPath('data.global_instance_wide_legals_capabilities.edit', true);
+
+        $this->putJson($url, [...$withEdit, 'account_version' => $owner->fresh()->authentication_version])
+            ->assertOk()->assertJsonPath('data.global_instance_wide_legals_capabilities.edit', true);
+        $this->assertTrue($owner->fresh()->globalPermissions->instance_wide_legals_edit);
+
+        $this->putJson($url, [...$withoutEdit, 'account_version' => $owner->fresh()->authentication_version])
+            ->assertOk()->assertJsonPath('data.global_instance_wide_legals_capabilities.edit', false);
+        $this->assertFalse($owner->fresh()->globalPermissions->instance_wide_legals_edit);
+
+        $this->putJson($url, [...$withoutEdit, 'account_version' => $owner->fresh()->authentication_version, 'instance_wide_legals' => ['edit' => true]])
+            ->assertOk()->assertJsonPath('data.global_instance_wide_legals_capabilities.edit', false);
+        $this->assertFalse($owner->fresh()->globalPermissions->instance_wide_legals_edit);
+
+        $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.global_instance_wide_legals_capabilities.edit', true);
+    }
+
+    public function test_unknown_instance_wide_legals_capabilities_are_rejected(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $owner = User::factory()->owner()->create();
+        Sanctum::actingAs($superadmin);
+        $this->putJson("/api/v1/accounts/{$owner->id}/permissions", [
+            'account_version' => $owner->fresh()->authentication_version,
+            'legal' => ['create' => false, 'edit' => true, 'delete' => false],
+            'page_access' => [],
+            'instance_wide_legals' => ['edit' => true, 'create' => true],
+        ])->assertUnprocessable()->assertJsonValidationErrors('instance_wide_legals');
+    }
+
+    public function test_instance_wide_legals_permission_cannot_be_set_through_other_account_endpoints(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $owner = User::factory()->owner()->create();
+        $employee = User::factory()->employee($owner)->create();
+        $forbidden = [['instance_wide_legals' => null], ['instance_wide_legals_edit' => null]];
+
+        Sanctum::actingAs($owner);
+        foreach ($forbidden as $field) {
+            $key = array_key_first($field);
+            $this->putJson("/api/v1/employees/{$employee->id}/permissions", ['page_access' => [], ...$field])
+                ->assertUnprocessable()->assertJsonValidationErrors($key);
+            $this->putJson("/api/v1/employees/{$employee->id}", ['is_active' => true, ...$field])
+                ->assertUnprocessable()->assertJsonValidationErrors($key);
+            $this->putJson('/api/v1/security/identity', ['name' => $owner->name, 'email' => $owner->email, ...$field])
+                ->assertUnprocessable()->assertJsonValidationErrors($key);
+            $this->postJson('/api/v1/invitations', ['email' => "invite-{$key}@example.com", 'role' => 'employee', 'account_owner_id' => $owner->id, 'locale' => 'en', ...$field])
+                ->assertUnprocessable()->assertJsonValidationErrors($key);
+        }
+        $this->putJson("/api/v1/employees/{$employee->id}/permissions", ['page_access' => [], 'instance_wide_legals' => ['edit' => true]])
+            ->assertUnprocessable()->assertJsonValidationErrors('instance_wide_legals');
+
+        Sanctum::actingAs($superadmin);
+        foreach ($forbidden as $field) {
+            $key = array_key_first($field);
+            $this->putJson("/api/v1/accounts/{$owner->id}", $field)
+                ->assertUnprocessable()->assertJsonValidationErrors($key);
+            $this->postJson('/api/v1/accounts', [
+                'name' => 'Owner',
+                'email' => "owner-{$key}@example.com",
+                'password' => 'password',
+                'password_confirmation' => 'password',
+                'role' => 'owner',
+                ...$field,
+            ])->assertUnprocessable()->assertJsonValidationErrors($key);
+        }
+        $this->putJson("/api/v1/accounts/{$owner->id}/permissions", [
+            'account_version' => $owner->fresh()->authentication_version,
+            'legal' => ['create' => false, 'edit' => true, 'delete' => false],
+            'page_access' => [],
+            'instance_wide_legals_edit' => true,
+        ])->assertUnprocessable()->assertJsonValidationErrors('instance_wide_legals_edit');
+        $this->assertFalse($owner->fresh()->effectiveGlobalInstanceWideLegalsCapabilities()['edit']);
     }
 }

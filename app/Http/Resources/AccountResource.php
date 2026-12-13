@@ -6,10 +6,11 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Override;
 
 class AccountResource extends JsonResource
 {
-    #[\Override]
+    #[Override]
     public function toArray(Request $request): array
     {
         return [
@@ -22,6 +23,7 @@ class AccountResource extends JsonResource
             'is_active' => $this->is_active,
             'global_legal_capabilities' => $this->effectiveGlobalLegalCapabilities(),
             'global_infrastructure_capabilities' => $this->effectiveGlobalInfrastructureCapabilities(),
+            'global_instance_wide_legals_capabilities' => $this->effectiveGlobalInstanceWideLegalsCapabilities(),
             'global_theme_capabilities' => $this->effectiveGlobalThemeCapabilities(),
             'authentication_methods' => [
                 'totp' => $this->two_factor_confirmed_at !== null,

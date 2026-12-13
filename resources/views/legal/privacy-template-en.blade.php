@@ -19,8 +19,17 @@
 @endphp
 <div class="privacy-policy">
     <h3 class="privacy-policy__section-title">{{ ++$section }}. Controller and scope</h3>
-    <p>This privacy policy applies when you visit this public page. The following controller is responsible for
-        processing your personal data:</p>
+    <p>
+        @if ($instance)
+            This privacy policy applies to the dashboard of this website: to your account, your sign-in, invitations,
+            password resets and your work in the dashboard. It also applies when you open this website’s legal texts,
+            which include this policy. It does not apply to visits to the public pages published through the
+            dashboard. The privacy policy of the respective page, where one exists, provides that information.
+        @else
+            This privacy policy applies when you visit this public page.
+        @endif
+        The following controller is responsible for processing your personal data:
+    </p>
     <br>
     <p>
         <strong>{{ $legal->company }}</strong>
@@ -33,9 +42,18 @@
         <h3 class="privacy-policy__section-title">{{ ++$section }}. Data protection officer</h3>
         <p>{{ $config['dsb_contact'] }}</p>
     @endif
-    <h3 class="privacy-policy__section-title">{{ ++$section }}. Page delivery and analytics</h3>
-    <p>The server processes the connection data needed to deliver this page under Article 6(1)(f) GDPR. The
-        legitimate interest is to provide the page and content you requested.</p>
+    @if ($instance)
+        <h3 class="privacy-policy__section-title">{{ ++$section }}. Delivery</h3>
+        <p>The server processes the connection data needed to deliver the dashboard and this website’s legal texts
+            under Article 6(1)(f) GDPR. This includes your IP address, the address requested and information your
+            browser sends, such as the preferred language. The legitimate interest is to provide the dashboard and
+            the pages you requested.</p>
+    @else
+        <h3 class="privacy-policy__section-title">{{ ++$section }}. Page delivery and analytics</h3>
+        <p>The server processes the connection data needed to deliver this page under Article 6(1)(f) GDPR. The
+            legitimate interest is to provide the page and content you requested.</p>
+    @endif
+    @unless ($instance)
     <h4>Page views and link clicks</h4>
     <p>The server stores the statistics without using tracking cookies, persistent visitor identifiers or
         cross-device profiles.</p>
@@ -131,6 +149,10 @@
     @else
         <p>Daily totals are not automatically deleted based on their age.</p>
     @endif
+    @endunless
+    @if ($instance)
+        @include('legal.partials.privacy-dashboard-en', ['sectionNumber' => ++$section])
+    @endif
     @if ($hasInfrastructure)
         <h3 class="privacy-policy__section-title">{{ ++$section }}. Infrastructure</h3>
         @foreach ($categories as $key => $label)
@@ -195,10 +217,16 @@
         <p>{{ $config['additional_processing'] }}</p>
     @endif
     <h3 class="privacy-policy__section-title">{{ ++$section }}. Rights and contact</h3>
-    <p>Connection data is necessary to provide the page you requested. Without it, the server cannot deliver the page.</p>
+    @if ($instance)
+        <p>Connection data is necessary to provide the dashboard and the pages you requested. Without it, the server
+            cannot deliver them. An account requires a name, an email address and a password. Without them, no
+            account can be created.</p>
+    @else
+        <p>Connection data is necessary to provide the page you requested. Without it, the server cannot deliver the page.</p>
+    @endif
     @if (filled($legal->email))
         <h4>Contact by email</h4>
-        <p>If you write to {{ $legal->email }}, the page operator receives your email address, your message and any
+        <p>If you write to {{ $legal->email }}, the {{ $instance ? 'operator' : 'page operator' }} receives your email address, your message and any
             information you send with it. For general enquiries, the operator processes these data to address your
             enquiry and respond to you. This is the operator’s legitimate interest under Article 6(1)(f) GDPR.
             For enquiries about your data protection rights, the operator processes these data to fulfil its legal

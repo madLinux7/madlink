@@ -38,6 +38,7 @@ export interface AccountRecord {
   is_active: boolean
   global_legal_capabilities: { create: boolean; edit: boolean; delete: boolean }
   global_infrastructure_capabilities: { edit: boolean }
+  global_instance_wide_legals_capabilities: { edit: boolean }
   global_theme_capabilities: { install: boolean; uninstall: boolean }
   authentication_methods: { totp: boolean; passkeys: number }
   page_access: PageAccessRecord[]
@@ -46,6 +47,7 @@ export interface AccountRecord {
 export interface AccountPermissionsPayload {
   account_version: number
   infrastructure?: { edit: boolean }
+  instance_wide_legals?: { edit: boolean }
   themes?: { install: boolean; uninstall: boolean }
   legal: { create: boolean; edit: boolean; delete: boolean }
   page_access: PageAccessPayload[]
@@ -77,6 +79,7 @@ export async function updateAccountPermissions(
     account_version: data.account_version,
     legal: data.legal,
     ...(data.infrastructure ? { infrastructure: data.infrastructure } : {}),
+    ...(data.instance_wide_legals ? { instance_wide_legals: data.instance_wide_legals } : {}),
     ...(data.themes ? { themes: data.themes } : {}),
     page_access: data.page_access.map(pageAccessPayload),
   })

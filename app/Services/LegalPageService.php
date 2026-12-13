@@ -39,7 +39,7 @@ readonly class LegalPageService
 
         $legal = $legals->first();
 
-        return $legal !== null && ($legal->type === LegalType::Imprint || $legal->is_active) ? $legal : null;
+        return $legal?->isDeliverable() ? $legal : null;
     }
 
     /**

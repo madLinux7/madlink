@@ -137,17 +137,19 @@ class AccountService
                 ];
             }
 
-            if (array_key_exists('infrastructure', $data)) {
+            if (\array_key_exists('infrastructure', $data)) {
                 abort_unless($actor->isSuperadmin(), 403);
-                if (array_key_exists('edit', $data['infrastructure'])) {
+                if (\array_key_exists('edit', $data['infrastructure'])) {
                     $permissions['infrastructure_edit'] = $data['infrastructure']['edit'];
                 }
             }
 
-            if (array_key_exists('themes', $data)) {
+            $permissions = $this->withInstanceWideLegalsPermission($actor, $account, $data, $permissions);
+
+            if (\array_key_exists('themes', $data)) {
                 abort_unless($actor->isSuperadmin() && $account->role === AccountRole::Owner, 403);
                 foreach (['install', 'uninstall'] as $capability) {
-                    if (! array_key_exists($capability, $data['themes'])) {
+                    if (! \array_key_exists($capability, $data['themes'])) {
                         continue;
                     }
 
@@ -165,7 +167,7 @@ class AccountService
             foreach ($data['page_access'] as $access) {
                 $pageIds[] = $access['page_id'];
 
-                if (! array_key_exists('media', $access)) {
+                if (! \array_key_exists('media', $access)) {
                     $access['media'] = $existingMedia->get($access['page_id'])?->media->value ?? 'none';
                 }
 
@@ -182,7 +184,7 @@ class AccountService
             }
 
             $account->pageAccesses()->whereNotIn('page_id', $pageIds)->delete();
-            if (array_key_exists('is_active', $data)) {
+            if (\array_key_exists('is_active', $data)) {
                 $account->update(['is_active' => $data['is_active']]);
                 $this->ensureEnabledAccountHasCapability($account);
             } else {
@@ -273,5 +275,28 @@ class AccountService
             'edit' => $capabilities['edit'] || $create,
             'delete' => $delete,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, bool>  $permissions
+     * @return array<string, bool>
+     */
+    private function withInstanceWideLegalsPermission(User $actor, User $account, array $data, array $permissions): array
+    {
+        if (\array_key_exists('instance_wide_legals', $data)) {
+            abort_unless($actor->isSuperadmin(), 403);
+            if (\array_key_exists('edit', $data['instance_wide_legals'])) {
+                $permissions['instance_wide_legals_edit'] = $data['instance_wide_legals']['edit'];
+            }
+        }
+
+        $stored = $account->globalPermissions;
+        $legalEdit = $permissions['legal_edit'] ?? ($stored?->legal_edit || $stored?->legal_create || $stored?->legal_delete);
+        if (! $legalEdit && ($permissions['instance_wide_legals_edit'] ?? $stored?->instance_wide_legals_edit)) {
+            $permissions['instance_wide_legals_edit'] = false;
+        }
+
+        return $permissions;
     }
 }

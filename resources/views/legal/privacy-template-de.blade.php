@@ -19,8 +19,18 @@
 @endphp
 <div class="privacy-policy">
     <h3 class="privacy-policy__section-title">{{ ++$section }}. Verantwortlicher und Geltungsbereich</h3>
-    <p>Diese Datenschutzerklärung gilt für den Besuch dieser öffentlichen Seite. Verantwortlich für die Verarbeitung
-        personenbezogener Daten ist:</p>
+    <p>
+        @if ($instance)
+            Diese Datenschutzerklärung gilt für das Dashboard dieser Website: für Ihr Konto, die Anmeldung,
+            Einladungen, das Zurücksetzen des Passworts und die Arbeit im Dashboard. Sie gilt auch für den Abruf der
+            Rechtstexte dieser Website, zu denen diese Erklärung gehört. Für den Besuch der öffentlichen Seiten, die
+            über das Dashboard veröffentlicht werden, gilt sie nicht. Darüber informiert die Datenschutzerklärung der
+            jeweiligen Seite, soweit vorhanden.
+        @else
+            Diese Datenschutzerklärung gilt für den Besuch dieser öffentlichen Seite.
+        @endif
+        Verantwortlich für die Verarbeitung personenbezogener Daten ist:
+    </p>
     <br>
     <p>
         <strong>{{ $legal->company }}</strong>
@@ -35,10 +45,20 @@
             {!! nl2br(e($config['dsb_contact'])) !!}
         </p>
     @endif
-    <h3 class="privacy-policy__section-title">{{ ++$section }}. Auslieferung und Statistik</h3>
-    <p>Der Server verarbeitet die zur Auslieferung dieser Seite erforderlichen Verbindungsdaten auf Grundlage von
-        Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, Ihnen die von Ihnen aufgerufene Seite
-        und ihre Inhalte bereitzustellen.</p>
+    @if ($instance)
+        <h3 class="privacy-policy__section-title">{{ ++$section }}. Auslieferung</h3>
+        <p>Der Server verarbeitet die Verbindungsdaten, die zur Auslieferung des Dashboards und der Rechtstexte dieser
+            Website erforderlich sind, auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Dazu gehören Ihre IP-Adresse,
+            die aufgerufene Adresse und Angaben, die Ihr Browser mitsendet, etwa die bevorzugte Sprache. Das
+            berechtigte Interesse liegt darin, Ihnen das Dashboard und die von Ihnen aufgerufenen Seiten
+            bereitzustellen.</p>
+    @else
+        <h3 class="privacy-policy__section-title">{{ ++$section }}. Auslieferung und Statistik</h3>
+        <p>Der Server verarbeitet die zur Auslieferung dieser Seite erforderlichen Verbindungsdaten auf Grundlage von
+            Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, Ihnen die von Ihnen aufgerufene Seite
+            und ihre Inhalte bereitzustellen.</p>
+    @endif
+    @unless ($instance)
     <h4>Seitenaufrufe und Linkklicks</h4>
     <p>Die Statistik wird auf dem Server gespeichert. Sie verwendet keine Trackingcookies, dauerhaften
         Besucherkennungen oder geräteübergreifenden Profile.</p>
@@ -143,6 +163,10 @@
     @else
         <p>Für Tageswerte ist keine automatische Löschung nach Alter eingerichtet.</p>
     @endif
+    @endunless
+    @if ($instance)
+        @include('legal.partials.privacy-dashboard-de', ['sectionNumber' => ++$section])
+    @endif
     @if ($hasInfrastructure)
         <h3 class="privacy-policy__section-title">{{ ++$section }}. Infrastruktur</h3>
         @foreach ($categories as $key => $label)
@@ -207,11 +231,17 @@
         <p>{{ $config['additional_processing'] }}</p>
     @endif
     <h3 class="privacy-policy__section-title">{{ ++$section }}. Rechte und Kontakt</h3>
-    <p>Verbindungsdaten sind erforderlich, um die von Ihnen angeforderte Seite bereitzustellen.
-        Ohne diese Daten kann die Seite nicht ausgeliefert werden.</p>
+    @if ($instance)
+        <p>Verbindungsdaten sind erforderlich, um das Dashboard und die von Ihnen aufgerufenen Seiten bereitzustellen.
+            Ohne diese Daten können sie nicht ausgeliefert werden. Für ein Konto sind ein Name, eine E-Mail-Adresse und
+            ein Passwort erforderlich. Ohne diese Angaben kann kein Konto angelegt werden.</p>
+    @else
+        <p>Verbindungsdaten sind erforderlich, um die von Ihnen angeforderte Seite bereitzustellen.
+            Ohne diese Daten kann die Seite nicht ausgeliefert werden.</p>
+    @endif
     @if (filled($legal->email))
         <h4>Kontakt per E-Mail</h4>
-        <p>Wenn Sie an {{ $legal->email }} schreiben, erhält der Seitenbetreiber Ihre E-Mail-Adresse, Ihre Nachricht
+        <p>Wenn Sie an {{ $legal->email }} schreiben, erhält der {{ $instance ? 'Betreiber' : 'Seitenbetreiber' }} Ihre E-Mail-Adresse, Ihre Nachricht
             und die Angaben, die Sie mitsenden. Bei allgemeinen Anfragen verarbeitet er diese Daten, um Ihr Anliegen
             zu klären und Ihnen zu antworten. Darin liegt sein berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO.
             Bei Anfragen zu Ihren Datenschutzrechten dient die Bearbeitung der Erfüllung seiner gesetzlichen Pflichten

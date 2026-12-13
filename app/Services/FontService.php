@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Page;
+use App\Theming\DesignConfigResolver;
 use App\Theming\ThemeRegistry;
 
 class FontService
@@ -58,7 +59,7 @@ class FontService
 
     public function __construct(
         private readonly ThemeRegistry $themeRegistry,
-        private readonly \App\Theming\DesignConfigResolver $resolver,
+        private readonly DesignConfigResolver $resolver,
     ) {}
 
     /**
@@ -77,16 +78,37 @@ class FontService
      */
     public function resolveForPage(Page $page): array
     {
-        $font = $this->resolver->resolve(
+        return $this->fonts($this->resolver->resolve(
             $page->theme_config ?? [],
             $this->themeRegistry->get($page->theme),
-        )->values['font'];
-        $head = $font['head'];
-        $body = $font['body'];
+        )->values['font']);
+    }
 
+    /**
+     * The core default fonts, for surfaces without a page such as the instance legal pages.
+     *
+     * @return array{
+     *     head: array{key: string, family: string, file: string, url: string, fixedWeight: int|null, style: string, weight: int},
+     *     body: array{key: string, family: string, file: string, url: string, fixedWeight: int|null, style: string, weight: int}
+     * }
+     */
+    public function resolveDefault(): array
+    {
+        return $this->fonts($this->resolver->resolve([], null)->values['font']);
+    }
+
+    /**
+     * @param  array{head: array{family: string, weight: int}, body: array{family: string, weight: int}}  $font
+     * @return array{
+     *     head: array{key: string, family: string, file: string, url: string, fixedWeight: int|null, style: string, weight: int},
+     *     body: array{key: string, family: string, file: string, url: string, fixedWeight: int|null, style: string, weight: int}
+     * }
+     */
+    private function fonts(array $font): array
+    {
         return [
-            'head' => $this->font($head),
-            'body' => $this->font($body),
+            'head' => $this->font($font['head']),
+            'body' => $this->font($font['body']),
         ];
     }
 
@@ -112,7 +134,7 @@ class FontService
 
     private function validKey(mixed $key, string $fallback): string
     {
-        if (is_string($key) && array_key_exists($key, self::FONTS)) {
+        if (\is_string($key) && \array_key_exists($key, self::FONTS)) {
             return $key;
         }
 

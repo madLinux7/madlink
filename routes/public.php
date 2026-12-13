@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Enums\LegalType;
+use App\Http\Controllers\InstanceLegalPageController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\LinkRedirectController;
 use App\Http\Controllers\MediaFileController;
@@ -56,12 +58,10 @@ Route::get('/theme-development/{theme}', [ThemeDevelopmentController::class, '__
 Route::domain(config('dashboard.host') === null ? null : parse_url(config('app.url'), PHP_URL_HOST))
     ->group(function (): void {
         Route::get('/{slug}/{legalPath}', [LegalPageController::class, 'show'])
-            ->whereIn('legalPath', [
-                'imprint', 'impressum',
-                'data-privacy', 'datenschutz',
-                'tos', 'agb',
-                'cancellation-policy', 'widerruf',
-            ]);
+            ->whereIn('legalPath', LegalType::publicPaths());
+
+        Route::get('/{legalPath}', InstanceLegalPageController::class)
+            ->whereIn('legalPath', LegalType::publicPaths());
 
         // Public page route. Loaded with the cookieless `public` middleware group
         // (see bootstrap/app.php) so anonymous page visitors receive no Set-Cookie

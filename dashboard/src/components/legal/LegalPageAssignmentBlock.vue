@@ -6,19 +6,29 @@ import { useI18n } from 'vue-i18n'
 import { DialogRoot, DialogPortal, DialogOverlay, DialogContent, DialogTitle } from 'reka-ui'
 
 import { useLegalStore } from '@/stores/legal'
-import { usePageDraftStore } from '@/stores/pageDraft'
-import { usePageStore } from '@/stores/page'
 import LegalInfrastructureReviewNotice from './LegalInfrastructureReviewNotice.vue'
 import LegalConfigEditor from './LegalConfigEditor.vue'
 import DialogCloseButton from '@/components/ui/DialogCloseButton.vue'
 import type { Legal, LegalType } from '@/types'
 import OpenLinkButton from '@/components/nav/OpenLinkButton.vue'
 
-const props = defineProps<{
-  type: LegalType
-  title: string
-  modelValue: string | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    type: LegalType
+    title: string
+    modelValue: string | null
+    openUrl?: string | null
+    missingImprintWarning?: boolean
+    emptyText?: string
+    contextKey?: string
+  }>(),
+  {
+    openUrl: null,
+    missingImprintWarning: false,
+    emptyText: undefined,
+    contextKey: '',
+  },
+)
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string | null): void
@@ -27,8 +37,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const legalStore = useLegalStore()
-const draftStore = usePageDraftStore()
-const pageStore = usePageStore()
 
 const dialogOpen = ref(false)
 const editDialogOpen = ref(false)
@@ -42,33 +50,7 @@ const assignment = computed(() => {
 })
 
 const hasAssignment = computed(() => !!assignment.value)
-
-const hasMissingImprintWarning = computed(
-  () =>
-    props.type === 'imprint' &&
-    draftStore.page?.is_published &&
-    pageStore.page?.legal_warnings?.some((warning) => warning.code === 'missing_imprint'),
-)
-
-const persistedAssignment = computed(() => legalStore.pageAssignment?.[props.type] ?? null)
-
-const onepagerUrl = computed(() => {
-  const page = pageStore.page
-  if (!page) return ''
-
-  const canonicalPath = persistedAssignment.value?.canonical_path
-  if (!canonicalPath) return ''
-
-  return `${page.public_url.replace(/\/$/, '')}/${canonicalPath}`
-})
-
-const showOnepagerLink = computed(() => {
-  const persisted = persistedAssignment.value
-
-  return Boolean(
-    pageStore.page?.is_published && persisted?.is_active && persisted.id === props.modelValue,
-  )
-})
+const canUpdateAssignment = computed(() => assignment.value?.permissions.update ?? false)
 
 async function handleSaved(legal: Legal): Promise<void> {
   emit('update:modelValue', legal.id)
@@ -105,7 +87,7 @@ function getDisplayName(l: Legal): string {
       class="section-title section-title--reviewable card-border-heading card-heading-row"
       :class="{
         'section-title--infrastructure-review':
-          hasMissingImprintWarning || assignment?.infrastructure_review?.required,
+          missingImprintWarning || assignment?.infrastructure_review?.required,
       }"
     >
       <h2 class="section-title assignment-block__title">
@@ -118,13 +100,13 @@ function getDisplayName(l: Legal): string {
       </h2>
       <div class="assignment-block__actions heading-action">
         <LegalInfrastructureReviewNotice
-          :key="`${pageStore.page?.id}-${assignment?.id}`"
+          :key="`${contextKey}-${assignment?.id}`"
           :legal="assignment"
         />
         <Transition name="collapse">
           <OpenLinkButton
-            v-if="showOnepagerLink"
-            :url="onepagerUrl"
+            v-if="openUrl"
+            :url="openUrl"
           />
         </Transition>
       </div>
@@ -158,13 +140,24 @@ function getDisplayName(l: Legal): string {
                 <DialogCloseButton />
               </div>
               <div class="legal-dialog__body">
-                <LegalConfigEditor
-                  dense-card
-                  :legal="assignment"
-                  :type="type"
-                  @saved="handleEditSaved"
-                  @cancel="editDialogOpen = false"
-                />
+                <div
+                  v-if="!canUpdateAssignment"
+                  class="legal-read-only"
+                >
+                  {{ t('legal.read_only') }}
+                </div>
+                <fieldset
+                  :disabled="!canUpdateAssignment"
+                  class="assignment-editor-fieldset"
+                >
+                  <LegalConfigEditor
+                    dense-card
+                    :legal="assignment"
+                    :type="type"
+                    @saved="handleEditSaved"
+                    @cancel="editDialogOpen = false"
+                  />
+                </fieldset>
               </div>
             </DialogContent>
           </DialogPortal>
@@ -214,7 +207,7 @@ function getDisplayName(l: Legal): string {
           aria-hidden="true"
         />
       </div>
-      <p class="empty-state__text">{{ t('legal.no_assignment') }}</p>
+      <p class="empty-state__text">{{ emptyText ?? t('legal.no_assignment') }}</p>
     </div>
 
     <!-- Select existing config list -->
@@ -322,6 +315,13 @@ function getDisplayName(l: Legal): string {
 <style scoped>
 .assignment-block {
   margin-top: 0;
+}
+
+.assignment-editor-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .assignment-block.card--border-heading > legend.card-heading-row {

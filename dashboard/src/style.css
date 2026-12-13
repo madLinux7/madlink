@@ -255,6 +255,19 @@ select:focus-visible,
   outline-offset: 2px;
 }
 
+.legal-read-only {
+  width: fit-content;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

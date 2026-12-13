@@ -7,8 +7,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\LegalType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LegalDestroyRequest;
-use App\Http\Requests\LegalInfrastructureReviewRequest;
 use App\Http\Requests\LegalImprintPreviewRequest;
+use App\Http\Requests\LegalInfrastructureReviewRequest;
 use App\Http\Requests\LegalPreviewRequest;
 use App\Http\Requests\LegalSaveRequest;
 use App\Http\Requests\LegalSyncRequest;
@@ -67,6 +67,10 @@ final class LegalController extends Controller
 
     public function destroy(LegalDestroyRequest $request, Legal $legal): JsonResponse
     {
+        if ($legal->instance_wide) {
+            return $this->error('The legal configuration is assigned instance-wide. Remove that assignment before deleting it.', 422);
+        }
+
         $pageIds = $legal->pages()->orderBy('pages.id')->pluck('pages.id')->all();
 
         if ($pageIds !== []) {

@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Enums\LegalType;
 use App\Models\Legal;
 use App\Models\User;
+use Override;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,7 +17,7 @@ class LegalTypeTest extends TestCase
 
     private User $user;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,7 +39,8 @@ class LegalTypeTest extends TestCase
             ->assertJsonPath('data.type', 'imprint')
             ->assertJsonPath('data.canonical_path', 'imprint')
             ->assertJsonPath('data.company', 'Test GmbH')
-            ->assertJsonPath('data.is_active', true);
+            ->assertJsonPath('data.is_active', true)
+            ->assertJsonPath('data.instance_wide', false);
 
         $this->assertDatabaseHas('legals', ['type' => 'imprint', 'company' => 'Test GmbH']);
     }
@@ -132,5 +134,25 @@ class LegalTypeTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseMissing('legals', ['id' => $legal->id]);
+    }
+
+    public function test_public_paths_are_the_canonical_and_german_paths_of_every_type(): void
+    {
+        $this->assertEqualsCanonicalizing(
+            ['imprint', 'impressum', 'data-privacy', 'datenschutz', 'tos', 'agb', 'cancellation-policy', 'widerruf'],
+            LegalType::publicPaths(),
+        );
+    }
+
+    public function test_saving_a_legal_ignores_the_instance_wide_flag(): void
+    {
+        $legal = Legal::create(['name' => 'Test Legal', 'type' => LegalType::Imprint, 'company' => 'Test']);
+
+        $this
+            ->actingAs($this->user)
+            ->putJson("/api/v1/legals/{$legal->id}", ['name' => 'Renamed', 'type' => 'imprint', 'instance_wide' => true])
+            ->assertOk();
+
+        $this->assertFalse($legal->refresh()->instance_wide);
     }
 }

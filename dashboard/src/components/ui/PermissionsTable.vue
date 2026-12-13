@@ -11,7 +11,12 @@ const props = defineProps<{
 }>()
 defineSlots<{
   icon?: () => unknown
-  cell: (props: { row: PermissionRow; column: PermissionColumn; disabled: boolean }) => unknown
+  cell: (props: {
+    row: PermissionRow
+    column: PermissionColumn
+    disabled: boolean
+    disabledReason: string | null
+  }) => unknown
 }>()
 </script>
 <template>

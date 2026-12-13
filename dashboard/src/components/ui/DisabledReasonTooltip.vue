@@ -6,10 +6,21 @@ import {
   TooltipPortal,
   TooltipContent,
   TooltipArrow,
+  useId,
 } from 'reka-ui'
-withDefaults(defineProps<{ reason?: string | null; contentLayer?: number }>(), {
-  contentLayer: 200,
-})
+const props = withDefaults(
+  defineProps<{
+    reason?: string | null
+    contentLayer?: number
+    // Describe instead of label: the wrapped content keeps naming the control.
+    reasonAsDescription?: boolean
+  }>(),
+  {
+    contentLayer: 200,
+    reasonAsDescription: false,
+  },
+)
+const descriptionId = useId()
 </script>
 <template>
   <TooltipProvider :delay-duration="100">
@@ -21,9 +32,16 @@ withDefaults(defineProps<{ reason?: string | null; contentLayer?: number }>(), {
         <span
           class="disabled-reason"
           :tabindex="reason ? 0 : undefined"
-          :aria-label="reason || undefined"
+          :aria-label="(!props.reasonAsDescription && reason) || undefined"
+          :aria-describedby="props.reasonAsDescription && reason ? descriptionId : undefined"
         >
           <slot />
+          <span
+            v-if="props.reasonAsDescription && reason"
+            :id="descriptionId"
+            hidden
+            >{{ reason }}</span
+          >
         </span>
       </TooltipTrigger>
       <TooltipPortal>

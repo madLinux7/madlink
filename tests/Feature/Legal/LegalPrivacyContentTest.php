@@ -11,6 +11,8 @@ use App\Models\Page;
 use App\Models\User;
 use App\Services\LegalInfrastructureSnapshot;
 use App\Services\LegalService;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Concerns\RefreshDatabase;
@@ -75,9 +77,9 @@ class LegalPrivacyContentTest extends TestCase
         $html = app(LegalService::class)->renderPrivacyPreview([
             'dsb_status' => 'appointed', 'dsb_contact' => '',
         ], $lang, snapshot: $snapshot);
-        $document = new \DOMDocument;
+        $document = new DOMDocument;
         $document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NOERROR | LIBXML_NOWARNING);
-        $xpath = new \DOMXPath($document);
+        $xpath = new DOMXPath($document);
 
         $this->assertCount(1, $xpath->query('//section[@class="privacy-service"]'));
         $this->assertCount(0, $xpath->query('//h5'));
@@ -89,7 +91,7 @@ class LegalPrivacyContentTest extends TestCase
         $this->assertStringNotContainsString('Drittlandstatus', $html);
         $this->assertStringNotContainsString($officerHeading, $html);
         preg_match_all('/<h3[^>]*>(\d+)\. /', $html, $headings);
-        $this->assertSame(range(1, count($headings[1])), array_map('intval', $headings[1]));
+        $this->assertSame(range(1, \count($headings[1])), array_map('intval', $headings[1]));
     }
 
     #[TestWith(['de', 'erfolgt keine Übermittlung außerhalb des EWR', 'kontakt@example.test anfordern'])]
@@ -126,9 +128,9 @@ class LegalPrivacyContentTest extends TestCase
 
         foreach (['de', 'en'] as $lang) {
             $html = app(LegalService::class)->renderPrivacyPreview([], $lang);
-            $document = new \DOMDocument;
+            $document = new DOMDocument;
             $document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NOERROR | LIBXML_NOWARNING);
-            $xpath = new \DOMXPath($document);
+            $xpath = new DOMXPath($document);
             $providers = $xpath->query('//section[h5]');
 
             $this->assertCount(2, $providers);
@@ -299,5 +301,77 @@ class LegalPrivacyContentTest extends TestCase
                 $this->assertSame($strict && $forwarding, str_contains($html, 'gesonderten Einwilligung'));
             }
         }
+    }
+
+    public function test_instance_variant_replaces_page_statistics_with_the_dashboard_section_in_both_languages(): void
+    {
+        DB::table('global_settings')->where('key', 'central_legal_text_management')->update(['value' => 'true']);
+        LegalInfrastructure::query()->update(['config' => ['status' => 'not_used', 'services' => []]]);
+        LegalInfrastructure::query()->whereKey('hosting')->update(['config' => ['status' => 'configured', 'services' => [['provider' => 'Visible Provider']]]]);
+        config(['session.cookie' => 'custom-session', 'session.lifetime' => 90, 'madlink.audit_retention_days' => null]);
+        $config = [
+            'company' => 'Operator GmbH', 'email' => 'operator@example.test',
+            'dsb_status' => 'appointed', 'dsb_contact' => 'officer@example.test',
+            'additional_processing' => 'Extra processing',
+        ];
+        $expected = [
+            'de' => [
+                'titles' => ['Verantwortlicher und Geltungsbereich', 'Datenschutzbeauftragter', 'Auslieferung', 'Konto und Dashboard', 'Infrastruktur', 'Ergänzende Datenschutzhinweise', 'Rechte und Kontakt'],
+                'absent' => ['Seitenaufrufe und Linkklicks', 'Website-Symbole und Medien', 'gilt für den Besuch dieser öffentlichen Seite', 'Seitenbetreiber'],
+                'present' => ['IP-Adresse', '90 Minuten', 'Für das Sicherheitsprotokoll ist keine automatische Löschung'],
+            ],
+            'en' => [
+                'titles' => ['Controller and scope', 'Data protection officer', 'Delivery', 'Account and dashboard', 'Infrastructure', 'Supplementary data protection notices', 'Rights and contact'],
+                'absent' => ['Page views and link clicks', 'Website icons and media', 'applies when you visit this public page', 'page operator'],
+                'present' => ['IP address', '90 minutes'],
+            ],
+        ];
+
+        foreach ($expected as $lang => $facts) {
+            $html = app(LegalService::class)->renderPrivacyPreview($config, $lang, instance: true);
+            preg_match_all('/<h3[^>]*>(\d+)\. ([^<]+)<\/h3>/', $html, $headings);
+            $this->assertSame(range(1, \count($facts['titles'])), array_map('intval', $headings[1]));
+            $this->assertSame($facts['titles'], array_map('trim', $headings[2]));
+            foreach (['Operator GmbH', 'officer@example.test', 'Visible Provider', 'Extra processing', 'operator@example.test', 'custom-session', 'XSRF-TOKEN', ...$facts['present']] as $text) {
+                $this->assertStringContainsString($text, $html);
+            }
+            foreach ($facts['absent'] as $text) {
+                $this->assertStringNotContainsString($text, $html);
+            }
+            $this->assertStringNotContainsString('TDDDG', $html);
+        }
+    }
+
+    public function test_instance_variant_follows_session_and_audit_settings(): void
+    {
+        config(['session.lifetime' => 2880, 'madlink.audit_retention_days' => 1]);
+
+        $german = app(LegalService::class)->renderPrivacyPreview([], 'de', instance: true);
+        $this->assertStringContainsString('2 Tage (2880 Minuten)', $german);
+        $this->assertStringContainsString('älter als 1', $german);
+        $this->assertStringNotContainsString('keine automatische Löschung nach Alter', $german);
+
+        config(['session.expire_on_close' => true]);
+        $this->assertStringContainsString('kein Ablaufdatum', app(LegalService::class)->renderPrivacyPreview([], 'de', instance: true));
+        $this->assertStringContainsString('2 days (2880 minutes)', app(LegalService::class)->renderPrivacyPreview([], 'en', instance: true));
+    }
+
+    public function test_instance_rendering_does_not_change_the_stored_text(): void
+    {
+        $service = app(LegalService::class);
+        $legal = $service->createLegal(['type' => LegalType::PrivacyPolicy->value, 'privacy_config' => ['company' => 'Operator GmbH']]);
+        $stored = $legal->fresh()->only(['content_html', 'content_html_en', 'generated_revision', 'generated_signature', 'updated_at']);
+
+        foreach (['de', 'en'] as $lang) {
+            $html = $service->resolvedContent($legal, $lang, instance: true);
+            $this->assertStringContainsString($lang === 'de' ? 'Konto und Dashboard' : 'Account and dashboard', $html);
+            $this->assertNotSame($lang === 'de' ? $stored['content_html'] : $stored['content_html_en'], $html);
+        }
+
+        $this->assertEquals($stored, $legal->fresh()->only(array_keys($stored)));
+        $this->assertStringContainsString('Seitenaufrufe und Linkklicks', $legal->fresh()->content_html);
+
+        $external = $service->createLegal(['type' => LegalType::PrivacyPolicy->value, 'external_url' => 'https://example.com/privacy']);
+        $this->assertNull($service->resolvedContent($external, 'de', instance: true));
     }
 }

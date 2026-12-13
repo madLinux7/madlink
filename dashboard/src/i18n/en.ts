@@ -656,6 +656,9 @@ export default {
     delete_permission: 'Delete',
     theme_permissions: 'Themes',
     legal_permissions: 'Legal configurations',
+    instance_wide_legals_permissions: 'Instance-wide legals',
+    instance_wide_legals_requires_legal_edit:
+      'Assigning the instance-wide legal texts requires the right to edit legal configurations',
     global_permissions: 'Global Permissions',
     permissions_desc: 'Set instance-wide user permissions',
     permission_actions: 'Actions',
@@ -1166,6 +1169,13 @@ export default {
     max_lines: 'Maximum {max} lines allowed.',
     untitled: 'Untitled',
     no_assignment: 'No legal configuration assigned to this page.',
+    instance_links_title: 'Legal',
+    instance_wide_title: 'Instance-wide assignment',
+    instance_no_assignment: 'No legal configuration assigned to the instance.',
+    instance_assigned: 'Instance-wide assignment saved.',
+    instance_assign_failed: 'The instance-wide assignment could not be saved.',
+    instance_wide_delete_blocked:
+      'This document is assigned instance-wide. Remove that assignment before deleting it.',
     change: 'Change',
     unassign: 'Remove',
     select_existing: 'Assign an existing configuration:',

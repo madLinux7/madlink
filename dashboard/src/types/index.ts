@@ -14,6 +14,7 @@ export interface User {
     delete: boolean
   }
   global_infrastructure_capabilities: { edit: boolean }
+  global_instance_wide_legals_capabilities: { edit: boolean }
   global_theme_capabilities: { install: boolean; uninstall: boolean }
   authentication_methods: {
     password: boolean
@@ -365,6 +366,8 @@ export interface PagePreviewDevice {
 
 export type LegalType = 'imprint' | 'privacy_policy' | 'terms_of_service' | 'cancellation_policy'
 
+export type InstanceLegalType = Extract<LegalType, 'imprint' | 'privacy_policy'>
+
 export interface PrivacyConfig {
   company?: string | null
   address?: string | null
@@ -391,6 +394,7 @@ export interface Legal {
   canonical_path: string
   is_external: boolean
   is_active: boolean
+  instance_wide: boolean
   name: string
   permissions: {
     update: boolean

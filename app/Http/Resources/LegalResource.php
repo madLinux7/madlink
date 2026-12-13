@@ -10,10 +10,11 @@ use App\Services\LegalService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
+use Override;
 
 class LegalResource extends JsonResource
 {
-    #[\Override]
+    #[Override]
     public function toArray(Request $request): array
     {
         $user = $request->user();
@@ -27,6 +28,7 @@ class LegalResource extends JsonResource
             'name' => $this->name,
             'is_external' => $this->is_external,
             'is_active' => $this->is_active,
+            'instance_wide' => $this->instance_wide,
 
             // Imprint structured fields (used by imprint-type rows).
             'company' => $this->company,
@@ -51,7 +53,7 @@ class LegalResource extends JsonResource
             'content_html' => $service->resolvedContent($this->resource, $request->getPreferredLanguage(['en', 'de']) ?? 'en', null, $infrastructure),
             'permissions' => [
                 'update' => $user !== null && Gate::forUser($user)->allows('update', $this->resource),
-                'delete' => $user !== null && Gate::forUser($user)->allows('delete', $this->resource),
+                'delete' => $user !== null && ! $this->instance_wide && Gate::forUser($user)->allows('delete', $this->resource),
             ],
             'assigned_pages' => $this->whenLoaded('pages', fn () => $this->pages->map(
                 static fn ($page): array => $page->only(['id', 'slug', 'title']),
