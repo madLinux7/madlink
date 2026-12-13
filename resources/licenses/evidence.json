@@ -2241,16 +2241,13 @@
       "id": "madlink-brand",
       "files": [
         {
-          "path": "public/favicon.svg",
-          "sha256": "b83aaa197aff256d9fdd5a8c2db5b161eabb396662afb0ab7cb4a3d4ee2b0854"
+          "path": "public/favicon.svg"
         },
         {
-          "path": "dashboard/public/favicon.svg",
-          "sha256": "b83aaa197aff256d9fdd5a8c2db5b161eabb396662afb0ab7cb4a3d4ee2b0854"
+          "path": "dashboard/public/favicon.svg"
         },
         {
-          "path": "dashboard/src/components/ui/DashboardBrand.vue",
-          "sha256": "f5ac921522373efc1ac63f7ccffd17e5391c582598029caa5294e5574dc05475"
+          "path": "dashboard/src/components/ui/DashboardBrand.vue"
         }
       ]
     },

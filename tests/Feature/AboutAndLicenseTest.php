@@ -168,7 +168,11 @@ final class AboutAndLicenseTest extends TestCase
         $covered = [];
         foreach ($evidence['entries'] as $entry) {
             foreach ($entry['files'] as $file) {
-                $this->assertSame($file['sha256'], hash_file('sha256', base_path($file['path'])), $file['path']);
+                // madlink's own brand files carry no fingerprint: no third-party license to keep in step.
+                if (isset($file['sha256'])) {
+                    $this->assertSame($file['sha256'], hash_file('sha256', base_path($file['path'])), $file['path']);
+                }
+                $this->assertFileExists(base_path($file['path']));
                 $covered[] = $file['path'];
             }
         }

@@ -73,6 +73,7 @@ uploads, external theme installations, or remote media.
 When changing shipped packages/assets, review official upstream notices, retain
 original bytes, update the relevant catalog records and evidence fingerprints,
 and run `dex php artisan test --compact tests/Feature/AboutAndLicenseTest.php`.
+madlink's own brand files (`madlink-brand`) are listed without a fingerprint, so a logo change needs no evidence update.
 Never resolve a pending entry merely from its filename or an assumed license.
 
 On 2026-10-05, normalized inventories were compared with the original reviewed
