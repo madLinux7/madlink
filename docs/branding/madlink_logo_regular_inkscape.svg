@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   data-v-39af7811=""
+   class="dashboard-brand__mark"
+   viewBox="0 0 32 32"
+   aria-hidden="true"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="madlink_logo_regular_inkscape.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   inkscape:export-filename="madlink_logo_regular_plain.svg"
+   inkscape:export-xdpi="768"
+   inkscape:export-ydpi="768"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#999999"
+     borderopacity="1"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="22.627417"
+     inkscape:cx="3.0273009"
+     inkscape:cy="22.207572"
+     inkscape:window-width="2560"
+     inkscape:window-height="1384"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <rect
+     data-v-39af7811=""
+     width="31.009001"
+     height="31.013361"
+     rx="7.7522836"
+     fill="var(--primary)"
+     data-darkreader-inline-fill=""
+     style="fill:#a50036;fill-opacity:1;stroke:none;stroke-width:1;stroke-dasharray:none;stroke-opacity:1"
+     id="rect1"
+     x="0.5024088"
+     y="0.49385595" />
+  <path
+     data-v-39af7811=""
+     fill="#ffffff"
+     d="m 27.242187,10.0625 v 14.015625 h -4.375 V 11.65625 H 18.195312 V 24.078125 H 13.804688 V 11.65625 H 9.1328127 v 12.421875 h -4.375 V 7.921875 h 3.609375 l 0.765625,1.3125 2.2812503,-1.3125 h 3.0625 l 2.984374,1.71875 3,-1.71875 h 3.078125 z"
+     data-darkreader-inline-fill=""
+     id="path1" />
+</svg>

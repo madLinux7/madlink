@@ -13,7 +13,7 @@
     <meta charset="utf-8">
     <meta name="referrer" content="{{ $isPreview ? 'same-origin' : 'no-referrer' }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $seoTitle ?? $page->title }} // madlink</title>
+    <title>{{ $seoTitle ?? $page->title }} // madLink</title>
 
     @if($seoDescription)
         <meta name="description" content="{{ $seoDescription }}">

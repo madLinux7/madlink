@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, follow">
-    <title>{{ $legal->type->labelForLocale($locale) }} // {{ $page->title }} // madlink</title>
+    <title>{{ $legal->type->labelForLocale($locale) }} // {{ $page->title }} // madLink</title>
     <link rel="canonical" href="{{ $page->publicUrl().'/'.$legal->type->canonicalPath() }}">
     <link rel="icon" href="{{ asset('favicon.svg') }}">
 
