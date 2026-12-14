@@ -284,6 +284,7 @@ class LegalPrivacyContentTest extends TestCase
                 $this->assertSame($strict, str_contains($english, 'daily cleanup at 03:00'));
                 $this->assertSame($strict, str_contains($english, 'Article 6(1)(a) GDPR'));
                 $this->assertSame(! $strict, str_contains($english, 'analyses the supplied campaign values'));
+                $this->assertSame(! $strict, str_contains($english, 'legitimate interest is to evaluate campaigns'));
                 $this->assertSame($forwarding, str_contains($english, '<h4>Forwarding campaign parameters</h4>'));
                 $this->assertSame($strict && $forwarding, str_contains($english, 'separate consent'));
 
@@ -295,6 +296,7 @@ class LegalPrivacyContentTest extends TestCase
                 $this->assertStringNotContainsString('ohne feste Frist bestehen bleiben', $html);
                 $this->assertSame($strict, str_contains($html, 'Marketing Präferenzen'));
                 $this->assertSame($strict, str_contains($html, 'Art. 6 Abs. 1 lit. a DSGVO'));
+                $this->assertSame(! $strict, str_contains($html, 'berechtigte Interesse besteht darin, Kampagnen auszuwerten'));
                 $this->assertStringNotContainsString('TDDDG', $html);
                 $this->assertStringNotContainsString('TDDDG', $english);
                 $this->assertSame($forwarding, str_contains($html, '<h4>Weitergabe von Kampagnenparametern</h4>'));

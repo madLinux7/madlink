@@ -118,7 +118,10 @@
     @else
         <p>Die mitgelieferten Kampagnenangaben werden zusammen mit den Seitenaufrufen und Linkklicks gespeichert
             und ausgewertet. Bei Seitenaufrufen werden sie mit der Herkunftswebsite und dem Land verknüpft,
-            bei Klicks mit dieser Seite und dem angeklickten Link.</p>
+            bei Klicks mit dieser Seite und dem angeklickten Link.
+            Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
+            Das berechtigte Interesse besteht darin, Kampagnen auszuwerten und zu erkennen, über welche Kampagnen
+            Besucher diese Seite erreichen.</p>
     @endif
     @if ($forwardUtms ?? false)
         <h4>Weitergabe von Kampagnenparametern</h4>

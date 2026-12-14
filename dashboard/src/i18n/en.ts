@@ -293,6 +293,8 @@ export default {
     preferences: 'Marketing preferences',
     footer_alt: 'Marketing preferences button in the footer of a public page',
     more: 'More information:',
+    personal_values:
+      'Campaign parameters are stored in the analytics. When you build campaign links, do not put anything in them that identifies an individual person, such as a name or an email address.',
     wikipedia: 'UTM parameters (Wikipedia)',
     eu_law: 'Legal basis (EU)',
     optional:
@@ -1136,6 +1138,8 @@ export default {
     additional_processing_help:
       'Your text appears in all language versions. If you want to provide a translation, include it here. You can add further data processing information, for example about hosting, email delivery, backups, recipients and retention periods. If central legal text management is disabled, you can also maintain your own infrastructure information here.',
 
+    privacy_responsibility:
+      'The operator is responsible for the completeness of this information. This feature does not replace a legal review.',
     privacy_title: 'Privacy Policy',
     terms_title: 'Terms of Service',
     cancellation_title: 'Cancellation',

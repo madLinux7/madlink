@@ -295,6 +295,8 @@ export default {
     preferences: 'Marketing Präferenzen',
     footer_alt: 'Schaltfläche „Marketing Präferenzen“ im Footer einer öffentlichen Seite',
     more: 'Weitere Informationen:',
+    personal_values:
+      'Kampagnenparameter werden in der Statistik gespeichert. Wenn du Kampagnenlinks baust, schreib nichts hinein, das eine einzelne Person erkennbar macht, etwa einen Namen oder eine E-Mail-Adresse.',
     wikipedia: 'UTM-Parameter (Wikipedia)',
     eu_law: 'Rechtsgrundlage (EU)',
     optional:
@@ -1149,6 +1151,8 @@ export default {
     additional_processing_help:
       'Dein Text erscheint in allen Sprachfassungen. Wenn du eine Übersetzung anbieten möchtest, füge sie hier hinzu. Du kannst weitere Angaben zur Datenverarbeitung ergänzen, zum Beispiel zu Hosting, E-Mail-Versand, Backups, Empfängern und Aufbewahrungsfristen. Wenn die zentrale Rechtstext-Verwaltung deaktiviert ist, kannst du hier auch deine Infrastrukturangaben selbst pflegen.',
 
+    privacy_responsibility:
+      'Die Verantwortung zur Vollständigkeit dieser Angaben liegt beim Betreiber. Die Funktion ersetzt keine rechtliche Prüfung.',
     privacy_title: 'Datenschutzerklärung',
     terms_title: 'AGB',
     cancellation_title: 'Widerruf',

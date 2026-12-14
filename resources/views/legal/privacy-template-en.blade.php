@@ -107,7 +107,8 @@
     @else
         <p>The server stores and analyses the supplied campaign values together with page views and link clicks.
             For page views, it links the values to the referring website and country. For clicks, it links them
-            to this page and the link you clicked.</p>
+            to this page and the link you clicked. The legal basis is Article 6(1)(f) GDPR.
+            The legitimate interest is to evaluate campaigns and see which campaigns bring visitors to this page.</p>
     @endif
     @if ($forwardUtms ?? false)
         <h4>Forwarding campaign parameters</h4>

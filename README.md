@@ -1,11 +1,14 @@
-# madLink
+<p align="center">
+  <img src="docs/branding/madlink_logo_bordered_stripped.svg" width="100">
+</p>
 
-madlink is an open-source, privacy-first link-in-bio platform that you host
-yourself. It serves public pages with your profile and your links, and gives
-you a dashboard to edit them.
+madLink is a self-hosted, privacy-first link-in-bio platform with no subscriptions or tracking cookies.
 
-It suits people and small teams who want such a page on their own domain, with
-visitor statistics that set no cookies and store no IP addresses.
+It enables solo artists, small and medium-sized businesses, marketing agencies — which manage artists under contract — to quickly create high-quality public pages that bundles all of an entities' channels, offerings, and donation options.
+
+Content is managed using a user-friendly editor with a live preview and gives you visitor statistics that set no cookies and store no IP addresses.
+
+🇪🇺 Made by and for EU-based people with features in mind to help you navigate the bureaucratic maze 🇪🇺
 
 ![The madlink page editor with its live preview](docs/screenshots/dashboard-editor.webp)
 <p align="center"><em>Highly polished page editor with live preview · <a href="#features">Features</a></em></p>
@@ -21,14 +24,8 @@ visitor statistics that set no cookies and store no IP addresses.
 
 ## Status
 
-**PLEASE NOTE: This is a yet to be unslopped, thoroughly checked and beautified documentation! It will follow on public announcement - i just wanted this to be online already as i submitted this project for open source funding! :) If you're seeing this by coincidence: Congratulations for already finding this repo :D**
-
-Version 0.1 is the first public release. Until now madlink has run on a single
-instance operated by its developer. Other installations are barely tested, so
-expect problems during installation and please report them.
-
-One person maintains the project. Reports and questions are welcome, but there
-is no guaranteed response time.
+Right now, a single person maintains the project.
+Reports and questions are welcome, but there is no guaranteed response time.
 
 Known limits of this release:
 
@@ -38,8 +35,6 @@ Known limits of this release:
 - **Installation:** Docker Compose on a Linux server is the only supported way
   to install. The image comes prebuilt from `ghcr.io/madlinux7/madlink` for
   amd64 and arm64.
-- **Accounts:** There is no public sign-up. The superadmin creates accounts,
-  and further people join through an email invitation.
 - **API:** The REST API is used with the dashboard's session sign-in. This
   release cannot issue API tokens and has no API reference.
 - **Themes:** A theme is application code and runs without a sandbox. Read
@@ -103,6 +98,10 @@ What this does not cover:
   rate limiting works with a keyed hash of the client address. A generated
   privacy policy assigned to the instance describes this processing at
   `/data-privacy`, and the sign-in pages link to it.
+- **Campaign values are stored as written.** UTM parameters land in the
+  statistics exactly as they appear in the link. Do not put anything into a
+  campaign link that identifies an individual person, such as a name or an
+  email address.
 - **Consent mode stores a choice.** With the optional strict EU mode, a public
   page asks before it processes UTM parameters and keeps the answer in the
   visitor's localStorage.
@@ -193,15 +192,9 @@ account. It becomes the superadmin.
 Do not delay this step. Until setup is finished, anyone who reaches the
 address can create that account.
 
-## Backup, upgrade and restore
+## Upgrade
 
-A complete backup has three parts: the Docker volumes `madlink_data` and
-`madlink_themes`, and the `.env` file. The file holds the application key that
-encrypts two-factor secrets, so a backup without it is incomplete.
-
-To upgrade, take a backup first. Then pull the newest image and recreate the
-containers, or run `sudo bash install.sh` again for the guided upgrade (add
-`MADLINK_DIR=<directory>` after `sudo` when madlink is not in `/opt/madlink`):
+Pull the newest image and recreate the containers, or run `sudo bash install.sh` again for the guided upgrade (add `MADLINK_DIR=<directory>` after `sudo` when madlink is not in `/opt/madlink`):
 
 ```bash
 docker compose pull && docker compose up -d
@@ -210,9 +203,9 @@ docker compose pull && docker compose up -d
 In a clone of the repository, run `git pull && docker compose up -d --build`
 instead. The container applies new database migrations when it starts.
 
-A restore replaces the database, the uploads and the themes with the state of
-a backup. The [operations guide](docs/deployment/operations.md) has the exact
-commands for backup, restore, upgrade and rollback.
+## Backup & Restore
+
+The [operations guide](docs/deployment/operations.md) has the exact commands for backup, restore, upgrade and rollback.
 
 ## Themes
 
@@ -275,8 +268,6 @@ madlink, its built-in themes and derived theme templates are licensed under
 
 Third-party libraries and assets retain their own licenses; the versioned
 catalog and original notices are shipped in `resources/licenses/`.
-
-Source code: [madLinux7/madlink](https://github.com/madLinux7/madlink).
 
 Operators distributing madlink or running modified network versions must
 provide Corresponding Source as required by the AGPL, including their

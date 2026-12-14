@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\View\ViewException;
+use Override;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -36,7 +37,7 @@ final class ThemeContractRenderTest extends TestCase
 
     private string $fixtureRoot;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -52,7 +53,7 @@ final class ThemeContractRenderTest extends TestCase
         $this->assertCount(3, $registry->all(), json_encode($registry->withFaulty(), JSON_THROW_ON_ERROR));
     }
 
-    #[\Override]
+    #[Override]
     protected function tearDown(): void
     {
         File::deleteDirectory($this->fixtureRoot);
@@ -414,6 +415,19 @@ final class ThemeContractRenderTest extends TestCase
         }
     }
 
+    public function test_consent_text_speaks_for_the_page_and_names_browser_storage_in_both_languages(): void
+    {
+        $german = view('pages.components.marketing-choice', ['locale' => 'de'])->render();
+        $this->assertStringContainsString('Diese Seite setzt keine Cookies', $german);
+        $this->assertStringContainsString('Deine Auswahl wird in deinem Browser gespeichert.', $german);
+        $this->assertStringNotContainsString('jederzeit jederzeit', $german);
+        $this->assertStringContainsString('utm_content)', $german);
+
+        $english = view('pages.components.marketing-choice', ['locale' => 'en'])->render();
+        $this->assertStringContainsString('This page sets no cookies', $english);
+        $this->assertStringContainsString('Your choice is stored in your browser.', $english);
+    }
+
     private function fixture(string $slug, bool $requiresAlpine = false, bool $tile = false): void
     {
         $path = $this->fixtureRoot.'/pages/themes/'.$slug;
@@ -490,7 +504,7 @@ final class ThemeContractRenderTest extends TestCase
             'path' => $path,
             'display_name' => basename($path),
             'mime_type' => 'image/png',
-            'bytes' => strlen($contents),
+            'bytes' => \strlen($contents),
             'width' => 4,
             'height' => 4,
         ]);
@@ -500,16 +514,16 @@ final class ThemeContractRenderTest extends TestCase
     {
         $this->assertNotInstanceOf(Model::class, $value);
         $this->assertNotInstanceOf(Request::class, $value);
-        if (is_object($value)) {
+        if (\is_object($value)) {
             $this->assertContains($value::class, [PageDisplay::class, LinkDisplay::class, GradientValue::class]);
             $value = get_object_vars($value);
         }
-        if (is_array($value)) {
+        if (\is_array($value)) {
             foreach ($value as $nested) {
                 $this->assertPlainValues($nested);
             }
         } else {
-            $this->assertTrue(is_scalar($value) || $value === null);
+            $this->assertTrue(\is_scalar($value) || $value === null);
         }
     }
 }

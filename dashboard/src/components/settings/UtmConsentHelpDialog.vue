@@ -19,8 +19,8 @@ import footerEn from '@/assets/marketing_preferences_en.webp'
 const { locale, t } = useI18n()
 const localized = computed(() =>
   locale.value === 'de'
-    ? { dialog: dialogDe, dialogHeight: 359, footer: footerDe, lawLocale: 'DE' }
-    : { dialog: dialogEn, dialogHeight: 340, footer: footerEn, lawLocale: 'EN' },
+    ? { dialog: dialogDe, dialogHeight: 376, footer: footerDe, lawLocale: 'DE' }
+    : { dialog: dialogEn, dialogHeight: 358, footer: footerEn, lawLocale: 'EN' },
 )
 </script>
 
@@ -109,6 +109,9 @@ const localized = computed(() =>
           height="102"
           style="justify-self: center"
         />
+        <p>
+          <strong>{{ t('utm_consent_help.personal_values') }}</strong>
+        </p>
         <p>
           {{ t('utm_consent_help.more') }}
           <a
