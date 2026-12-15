@@ -182,6 +182,8 @@ FROM runtime AS dev
 COPY --from=composer-binary /usr/bin/composer /usr/local/bin/composer
 RUN apk add --no-cache git
 # dex runs as the host uid, which has no home directory in the container.
-ENV COMPOSER_HOME=/tmp/composer
+# Chromium does not start without a writable config directory.
+ENV COMPOSER_HOME=/tmp/composer \
+    XDG_CONFIG_HOME=/tmp/xdg-config
 
 FROM runtime AS production
