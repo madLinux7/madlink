@@ -11,6 +11,7 @@ docker build --target theme-checker \
     --build-arg "FRANKENPHP_IMAGE=$FRANKENPHP_IMAGE" \
     --build-arg "NODE_IMAGE=$NODE_IMAGE" \
     --build-arg "COMPOSER_IMAGE=$COMPOSER_IMAGE" \
+    --build-arg "RUST_IMAGE=$RUST_IMAGE" \
     -t "ghcr.io/madlinux7/madlink-theme-checker:$revision" \
     -t "madlink-theme-checker:local-$revision" \
     -f "$context/docker/Dockerfile" "$context"

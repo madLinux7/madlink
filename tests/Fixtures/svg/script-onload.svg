@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="50" height="50" viewBox="0 0 50 50" onload="alert(1)">
+  <script>alert(document.domain)</script>
+  <a xlink:href="https://example.com/track"><rect width="50" height="50" fill="#22c55e"/></a>
+  <image width="10" height="10" xlink:href="https://example.com/pixel.png"/>
+</svg>

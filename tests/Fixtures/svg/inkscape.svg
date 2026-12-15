@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 210 297"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4 (e7c3feb100, 2024-10-09)"
+   sodipodi:docname="logo.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     inkscape:zoom="0.74"
+     inkscape:current-layer="layer1" />
+  <defs id="defs1">
+    <linearGradient id="grad1" inkscape:collect="always">
+      <stop style="stop-color:#2a9d8f;stop-opacity:1" offset="0" id="stop1" />
+      <stop style="stop-color:#264653;stop-opacity:1" offset="1" id="stop2" />
+    </linearGradient>
+  </defs>
+  <g inkscape:label="Layer 1" inkscape:groupmode="layer" id="layer1">
+    <rect style="fill:url(#grad1);stroke-width:0.26" id="rect1" width="150" height="100" x="30" y="40" sodipodi:insensitive="true" />
+    <path style="fill:#e9c46a" d="M 60,200 120,160 180,200 Z" id="path1" sodipodi:nodetypes="cccc" />
+  </g>
+</svg>

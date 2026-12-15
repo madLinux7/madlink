@@ -200,6 +200,12 @@ final class AboutAndLicenseTest extends TestCase
                 $this->assertNotEmpty($entries->where('name', $name));
             }
         }
+        // The image compiles svg-hush at the version the Dockerfile pins.
+        preg_match('/^ARG SVG_HUSH_VERSION=(\S+)$/m', File::get(base_path('docker/Dockerfile')), $pinned);
+        $svgHush = $entries->firstWhere('id', 'cargo:svg-hush');
+        $this->assertSame([$pinned[1]], $svgHush['versions']);
+        $this->assertSame('Apache-2.0 OR MIT', $svgHush['spdx']);
+        $this->assertNotEmpty($svgHush['license_text_ids']);
         $badge = $entries->firstWhere('id', 'verified-badge');
         $this->assertSame('author_confirmed', $badge['status']);
         $this->assertSame('AGPL-3.0-or-later', $badge['spdx']);

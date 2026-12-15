@@ -100,3 +100,13 @@ entered it. License texts were copied byte-for-byte from the installed packages.
 Three upstream texts changed only in their copyright line
 (`graham-campbell/result-type`, `phpseclib/phpseclib`, `ramsey/uuid`). The npm
 inventories and asset fingerprints were not touched.
+
+On 2026-12-15, `svg-hush` 0.9.7 entered the container image as a program compiled in
+a build stage of `docker/Dockerfile`. The catalog lists it and the 27 crates linked
+into it under `cargo:` identities, taken from `cargo tree --edges normal` on the
+crate's own lock file for the amd64 and arm64 musl targets (the same list for both).
+Procedural-macro crates and their dependencies run only at build time and are not
+listed. License texts were copied byte-for-byte from the crates.io packages. The
+published `svg-hush` crate declares `Apache-2.0 OR MIT` and contains the MIT text
+only. The Rust standard library and musl, which the linker also puts into the
+binary, belong to the open review of runtime and base-image components above.

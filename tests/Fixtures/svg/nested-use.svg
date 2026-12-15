@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<defs>
+<rect id="a0" width="1" height="1" fill="#000"/>
+<g id="a1"><use xlink:href="#a0" x="0"/><use xlink:href="#a0" x="1"/><use xlink:href="#a0" x="2"/><use xlink:href="#a0" x="3"/><use xlink:href="#a0" x="4"/><use xlink:href="#a0" x="5"/><use xlink:href="#a0" x="6"/><use xlink:href="#a0" x="7"/><use xlink:href="#a0" x="8"/><use xlink:href="#a0" x="9"/></g>
+<g id="a2"><use xlink:href="#a1" x="0"/><use xlink:href="#a1" x="1"/><use xlink:href="#a1" x="2"/><use xlink:href="#a1" x="3"/><use xlink:href="#a1" x="4"/><use xlink:href="#a1" x="5"/><use xlink:href="#a1" x="6"/><use xlink:href="#a1" x="7"/><use xlink:href="#a1" x="8"/><use xlink:href="#a1" x="9"/></g>
+<g id="a3"><use xlink:href="#a2" x="0"/><use xlink:href="#a2" x="1"/><use xlink:href="#a2" x="2"/><use xlink:href="#a2" x="3"/><use xlink:href="#a2" x="4"/><use xlink:href="#a2" x="5"/><use xlink:href="#a2" x="6"/><use xlink:href="#a2" x="7"/><use xlink:href="#a2" x="8"/><use xlink:href="#a2" x="9"/></g>
+<g id="a4"><use xlink:href="#a3" x="0"/><use xlink:href="#a3" x="1"/><use xlink:href="#a3" x="2"/><use xlink:href="#a3" x="3"/><use xlink:href="#a3" x="4"/><use xlink:href="#a3" x="5"/><use xlink:href="#a3" x="6"/><use xlink:href="#a3" x="7"/><use xlink:href="#a3" x="8"/><use xlink:href="#a3" x="9"/></g>
+<g id="a5"><use xlink:href="#a4" x="0"/><use xlink:href="#a4" x="1"/><use xlink:href="#a4" x="2"/><use xlink:href="#a4" x="3"/><use xlink:href="#a4" x="4"/><use xlink:href="#a4" x="5"/><use xlink:href="#a4" x="6"/><use xlink:href="#a4" x="7"/><use xlink:href="#a4" x="8"/><use xlink:href="#a4" x="9"/></g>
+<g id="a6"><use xlink:href="#a5" x="0"/><use xlink:href="#a5" x="1"/><use xlink:href="#a5" x="2"/><use xlink:href="#a5" x="3"/><use xlink:href="#a5" x="4"/><use xlink:href="#a5" x="5"/><use xlink:href="#a5" x="6"/><use xlink:href="#a5" x="7"/><use xlink:href="#a5" x="8"/><use xlink:href="#a5" x="9"/></g>
+<g id="a7"><use xlink:href="#a6" x="0"/><use xlink:href="#a6" x="1"/><use xlink:href="#a6" x="2"/><use xlink:href="#a6" x="3"/><use xlink:href="#a6" x="4"/><use xlink:href="#a6" x="5"/><use xlink:href="#a6" x="6"/><use xlink:href="#a6" x="7"/><use xlink:href="#a6" x="8"/><use xlink:href="#a6" x="9"/></g>
+<g id="a8"><use xlink:href="#a7" x="0"/><use xlink:href="#a7" x="1"/><use xlink:href="#a7" x="2"/><use xlink:href="#a7" x="3"/><use xlink:href="#a7" x="4"/><use xlink:href="#a7" x="5"/><use xlink:href="#a7" x="6"/><use xlink:href="#a7" x="7"/><use xlink:href="#a7" x="8"/><use xlink:href="#a7" x="9"/></g>
+</defs>
+<use xlink:href="#a8"/>
+</svg>

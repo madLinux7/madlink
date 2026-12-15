@@ -2331,6 +2331,118 @@
     {
       "id": "npm:quansync@1.0.0",
       "files": []
+    },
+    {
+      "id": "cargo:base64",
+      "files": []
+    },
+    {
+      "id": "cargo:data-url",
+      "files": []
+    },
+    {
+      "id": "cargo:form_urlencoded",
+      "files": []
+    },
+    {
+      "id": "cargo:icu_collections",
+      "files": []
+    },
+    {
+      "id": "cargo:icu_locale_core",
+      "files": []
+    },
+    {
+      "id": "cargo:icu_normalizer",
+      "files": []
+    },
+    {
+      "id": "cargo:icu_normalizer_data",
+      "files": []
+    },
+    {
+      "id": "cargo:icu_properties",
+      "files": []
+    },
+    {
+      "id": "cargo:icu_properties_data",
+      "files": []
+    },
+    {
+      "id": "cargo:icu_provider",
+      "files": []
+    },
+    {
+      "id": "cargo:idna",
+      "files": []
+    },
+    {
+      "id": "cargo:idna_adapter",
+      "files": []
+    },
+    {
+      "id": "cargo:litemap",
+      "files": []
+    },
+    {
+      "id": "cargo:percent-encoding",
+      "files": []
+    },
+    {
+      "id": "cargo:potential_utf",
+      "files": []
+    },
+    {
+      "id": "cargo:quick-error",
+      "files": []
+    },
+    {
+      "id": "cargo:smallvec",
+      "files": []
+    },
+    {
+      "id": "cargo:stable_deref_trait",
+      "files": []
+    },
+    {
+      "id": "cargo:svg-hush",
+      "files": []
+    },
+    {
+      "id": "cargo:tinystr",
+      "files": []
+    },
+    {
+      "id": "cargo:url",
+      "files": []
+    },
+    {
+      "id": "cargo:utf8_iter",
+      "files": []
+    },
+    {
+      "id": "cargo:writeable",
+      "files": []
+    },
+    {
+      "id": "cargo:xml",
+      "files": []
+    },
+    {
+      "id": "cargo:yoke",
+      "files": []
+    },
+    {
+      "id": "cargo:zerofrom",
+      "files": []
+    },
+    {
+      "id": "cargo:zerotrie",
+      "files": []
+    },
+    {
+      "id": "cargo:zerovec",
+      "files": []
     }
   ]
 }

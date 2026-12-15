@@ -3,6 +3,7 @@
 ARG FRANKENPHP_IMAGE=dunglas/frankenphp:php8.6-alpine
 ARG NODE_IMAGE=node:24-alpine
 ARG COMPOSER_IMAGE=composer:2
+ARG RUST_IMAGE=rust:1-alpine
 
 FROM ${COMPOSER_IMAGE} AS composer-binary
 
@@ -44,6 +45,13 @@ COPY public/assets ./public/assets
 RUN cd dashboard \
     && pnpm run build
 
+# svg-hush publishes no binaries. Alpine's Rust target is musl, so the result is one static file.
+FROM ${RUST_IMAGE} AS svg-hush-builder
+
+ARG SVG_HUSH_VERSION=0.9.7
+
+RUN cargo install svg-hush --version "=${SVG_HUSH_VERSION}" --locked --root /out
+
 FROM scratch AS application-source
 
 COPY artisan composer.json LICENSE AUTHORS /app/
@@ -70,6 +78,9 @@ RUN install-php-extensions \
     sockets
 
 RUN apk add --no-cache ffmpeg vips-tools
+
+# Sanitizes uploaded SVG files. Root-owned in an image layer, so the application cannot replace it.
+COPY --from=svg-hush-builder /out/bin/svg-hush /usr/local/bin/svg-hush
 
 FROM php-base AS vendor-builder
 

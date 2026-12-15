@@ -84,6 +84,7 @@ jobs:
             FRANKENPHP_IMAGE=${{ env.FRANKENPHP_IMAGE }}
             NODE_IMAGE=${{ env.NODE_IMAGE }}
             COMPOSER_IMAGE=${{ env.COMPOSER_IMAGE }}
+            RUST_IMAGE=${{ env.RUST_IMAGE }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -104,6 +105,7 @@ jobs:
             FRANKENPHP_IMAGE=${{ env.FRANKENPHP_IMAGE }}
             NODE_IMAGE=${{ env.NODE_IMAGE }}
             COMPOSER_IMAGE=${{ env.COMPOSER_IMAGE }}
+            RUST_IMAGE=${{ env.RUST_IMAGE }}
             FEATURE_SCRAPER=true
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}

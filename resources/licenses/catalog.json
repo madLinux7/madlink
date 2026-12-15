@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-12-06",
+  "reviewed_at": "2026-12-15",
   "application_license_text_id": "text-0d96a4ff68ad6d4b6f1f",
   "third_party": [
     {
@@ -5717,6 +5717,550 @@
         "de": "",
         "en": ""
       }
+    },
+    {
+      "id": "cargo:base64",
+      "category": "libraries",
+      "name": "base64",
+      "versions": [
+        "0.23.1"
+      ],
+      "origin": "https://github.com/marshallpierce/rust-base64",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-ab499c75a0f0da8e0fe8"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:data-url",
+      "category": "libraries",
+      "name": "data-url",
+      "versions": [
+        "0.3.2"
+      ],
+      "origin": "https://github.com/servo/rust-url",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-b38f11f6096706e6de55"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:form_urlencoded",
+      "category": "libraries",
+      "name": "form_urlencoded",
+      "versions": [
+        "1.2.2"
+      ],
+      "origin": "https://github.com/servo/rust-url",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-20c7855c364d57ea4c97"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:icu_collections",
+      "category": "libraries",
+      "name": "icu_collections",
+      "versions": [
+        "2.1.1"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:icu_locale_core",
+      "category": "libraries",
+      "name": "icu_locale_core",
+      "versions": [
+        "2.1.1"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:icu_normalizer",
+      "category": "libraries",
+      "name": "icu_normalizer",
+      "versions": [
+        "2.1.1"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:icu_normalizer_data",
+      "category": "libraries",
+      "name": "icu_normalizer_data",
+      "versions": [
+        "2.1.1"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:icu_properties",
+      "category": "libraries",
+      "name": "icu_properties",
+      "versions": [
+        "2.1.2"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:icu_properties_data",
+      "category": "libraries",
+      "name": "icu_properties_data",
+      "versions": [
+        "2.1.2"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:icu_provider",
+      "category": "libraries",
+      "name": "icu_provider",
+      "versions": [
+        "2.1.1"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:idna",
+      "category": "libraries",
+      "name": "idna",
+      "versions": [
+        "1.1.0"
+      ],
+      "origin": "https://github.com/servo/rust-url",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-b38f11f6096706e6de55"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:idna_adapter",
+      "category": "libraries",
+      "name": "idna_adapter",
+      "versions": [
+        "1.2.1"
+      ],
+      "origin": "https://github.com/hsivonen/idna_adapter",
+      "spdx": "Apache-2.0 OR MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-8b43ce8accd61e9d370b"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:litemap",
+      "category": "libraries",
+      "name": "litemap",
+      "versions": [
+        "0.8.1"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:percent-encoding",
+      "category": "libraries",
+      "name": "percent-encoding",
+      "versions": [
+        "2.3.2"
+      ],
+      "origin": "https://github.com/servo/rust-url",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-b38f11f6096706e6de55"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:potential_utf",
+      "category": "libraries",
+      "name": "potential_utf",
+      "versions": [
+        "0.1.4"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:quick-error",
+      "category": "libraries",
+      "name": "quick-error",
+      "versions": [
+        "2.0.1"
+      ],
+      "origin": "https://github.com/tailhook/quick-error",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-c6596eb7be8581c18be7",
+        "text-058f01fe181608d027fc"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:smallvec",
+      "category": "libraries",
+      "name": "smallvec",
+      "versions": [
+        "1.15.1"
+      ],
+      "origin": "https://github.com/servo/rust-smallvec",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-0b28172679e0009b655d"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:stable_deref_trait",
+      "category": "libraries",
+      "name": "stable_deref_trait",
+      "versions": [
+        "1.2.1"
+      ],
+      "origin": "https://github.com/storyyeller/stable_deref_trait",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-5e05b024f653a5ce199e"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:svg-hush",
+      "category": "libraries",
+      "name": "svg-hush",
+      "versions": [
+        "0.9.7"
+      ],
+      "origin": "https://github.com/cloudflare/svg-hush",
+      "spdx": "Apache-2.0 OR MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-6acc54f3cf26c31587f4"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Bereinigt hochgeladene SVG-Dateien; als Programm im Container-Image enthalten. Als Apache-2.0 OR MIT deklariert; das veröffentlichte Paket enthält nur den MIT-Text.",
+        "en": "Sanitizes uploaded SVG files; shipped as a program in the container image. Declared as Apache-2.0 OR MIT; the published crate contains the MIT text only."
+      }
+    },
+    {
+      "id": "cargo:tinystr",
+      "category": "libraries",
+      "name": "tinystr",
+      "versions": [
+        "0.8.2"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:url",
+      "category": "libraries",
+      "name": "url",
+      "versions": [
+        "2.5.8"
+      ],
+      "origin": "https://github.com/servo/rust-url",
+      "spdx": "MIT OR Apache-2.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-a60eea817514531668d7",
+        "text-b38f11f6096706e6de55"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:utf8_iter",
+      "category": "libraries",
+      "name": "utf8_iter",
+      "versions": [
+        "1.0.4"
+      ],
+      "origin": "https://github.com/hsivonen/utf8_iter",
+      "spdx": "Apache-2.0 OR MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-c30152c94a6d75e021ad",
+        "text-cfc7749b96f63bd31c3c",
+        "text-3fa4ca83dcc9237839b1"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:writeable",
+      "category": "libraries",
+      "name": "writeable",
+      "versions": [
+        "0.6.2"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:xml",
+      "category": "libraries",
+      "name": "xml",
+      "versions": [
+        "1.4.0"
+      ],
+      "origin": "https://github.com/kornelski/xml-rs",
+      "spdx": "MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-0dc18d924dc0a5f41172"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:yoke",
+      "category": "libraries",
+      "name": "yoke",
+      "versions": [
+        "0.8.1"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:zerofrom",
+      "category": "libraries",
+      "name": "zerofrom",
+      "versions": [
+        "0.1.6"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:zerotrie",
+      "category": "libraries",
+      "name": "zerotrie",
+      "versions": [
+        "0.2.3"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
+    },
+    {
+      "id": "cargo:zerovec",
+      "category": "libraries",
+      "name": "zerovec",
+      "versions": [
+        "0.11.5"
+      ],
+      "origin": "https://github.com/unicode-org/icu4x",
+      "spdx": "Unicode-3.0",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-f367c1b8e1aa26243525"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "Statisch in das Programm svg-hush des Container-Images gelinkt.",
+        "en": "Statically linked into the svg-hush program of the container image."
+      }
     }
   ],
   "license_texts": [
@@ -6859,6 +7403,90 @@
       "file": "text-a2ba3111206940764c7b.txt",
       "origin": "https://github.com/symfony/polyfill-php81",
       "sha256": "a2ba3111206940764c7b262f3f3d2c0eefefff6171bc774f9f137d71e702be1c"
+    },
+    {
+      "id": "text-a60eea817514531668d7",
+      "file": "text-a60eea817514531668d7.txt",
+      "origin": "https://github.com/marshallpierce/rust-base64",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+      "id": "text-ab499c75a0f0da8e0fe8",
+      "file": "text-ab499c75a0f0da8e0fe8.txt",
+      "origin": "https://github.com/marshallpierce/rust-base64",
+      "sha256": "ab499c75a0f0da8e0fe83bf9ba3a27e5c39705310f07107c6c66b69958d2401c"
+    },
+    {
+      "id": "text-b38f11f6096706e6de55",
+      "file": "text-b38f11f6096706e6de55.txt",
+      "origin": "https://github.com/servo/rust-url",
+      "sha256": "b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5"
+    },
+    {
+      "id": "text-20c7855c364d57ea4c97",
+      "file": "text-20c7855c364d57ea4c97.txt",
+      "origin": "https://github.com/servo/rust-url",
+      "sha256": "20c7855c364d57ea4c97889a5e8d98470a9952dade37bd9248b9a54431670e5e"
+    },
+    {
+      "id": "text-f367c1b8e1aa26243525",
+      "file": "text-f367c1b8e1aa26243525.txt",
+      "origin": "https://github.com/unicode-org/icu4x",
+      "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2"
+    },
+    {
+      "id": "text-8b43ce8accd61e9d370b",
+      "file": "text-8b43ce8accd61e9d370b.txt",
+      "origin": "https://github.com/hsivonen/idna_adapter",
+      "sha256": "8b43ce8accd61e9d370b5ca9e9c4f953279b5c239926c62315b40e24df51b726"
+    },
+    {
+      "id": "text-c6596eb7be8581c18be7",
+      "file": "text-c6596eb7be8581c18be7.txt",
+      "origin": "https://github.com/tailhook/quick-error",
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+    },
+    {
+      "id": "text-058f01fe181608d027fc",
+      "file": "text-058f01fe181608d027fc.txt",
+      "origin": "https://github.com/tailhook/quick-error",
+      "sha256": "058f01fe181608d027fcde7e528fc03ea3cf90f30903c407644b0a9bbc54f500"
+    },
+    {
+      "id": "text-0b28172679e0009b655d",
+      "file": "text-0b28172679e0009b655d.txt",
+      "origin": "https://github.com/servo/rust-smallvec",
+      "sha256": "0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9"
+    },
+    {
+      "id": "text-5e05b024f653a5ce199e",
+      "file": "text-5e05b024f653a5ce199e.txt",
+      "origin": "https://github.com/storyyeller/stable_deref_trait",
+      "sha256": "5e05b024f653a5ce199e77cbbbd42fb5553562ec714b819421ed0c3e552a75d7"
+    },
+    {
+      "id": "text-6acc54f3cf26c31587f4",
+      "file": "text-6acc54f3cf26c31587f4.txt",
+      "origin": "https://github.com/cloudflare/svg-hush",
+      "sha256": "6acc54f3cf26c31587f4a18c0bd06368ea34a90061ed7896ad3199d008879470"
+    },
+    {
+      "id": "text-c30152c94a6d75e021ad",
+      "file": "text-c30152c94a6d75e021ad.txt",
+      "origin": "https://github.com/hsivonen/utf8_iter",
+      "sha256": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c"
+    },
+    {
+      "id": "text-3fa4ca83dcc9237839b1",
+      "file": "text-3fa4ca83dcc9237839b1.txt",
+      "origin": "https://github.com/hsivonen/utf8_iter",
+      "sha256": "3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c"
+    },
+    {
+      "id": "text-0dc18d924dc0a5f41172",
+      "file": "text-0dc18d924dc0a5f41172.txt",
+      "origin": "https://github.com/kornelski/xml-rs",
+      "sha256": "0dc18d924dc0a5f41172a393012843a5eaaef338e795b3645da9cc3b6068220b"
     }
   ]
 }
