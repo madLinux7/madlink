@@ -140,6 +140,7 @@ class TemporaryAssetService
             'Cache-Control' => 'private, no-store',
             'Content-Type' => $asset->mime_type ?? 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
+            ...UploadMediaType::sandboxHeaders((string) $asset->mime_type),
         ]);
     }
 

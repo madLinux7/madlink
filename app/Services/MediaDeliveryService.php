@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\UploadMediaType;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\User;
@@ -98,7 +99,7 @@ class MediaDeliveryService
         $disk = Storage::disk($media->disk);
         abort_unless($media->pending_deletion_at === null, 404);
         abort_unless($disk->exists($media->path), 404);
-        abort_unless(\App\Enums\UploadMediaType::tryFrom($media->mime_type) !== null, 404);
+        abort_unless(UploadMediaType::tryFrom($media->mime_type) !== null, 404);
 
         return response()->file($disk->path($media->path), [
             'Content-Type' => $media->mime_type,
@@ -106,6 +107,7 @@ class MediaDeliveryService
             'Cache-Control' => 'private, no-store, max-age=0',
             'Pragma' => 'no-cache',
             'Vary' => 'Cookie, Authorization',
+            ...UploadMediaType::sandboxHeaders((string) $media->mime_type),
         ])->setPrivate();
     }
 
@@ -115,7 +117,7 @@ class MediaDeliveryService
             return null;
         }
         $map = request()->attributes->get('media-paths', []);
-        if (! array_key_exists($path, $map)) {
+        if (! \array_key_exists($path, $map)) {
             $map[$path] = Media::query()->where('path', $path)->first();
             request()->attributes->set('media-paths', $map);
         }

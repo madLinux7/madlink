@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Mockery;
 use Override;
 use Tests\Concerns\RefreshDatabase;
@@ -23,6 +24,10 @@ use Tests\TestCase;
 class MediaLifecycleTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const string SVG_POLICY = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox";
+
+    private const string SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>';
 
     #[Override]
     protected function setUp(): void
@@ -59,6 +64,7 @@ class MediaLifecycleTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'image/webp')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeaderMissing('Content-Security-Policy')
             ->assertHeaderMissing('Set-Cookie');
         $this->assertStringContainsString('no-store', $this->get($url)->headers->get('Cache-Control'));
         $this->withHeader('Range', 'bytes=0-9')->get($url)->assertStatus(206)->assertHeader('Content-Length', '10');
@@ -423,5 +429,58 @@ class MediaLifecycleTest extends TestCase
             ])
             ->assertUnprocessable();
         $this->assertSame(0, Media::query()->count());
+    }
+
+    public function test_svg_media_is_served_with_the_sandbox_policy_on_every_media_route(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id, 'is_published' => true]);
+        $media = Media::query()->create([
+            'account_owner_id' => $owner->id,
+            'disk' => 'local',
+            'path' => 'uploads/'.$owner->id.'/'.(string) Str::ulid().'.svg',
+            'display_name' => 'logo.svg',
+            'mime_type' => 'image/svg+xml',
+            'bytes' => \strlen(self::SVG),
+        ]);
+        $media->usages()->create(['page_id' => $page->id, 'kind' => 'link-thumbnail', 'slot' => 'a']);
+        Storage::disk('local')->put($media->path, self::SVG);
+
+        $this->assertSvgHeaders($this->get('/media/'.$media->public_access_id))->assertHeaderMissing('Set-Cookie');
+        $this->actingAs($owner);
+        $this->assertSvgHeaders($this->get("/api/v1/pages/{$page->slug}/media/{$media->id}/file"));
+        $this->assertSvgHeaders($this->get("/api/v1/account/media/{$media->id}/file"));
+    }
+
+    public function test_the_public_media_route_answers_a_missing_id_without_a_cookie(): void
+    {
+        $this->get('/media/'.str_repeat('a', 64))->assertNotFound()->assertHeaderMissing('Set-Cookie');
+    }
+
+    public function test_svg_uploads_are_still_refused_as_backgrounds(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $this
+            ->actingAs($owner)
+            ->postJson("/api/v1/pages/{$page->slug}/temporary-assets/background", [
+                'file' => UploadedFile::fake()->createWithContent('logo.svg', self::SVG),
+            ])
+            ->assertUnprocessable();
+        $this
+            ->postJson("/api/v1/pages/{$page->slug}/background", [
+                'image' => UploadedFile::fake()->createWithContent('logo.svg', self::SVG),
+            ])
+            ->assertUnprocessable();
+        $this->assertSame(0, Media::query()->count());
+    }
+
+    private function assertSvgHeaders(TestResponse $response): TestResponse
+    {
+        return $response
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml')
+            ->assertHeader('Content-Security-Policy', self::SVG_POLICY)
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 }

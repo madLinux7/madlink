@@ -519,6 +519,33 @@ class TemporaryAssetTest extends TestCase
         }
     }
 
+    public function test_a_staged_svg_is_served_with_the_sandbox_policy(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->superadmin()->create();
+        $page = Page::factory()->create();
+        $asset = TemporaryAsset::query()->create([
+            'user_id' => $user->id,
+            'page_id' => $page->id,
+            'kind' => 'link-thumbnail',
+            'disk' => 'local',
+            'path' => 'tmp/link-thumbnail/logo.svg',
+            'key' => (string) Str::ulid(),
+            'mime_type' => 'image/svg+xml',
+            'is_public' => false,
+            'expires_at' => now()->addHour(),
+        ]);
+        Storage::disk('local')->put($asset->path, '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>');
+
+        $this
+            ->actingAs($user)
+            ->get("/api/v1/pages/{$page->slug}/temporary-assets/{$asset->key}")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml')
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox")
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
     public function test_private_media_cannot_be_used_by_another_page_or_user(): void
     {
         Storage::fake('local');
