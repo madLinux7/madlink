@@ -554,11 +554,14 @@ export default {
     passkey: 'Sign in with a passkey',
     alternative: 'or',
     two_factor_title: 'Two-factor authentication',
-    two_factor_help: 'Enter an authenticator code or a recovery code.',
+    two_factor_help: 'Enter the six-digit code from your authenticator app or use a recovery code.',
     authentication_code: 'Authentication code',
+    use_recovery_code: 'Use a recovery code',
+    recovery_code: 'Recovery code',
     continue: 'Continue',
     error: {
       passkey: 'Passkey authentication failed.',
+      invalid_code: 'This code is invalid. Check it and try again.',
     },
   },
   security: {
@@ -1059,6 +1062,7 @@ export default {
   },
   common: {
     read_only: 'Read-only access',
+    code_digit: 'Digit {index} of {total}',
     save: 'Save',
     cancel: 'Cancel',
     crop_photo: 'Crop photo',

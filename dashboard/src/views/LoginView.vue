@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import { PhKey } from '@phosphor-icons/vue'
+import { PhCaretDown } from '@phosphor-icons/vue'
 import { getFeatures } from '@/api/globalSettings'
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted, useTemplateRef, type VNode } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { Passkeys } from '@laravel/passkeys'
+import { isAxiosError } from 'axios'
+import {
+  AccordionContent,
+  AccordionHeader,
+  AccordionItem,
+  AccordionRoot,
+  AccordionTrigger,
+} from 'reka-ui'
 
 import AppearanceMenu from '@/components/ui/AppearanceMenu.vue'
 import DashboardBrand from '@/components/ui/DashboardBrand.vue'
+import ErrorToast from '@/components/ui/ErrorToast.vue'
 import InstanceLegalLinks from '@/components/legal/InstanceLegalLinks.vue'
+import MadlinkPinInput from '@/components/ui/MadlinkPinInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -27,6 +38,14 @@ const email = ref('')
 const password = ref('')
 const requiresTwoFactor = ref(false)
 const twoFactorCode = ref('')
+const recoveryOpen = ref(false)
+const recoveryCode = ref('')
+const pinInput = useTemplateRef('pinInput')
+const codeRefusedToastOpen = ref(false)
+const activeCode = computed(() => (recoveryOpen.value ? recoveryCode.value : twoFactorCode.value))
+const codeComplete = computed(() =>
+  recoveryOpen.value ? recoveryCode.value.length > 0 : twoFactorCode.value.length === 6,
+)
 const passkeysSupported = Passkeys.isSupported()
 
 async function handleSubmit() {
@@ -39,12 +58,35 @@ async function handleSubmit() {
   }
 }
 
+function focusRecoveryField(vnode: VNode) {
+  // No scrolling: the area is still collapsed when the field mounts.
+  ;(vnode.el as HTMLInputElement).focus({ preventScroll: true })
+}
+
+function toggleRecovery(open: boolean) {
+  recoveryOpen.value = open
+  if (!open) recoveryCode.value = ''
+}
+
 async function handleTwoFactor() {
+  if (!codeComplete.value) return
+  codeRefusedToastOpen.value = false
   try {
-    await auth.completeTwoFactor(twoFactorCode.value)
+    await auth.completeTwoFactor(activeCode.value)
     await router.push({ name: 'dashboard-root' })
-  } catch {
-    // error is set in the store
+  } catch (error: unknown) {
+    // The store has set the error. A refused code is told by a translated toast instead;
+    // the backend marks it only by this text, an expired challenge is a 422 as well.
+    if (
+      isAxiosError(error) &&
+      error.response?.status === 422 &&
+      error.response.data?.message === 'The authentication code is invalid.'
+    ) {
+      auth.error = null
+      codeRefusedToastOpen.value = true
+    }
+    twoFactorCode.value = ''
+    if (!recoveryOpen.value) pinInput.value?.focus()
   }
 }
 
@@ -169,22 +211,53 @@ async function handlePasskey() {
             <p class="login-subtitle">{{ t('auth.two_factor_help') }}</p>
           </div>
         </div>
-        <div class="form-field">
-          <label
-            class="madlink-dense-label"
-            for="two-factor-code"
-          >
-            {{ t('auth.authentication_code') }}
-          </label>
-          <input
-            id="two-factor-code"
-            v-model="twoFactorCode"
-            type="text"
-            required
-            autocomplete="one-time-code"
-            autofocus
-          />
-        </div>
+        <MadlinkPinInput
+          ref="pinInput"
+          v-model="twoFactorCode"
+          :label="t('auth.authentication_code')"
+          :readonly="auth.loading"
+          autofocus
+        />
+        <AccordionRoot
+          type="single"
+          collapsible
+          @update:model-value="toggleRecovery($event === 'recovery')"
+        >
+          <AccordionItem value="recovery">
+            <AccordionHeader
+              as="h2"
+              class="recovery-heading"
+            >
+              <AccordionTrigger class="recovery-trigger">
+                <span>{{ t('auth.use_recovery_code') }}</span>
+                <PhCaretDown
+                  :size="16"
+                  aria-hidden="true"
+                />
+              </AccordionTrigger>
+            </AccordionHeader>
+            <Transition name="collapse">
+              <AccordionContent class="recovery-content">
+                <div class="form-field recovery-field">
+                  <label
+                    class="madlink-dense-label"
+                    for="recovery-code"
+                    >{{ t('auth.recovery_code') }}</label
+                  >
+                  <input
+                    id="recovery-code"
+                    v-model.trim="recoveryCode"
+                    type="text"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    @vue:mounted="focusRecoveryField"
+                  />
+                </div>
+              </AccordionContent>
+            </Transition>
+          </AccordionItem>
+        </AccordionRoot>
         <div
           v-if="auth.error"
           class="form-error"
@@ -194,7 +267,7 @@ async function handlePasskey() {
         <button
           type="submit"
           class="btn btn-primary login-action"
-          :disabled="auth.loading"
+          :disabled="auth.loading || !codeComplete"
         >
           {{ auth.loading ? t('common.loading') : t('auth.continue') }}
         </button>
@@ -202,6 +275,10 @@ async function handlePasskey() {
       <InstanceLegalLinks />
     </div>
   </div>
+  <ErrorToast
+    v-model:open="codeRefusedToastOpen"
+    :msg="t('auth.error.invalid_code')"
+  />
 </template>
 
 <style scoped>
@@ -289,6 +366,76 @@ async function handlePasskey() {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.recovery-heading {
+  margin: 0;
+  font: inherit;
+}
+
+.recovery-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recovery-trigger svg {
+  flex-shrink: 0;
+  transition: transform var(--transition);
+}
+
+.recovery-trigger[data-state='open'] svg {
+  transform: rotate(180deg);
+}
+
+/* The negative margin gives the field's focus ring room inside the clipped area. */
+.recovery-content {
+  margin: 0 -4px -4px;
+  overflow: hidden;
+}
+
+.recovery-field {
+  padding: 12px 4px 4px;
+}
+
+.recovery-content[data-state='open'] {
+  animation: recovery-open 160ms ease-out;
+}
+
+.recovery-content[data-state='closed'] {
+  animation: recovery-close 160ms ease-out;
+}
+
+@keyframes recovery-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--reka-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes recovery-close {
+  from {
+    height: var(--reka-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
 }
 
 @media (max-width: 480px) {

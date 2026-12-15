@@ -562,11 +562,15 @@ export default {
     passkey: 'Mit Passkey anmelden',
     alternative: 'oder',
     two_factor_title: 'Zwei-Faktor-Authentifizierung',
-    two_factor_help: 'Gib einen Authenticator-Code oder Wiederherstellungscode ein.',
+    two_factor_help:
+      'Gib den sechsstelligen Code aus deiner Authenticator-App ein oder verwende einen Wiederherstellungscode.',
     authentication_code: 'Authentifizierungscode',
+    use_recovery_code: 'Wiederherstellungscode verwenden',
+    recovery_code: 'Wiederherstellungscode',
     continue: 'Weiter',
     error: {
       passkey: 'Die Anmeldung mit Passkey ist fehlgeschlagen.',
+      invalid_code: 'Dieser Code ist ungültig. Prüfe ihn und versuche es erneut.',
     },
   },
   security: {
@@ -1072,6 +1076,7 @@ export default {
   },
   common: {
     read_only: 'Nur Lesezugriff',
+    code_digit: 'Ziffer {index} von {total}',
     save: 'Speichern',
     cancel: 'Abbrechen',
     crop_photo: 'Foto zuschneiden',

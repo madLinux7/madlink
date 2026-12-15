@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { PhPower } from '@phosphor-icons/vue'
 import { PhArrowCounterClockwise } from '@phosphor-icons/vue'
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PagePublishStateIndicator from '@/components/profile/PagePublishStateIndicator.vue'
 import type { useSecurityEnrollment } from '@/composables/useSecurityEnrollment'
 import { ShieldKeyhole } from '@lucide/vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import MadlinkPinInput from '@/components/ui/MadlinkPinInput.vue'
 import RecoveryCodes from './RecoveryCodes.vue'
 const props = defineProps<{
   state: ReturnType<typeof useSecurityEnrollment>['totp']
@@ -30,6 +32,17 @@ const {
   requestDisableTotp,
   confirmTotpAction,
 } = props.state
+const pinInput = useTemplateRef('pinInput')
+
+async function submitTotpCode() {
+  if (totpCode.value.length < 6) return
+  await confirmTotp()
+  // The enrollment is still open, so the code was refused.
+  if (totpEnrollment.value) {
+    totpCode.value = ''
+    pinInput.value?.focus()
+  }
+}
 </script>
 <template>
   <section
@@ -59,10 +72,11 @@ const {
       name="collapse"
       mode="out-in"
     >
-      <div
+      <form
         v-if="totpEnrollment"
         key="enrollment"
         class="totp-details"
+        @submit.prevent="submitTotpCode"
       >
         <div class="totp-enrollment">
           <div
@@ -71,27 +85,21 @@ const {
           />
           <code>{{ totpEnrollment.secret }}</code>
         </div>
-        <div class="form-field">
-          <label
-            class="madlink-dense-label"
-            for="settings-totp-code"
-            >{{ t('security.six_digit_code') }}</label
-          >
-          <input
-            id="settings-totp-code"
-            v-model="totpCode"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-          />
-        </div>
+        <MadlinkPinInput
+          ref="pinInput"
+          v-model="totpCode"
+          :label="t('security.six_digit_code')"
+          :readonly="busy"
+          autofocus
+        />
         <button
+          type="submit"
           class="btn btn-primary"
-          :disabled="busy"
-          @click="confirmTotp"
+          :disabled="busy || totpCode.length < 6"
         >
           {{ t('security.enable_authenticator') }}
         </button>
-      </div>
+      </form>
 
       <div
         v-else-if="totpEnabled"
