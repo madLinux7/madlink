@@ -571,6 +571,9 @@ export default {
     error: {
       passkey: 'Die Anmeldung mit Passkey ist fehlgeschlagen.',
       invalid_credentials: 'E-Mail-Adresse oder Passwort ist falsch.',
+      challenge_expired: 'Die Anmeldung ist abgelaufen. Melde dich erneut an.',
+      throttled: 'Zu viele Versuche. Warte einen Moment und versuche es erneut.',
+      failed: 'Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.',
       invalid_code: 'Dieser Code ist ungültig. Prüfe ihn und versuche es erneut.',
     },
   },

@@ -562,6 +562,9 @@ export default {
     error: {
       passkey: 'Passkey authentication failed.',
       invalid_credentials: 'The email address or password is incorrect.',
+      challenge_expired: 'The sign-in has expired. Sign in again.',
+      throttled: 'Too many attempts. Wait a moment and try again.',
+      failed: 'Sign-in failed. Please try again.',
       invalid_code: 'This code is invalid. Check it and try again.',
     },
   },

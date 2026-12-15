@@ -41,12 +41,14 @@ const twoFactorCode = ref('')
 const recoveryOpen = ref(false)
 const recoveryCode = ref('')
 const pinInput = useTemplateRef('pinInput')
-const refusalToastOpen = ref(false)
-const refusalMessage = ref('')
-// The backend marks these refusals only by their text; both are 422, like an expired challenge.
+const errorToastOpen = ref(false)
+const errorMessage = ref('')
+const challengeExpired = 'Authentication challenge expired.'
+// The backend marks its refusals only by their text; all of them are 422.
 const refusalKeys: Record<string, string> = {
   'Invalid credentials.': 'auth.error.invalid_credentials',
   'The authentication code is invalid.': 'auth.error.invalid_code',
+  [challengeExpired]: 'auth.error.challenge_expired',
 }
 const activeCode = computed(() => (recoveryOpen.value ? recoveryCode.value : twoFactorCode.value))
 const codeComplete = computed(() =>
@@ -60,20 +62,26 @@ async function handleSubmit() {
     requiresTwoFactor.value = challengeRequired
     if (!challengeRequired) await router.push({ name: 'dashboard-root' })
   } catch (error: unknown) {
-    showRefusal(error)
+    showError(error)
   }
 }
 
-/** Tells a refused login or code by a translated toast; the store's inline error stays for everything else. */
-function showRefusal(error: unknown) {
+/** Every failed sign-in step is told by a translated toast, never by the backend's English text. */
+function showError(error: unknown, fallbackKey = 'auth.error.failed') {
+  const response = isAxiosError(error) ? error.response : undefined
   const key =
-    isAxiosError(error) && error.response?.status === 422
-      ? refusalKeys[String(error.response.data?.message)]
-      : undefined
-  if (!key) return
-  auth.error = null
-  refusalMessage.value = t(key)
-  refusalToastOpen.value = true
+    response?.status === 429
+      ? 'auth.error.throttled'
+      : response?.status === 422
+        ? refusalKeys[String(response.data?.message)]
+        : undefined
+  errorMessage.value = t(key ?? fallbackKey)
+  errorToastOpen.value = true
+  // The backend has dropped the challenge, so only a new sign-in helps.
+  if (response?.data?.message === challengeExpired) {
+    requiresTwoFactor.value = false
+    toggleRecovery(false)
+  }
 }
 
 function focusRecoveryField(vnode: VNode) {
@@ -92,7 +100,7 @@ async function handleTwoFactor() {
     await auth.completeTwoFactor(activeCode.value)
     await router.push({ name: 'dashboard-root' })
   } catch (error: unknown) {
-    showRefusal(error)
+    showError(error)
     twoFactorCode.value = ''
     if (!recoveryOpen.value) pinInput.value?.focus()
   }
@@ -103,7 +111,8 @@ async function handlePasskey() {
     await auth.loginWithPasskey()
     await router.push({ name: 'dashboard-root' })
   } catch (error: unknown) {
-    auth.error = error instanceof Error ? error.message : t('auth.error.passkey')
+    const cancelled = error instanceof DOMException && error.name === 'NotAllowedError'
+    showError(error, cancelled ? 'security.passkey_operation_cancelled' : 'auth.error.passkey')
   }
 }
 </script>
@@ -189,12 +198,6 @@ async function handlePasskey() {
             </RouterLink>
           </div>
 
-          <div
-            v-if="auth.error"
-            class="form-error"
-          >
-            {{ auth.error }}
-          </div>
 
           <button
             type="submit"
@@ -266,12 +269,6 @@ async function handlePasskey() {
             </Transition>
           </AccordionItem>
         </AccordionRoot>
-        <div
-          v-if="auth.error"
-          class="form-error"
-        >
-          {{ auth.error }}
-        </div>
         <button
           type="submit"
           class="btn btn-primary login-action"
@@ -284,8 +281,8 @@ async function handlePasskey() {
     </div>
   </div>
   <ErrorToast
-    v-model:open="refusalToastOpen"
-    :msg="refusalMessage"
+    v-model:open="errorToastOpen"
+    :msg="errorMessage"
   />
 </template>
 

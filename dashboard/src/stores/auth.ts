@@ -9,21 +9,15 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
   const initialized = ref(false)
   const loading = ref(false)
-  const error = ref<string | null>(null)
   const needsSetup = ref<boolean | null>(null)
   const authenticated = computed(() => user.value !== null)
 
   async function login(email: string, password: string): Promise<boolean> {
     loading.value = true
-    error.value = null
     try {
       const data = await authApi.login(email, password)
       if (data.user) user.value = data.user
       return data.requires_two_factor
-    } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } }
-      error.value = e.response?.data?.message ?? 'Invalid credentials.'
-      throw err
     } finally {
       loading.value = false
     }
@@ -31,13 +25,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function completeTwoFactor(code: string): Promise<void> {
     loading.value = true
-    error.value = null
     try {
       user.value = await authApi.twoFactorChallenge(code)
-    } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } }
-      error.value = e.response?.data?.message ?? 'The authentication code is invalid.'
-      throw err
     } finally {
       loading.value = false
     }
@@ -91,7 +80,6 @@ export const useAuthStore = defineStore('auth', () => {
     initialized,
     authenticated,
     loading,
-    error,
     needsSetup,
     login,
     completeTwoFactor,
