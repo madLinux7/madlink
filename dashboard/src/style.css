@@ -487,7 +487,7 @@ code {
 
 .card--border-heading {
   --card-padding: 16px;
-  border-color: var(--panel-border);
+  border-color: var(--border-heading-color, var(--panel-border));
   padding: var(--card-padding);
   margin-top: 12px;
   min-width: 0;
@@ -516,11 +516,26 @@ h2.card-border-heading::before,
   content: '';
   position: absolute;
   inset: -2px 0 50%;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--border-heading-color, var(--panel-border));
   border-bottom: 0;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   box-shadow: inset 0 2px var(--card);
   pointer-events: none;
+}
+
+/* End the cut-out at the card border line (12px below the heading top), so a wrapped heading keeps its notch. */
+h2.card-border-heading::before {
+  bottom: auto;
+  height: 14px;
+}
+
+/* Warning tone: border, heading cut-out and icon only; the text keeps --foreground on --card for contrast. */
+.card--border-heading.card--warning {
+  --border-heading-color: var(--warning);
+}
+
+.card--border-heading.card--warning .section-title__icon {
+  color: var(--warning);
 }
 
 .card.card--border-heading

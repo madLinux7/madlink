@@ -1151,8 +1151,11 @@ export default {
     additional_processing_help:
       'Dein Text erscheint in allen Sprachfassungen. Wenn du eine Übersetzung anbieten möchtest, füge sie hier hinzu. Du kannst weitere Angaben zur Datenverarbeitung ergänzen, zum Beispiel zu Hosting, E-Mail-Versand, Backups, Empfängern und Aufbewahrungsfristen. Wenn die zentrale Rechtstext-Verwaltung deaktiviert ist, kannst du hier auch deine Infrastrukturangaben selbst pflegen.',
 
-    privacy_responsibility:
-      'Die Verantwortung zur Vollständigkeit dieser Angaben liegt beim Betreiber. Die Funktion ersetzt keine rechtliche Prüfung.',
+    responsibility_title: 'Verantwortung für Rechtstexte und Links',
+    responsibility_body:
+      'madLink prüft weder Rechtstexte noch Link-Ziele auf korrekte Einhaltung gesetzlicher Vorschriften. Wer eine öffentliche Seite betreibt, übernimmt Verantwortung für die Auswahl von Seiten-Links sowie die Vollständigkeit von Impressum, Datenschutzerklärung und weiteren Rechtstexten. Für instanzweit geltende Rechtstexte (welche im Dashboard angezeigt werden) liegt diese Verantwortung beim Betreiber der Instanz. Alle Rechts-bezogenen Funktionen bieten lediglich eine {guide}, erheben keinen Anspruch auf vollständige, tagesaktuelle Integrität und {review}.',
+    responsibility_guide: 'Hilfestellung',
+    responsibility_review: 'ersetzen keine rechtliche Prüfung',
     privacy_title: 'Datenschutzerklärung',
     terms_title: 'AGB',
     cancellation_title: 'Widerruf',

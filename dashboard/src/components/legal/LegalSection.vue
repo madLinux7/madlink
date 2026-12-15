@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 import LegalInfrastructureReviewNotice from './LegalInfrastructureReviewNotice.vue'
 import LegalConfigEditor from './LegalConfigEditor.vue'
 import LegalInstanceAssignment from './LegalInstanceAssignment.vue'
+import LegalResponsibilityDisclaimer from './LegalResponsibilityDisclaimer.vue'
 import DisabledReasonTooltip from '@/components/ui/DisabledReasonTooltip.vue'
 import { Separator } from 'reka-ui'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -309,6 +310,7 @@ async function deleteLegal() {
       <Separator class="legal-instance-separator" />
       <LegalInstanceAssignment :type="instanceType" />
     </template>
+    <LegalResponsibilityDisclaimer />
     <ConfirmDialog
       :open="legalToDelete !== null"
       :title="t('legal.delete_confirm')"

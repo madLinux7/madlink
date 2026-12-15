@@ -233,8 +233,6 @@ function renderPreview(lang: 'de' | 'en'): Promise<string> {
       </p>
     </div>
 
-    <p class="form-hint">{{ t('legal.privacy_responsibility') }}</p>
-
     <div class="legal-form-actions">
       <button
         type="button"

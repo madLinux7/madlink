@@ -1138,8 +1138,11 @@ export default {
     additional_processing_help:
       'Your text appears in all language versions. If you want to provide a translation, include it here. You can add further data processing information, for example about hosting, email delivery, backups, recipients and retention periods. If central legal text management is disabled, you can also maintain your own infrastructure information here.',
 
-    privacy_responsibility:
-      'The operator is responsible for the completeness of this information. This feature does not replace a legal review.',
+    responsibility_title: 'Responsibility for legal texts and links',
+    responsibility_body:
+      'madLink does not verify legal texts or link destinations for compliance with legal requirements. Anyone who operates a public site is responsible for the selection of linked pages as well as for the completeness of the legal notice, privacy policy, and other legal texts. For instance-wide legal texts (which are displayed in the dashboard), this responsibility lies with the instance operator. All legal-related features are intended solely as a {guide}; they do not claim full up-to-date integrity and {review}.',
+    responsibility_guide: 'guide',
+    responsibility_review: 'do not replace a legal review',
     privacy_title: 'Privacy Policy',
     terms_title: 'Terms of Service',
     cancellation_title: 'Cancellation',

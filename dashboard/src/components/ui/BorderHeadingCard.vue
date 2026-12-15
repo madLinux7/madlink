@@ -10,6 +10,7 @@ withDefaults(
     grouped?: boolean
     groupAction?: boolean
     labelFor?: string
+    tone?: 'warning'
   }>(),
   { as: 'div' },
 )
@@ -19,6 +20,7 @@ withDefaults(
   <component
     :is="as"
     class="card card--border-heading"
+    :class="tone && `card--${tone}`"
   >
     <div
       v-if="$slots.action || grouped"

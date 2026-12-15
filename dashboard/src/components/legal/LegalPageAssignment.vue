@@ -2,6 +2,7 @@
 import { PhScales } from '@phosphor-icons/vue'
 import { computed, ref, watch } from 'vue'
 import LegalPageAssignmentBlock from './LegalPageAssignmentBlock.vue'
+import LegalResponsibilityDisclaimer from './LegalResponsibilityDisclaimer.vue'
 import { useLegalStore } from '@/stores/legal'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import { usePageStore } from '@/stores/page'
@@ -104,5 +105,7 @@ watch(
       :modelValue="localAssignments['cancellation_policy'] || null"
       @update:modelValue="(id) => (localAssignments['cancellation_policy'] = id)"
     />
+
+    <LegalResponsibilityDisclaimer />
   </div>
 </template>

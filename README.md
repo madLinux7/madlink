@@ -112,9 +112,11 @@ What this does not cover:
 - **You configure the logs outside the app.** The app and the bundled Caddy
   keep no access log. A proxy of your own needs the settings from the
   [Nginx guide](docs/deployment/host-nginx.md#logging).
-- **Legal duties stay with you.** You remain responsible for the imprint, the
-  privacy policy and the agreements with your providers. madlink cannot check
-  your installation.
+
+> [!WARNING]
+> **Legal duties stay with you.** You remain responsible for the imprint, the
+> privacy policy, the agreements with your providers and the links your pages
+> point to. madlink checks none of them.
 
 ## Install
 
