@@ -37,7 +37,7 @@ answers_standalone
 out=$(render_env <<<"$template") || fail "render_env failed"
 for line in \
     COMPOSE_PROFILES=standalone CADDY_EMAIL=ops@example.com \
-    APP_URL=https://links.example.com MADLINK_DOMAIN=links.example.com \
+    APP_URL=https://links.example.com \
     SANCTUM_STATEFUL_DOMAINS=links.example.com,www.links.example.com \
     PASSKEYS_ALLOWED_ORIGINS=https://links.example.com,https://www.links.example.com \
     APP_LOCALE=de TIMEZONE=Europe/Berlin MADLINK_VARIANT=-scraper \

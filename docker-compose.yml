@@ -48,6 +48,16 @@ services:
     depends_on:
       app:
         condition: service_healthy
+    # The Caddyfile cannot strip scheme, path or port, so the bare host of APP_URL is
+    # derived here. Setting a command replaces the image's, so its arguments are repeated.
+    command:
+      - sh
+      - -c
+      - >-
+        host=$${APP_URL:?must be set to the public address of madlink};
+        host=$${host#*://}; host=$${host%%/*}; host=$${host%%:*};
+        export SITE_HOST=$$(printf '%s' "$$host" | tr '[:upper:]' '[:lower:]');
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     restart: unless-stopped
     ports:
       - "80:80"
@@ -88,11 +98,11 @@ configs:
       	}
       }
 
-      www.{$$MADLINK_DOMAIN} {
-      	redir https://{$$MADLINK_DOMAIN}{uri} permanent
+      www.{$$SITE_HOST} {
+      	redir https://{$$SITE_HOST}{uri} permanent
       }
 
-      {$$MADLINK_DOMAIN} {$$DASHBOARD_URL} {
+      {$$SITE_HOST} {$$DASHBOARD_URL} {
       	encode zstd gzip
 
       	reverse_proxy app:8080 {

@@ -12,8 +12,9 @@ port 80 or 443. Use the [host Nginx mode](host-nginx.md) there.
 ## Before you start
 
 - Finish the [shared configuration](README.md#configure-env), including
-  `MADLINK_DOMAIN` and `CADDY_EMAIL`. Keep the line `COMPOSE_PROFILES=standalone`
-  in `.env`; it makes every Compose command include Caddy.
+  `CADDY_EMAIL`. Caddy serves the domain of `APP_URL`. Keep the line
+  `COMPOSE_PROFILES=standalone` in `.env`; it makes every Compose command
+  include Caddy.
 - Point the A record (and the AAAA record, if you use IPv6) of the domain and
   of `www.<domain>` to this server. Caddy requests a certificate for both
   names.

@@ -475,7 +475,6 @@ render_env() {
         delete+=(COMPOSE_PROFILES)
     fi
     env_put APP_URL "https://$A_DOMAIN"
-    env_put MADLINK_DOMAIN "$A_DOMAIN"
     env_put SANCTUM_STATEFUL_DOMAINS "$A_DOMAIN,www.$A_DOMAIN"
     env_put PASSKEYS_ALLOWED_ORIGINS "https://$A_DOMAIN,https://www.$A_DOMAIN"
     env_put APP_LOCALE "$A_LANG"

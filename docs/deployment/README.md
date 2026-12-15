@@ -83,7 +83,6 @@ into the container. Never commit it; it contains secrets.
 | `PASSKEYS_ALLOWED_ORIGINS` | Origins allowed for passkey sign-in, with `https://`. Normally the same as `APP_URL`. |
 | `TIMEZONE` | Time zone for scheduled tasks, for example `Europe/Berlin`. |
 | `COMPOSE_PROFILES` | `standalone` starts Caddy. Delete the line for host Nginx. |
-| `MADLINK_DOMAIN` | Standalone mode only: the domain without `https://`. |
 | `CADDY_EMAIL` | Standalone mode only: an address you read, for certificate notices. |
 
 ### The application key
