@@ -29,6 +29,16 @@ return [
     'min_image_dimension' => 200,
     'upload_path' => env('MADLINK_UPLOAD_PATH', 'uploads'),
     'favicon_cache_days' => 30,
+    // Limits for an uploaded SVG. The sanitizer is built into the image, where the application cannot replace it.
+    'svg' => [
+        'binary' => '/usr/local/bin/svg-hush',
+        'max_input_bytes' => 1_048_576,
+        'max_depth' => 64,
+        'max_output_bytes' => 2_097_152,
+        // Applies to the sanitizer and to every vips call that reads an SVG.
+        'timeout_seconds' => 5,
+        'render_dimension' => 2048,
+    ],
     // Long-term retention for daily aggregate analytics rows. Raw events are
     // purged daily by AggregateAnalytics regardless. null disables pruning.
     'analytics_retention_days' => $retentionDays('ANALYTICS_RETENTION_DAYS'),

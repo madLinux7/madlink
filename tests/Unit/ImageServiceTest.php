@@ -6,10 +6,13 @@ namespace Tests\Unit;
 
 use App\Models\Link;
 use App\Models\Page;
+use App\Services\ColorService;
 use App\Services\ImageService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Override;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,7 +24,7 @@ class ImageServiceTest extends TestCase
 
     private string $linkId;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -100,6 +103,65 @@ class ImageServiceTest extends TestCase
         );
 
         $this->assertSame([300, 150], $this->dimensions($path));
+    }
+
+    public function test_an_svg_is_stored_sanitized_as_thumbnail_and_background_and_refused_as_profile_image(): void
+    {
+        $paths = [
+            app(ImageService::class)->storeThumbnail($this->svgFile('script-onload.svg'), $this->linkId),
+            app(ImageService::class)->storeBackgroundImage($this->svgFile('script-onload.svg'), $this->pageId),
+        ];
+        foreach ($paths as $path) {
+            $this->assertStringEndsWith('.svg', $path);
+            $stored = Storage::disk('local')->get($path);
+            $this->assertStringContainsString('<rect', $stored);
+            foreach (['<script', 'onload', 'example.com'] as $removed) {
+                $this->assertStringNotContainsString($removed, $stored);
+            }
+        }
+
+        try {
+            app(ImageService::class)->storeProfileImage($this->svgFile('script-onload.svg'), $this->pageId);
+            $this->fail('The profile image takes only a square raster crop.');
+        } catch (ValidationException $exception) {
+            $this->assertSame('invalid_media_upload', $exception->errors()['file']['code']);
+        }
+        $this->assertEqualsCanonicalizing($paths, Storage::disk('local')->allFiles());
+    }
+
+    public function test_the_accent_colour_of_an_svg_background_comes_from_the_stored_file_alone(): void
+    {
+        // Black, covered by a red neighbour file when the renderer finds one beside the file it reads.
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40">'
+            .'<rect width="40" height="40" fill="#000000"/><image width="40" height="40" xlink:href="neighbour.png"/></svg>';
+        $red = file_get_contents(base_path('tests/Fixtures/svg/neighbour.png'));
+        // One neighbour beside the uploaded original, one beside the stored media.
+        Storage::disk('local')->put('incoming/logo.svg', $svg);
+        Storage::disk('local')->put('incoming/neighbour.png', $red);
+        Storage::disk('local')->put('neighbour.png', $red);
+        $upload = new UploadedFile(Storage::disk('local')->path('incoming/logo.svg'), 'logo.svg', null, null, true);
+        $colors = app(ColorService::class);
+        $this->assertSame(ColorService::DARK, $colors->computeAccentFromImage('neighbour.png'));
+
+        $path = app(ImageService::class)->storeBackgroundImage($upload, $this->pageId);
+
+        $this->assertFileExists(\dirname(Storage::disk('local')->path($path)).'/neighbour.png');
+        $this->assertSame(ColorService::LIGHT, $colors->computeAccentFromImage($path));
+    }
+
+    public function test_the_accent_colour_of_an_svg_that_keeps_the_renderer_busy_falls_back_within_the_time_limit(): void
+    {
+        config(['madlink.svg.timeout_seconds' => 1]);
+        $path = app(ImageService::class)->storeBackgroundImage($this->svgFile('nested-use.svg'), $this->pageId);
+
+        $started = microtime(true);
+        $this->assertSame(ColorService::LIGHT, app(ColorService::class)->computeAccentFromImage($path));
+        $this->assertLessThan(3.0, microtime(true) - $started);
+    }
+
+    private function svgFile(string $fixture): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent($fixture, file_get_contents(base_path('tests/Fixtures/svg/'.$fixture)));
     }
 
     /**

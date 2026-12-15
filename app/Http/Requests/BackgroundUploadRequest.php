@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\UnlessSvg;
 use Illuminate\Foundation\Http\FormRequest;
 
 class BackgroundUploadRequest extends FormRequest
@@ -21,7 +22,9 @@ class BackgroundUploadRequest extends FormRequest
                 'required_without:source_key',
                 'prohibits:source_key',
                 'file',
-                'mimetypes:image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm',
+                UnlessSvg::rules($this->file('image'), [
+                    'mimetypes:image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm',
+                ]),
             ],
         ];
     }

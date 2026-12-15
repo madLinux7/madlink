@@ -11,7 +11,6 @@ use App\Models\TemporaryAsset;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use InvalidArgumentException;
 use RuntimeException;
 
 class ImageService
@@ -77,11 +76,11 @@ class ImageService
             }
             $stream = $response->toPsrResponse()->getBody()->detach();
             try {
-                if (! is_resource($stream) || ! Storage::disk('local')->put($asset->path, $stream)) {
+                if (! \is_resource($stream) || ! Storage::disk('local')->put($asset->path, $stream)) {
                     throw new RuntimeException('The remote image could not be staged.');
                 }
             } finally {
-                if (is_resource($stream)) {
+                if (\is_resource($stream)) {
                     fclose($stream);
                 }
             }
@@ -107,13 +106,9 @@ class ImageService
         bool $square = false,
         bool $animated = false,
     ): string {
-        $this->validation->validate($file, $square ? 'profile-image' : ($animated ? 'background' : 'link-thumbnail'));
-        $mime = $file->getMimeType();
-        $type = is_string($mime) ? UploadMediaType::tryFrom($mime) : null;
-        if ($type === null || ! $animated && ! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-            throw new InvalidArgumentException('The uploaded media type is not supported.');
-        }
-        $passthrough = $animated && in_array($mime, ['image/gif', 'video/mp4', 'video/webm'], true);
+        $type = $this->validation->validate($file, $square ? 'profile-image' : ($animated ? 'background' : 'link-thumbnail'));
+        $svg = $type === UploadMediaType::Svg;
+        $passthrough = $svg || \in_array($type, [UploadMediaType::Gif, UploadMediaType::Mp4, UploadMediaType::Webm], true);
         $mediaId = (string) Str::ulid();
         $path = $mediaId.'.'.($passthrough ? $type->extension() : 'webp');
         $name = $reservation->original_name ?? MediaNameService::fromUploadFilename($file->getClientOriginalName());
@@ -123,15 +118,17 @@ class ImageService
             auth()->user(),
             $name,
             $file->getSize(),
-            function () use ($file, $passthrough, $maxDimension, $path): string {
-                if ($passthrough) {
+            function () use ($file, $svg, $passthrough, $maxDimension, $path): string {
+                if ($svg) {
+                    $this->processor->storeSvg($file->getPathname(), $path);
+                } elseif ($passthrough) {
                     $stream = fopen($file->getPathname(), 'rb');
                     try {
                         if ($stream === false || ! Storage::disk('local')->put($path, $stream)) {
                             throw new RuntimeException('The media file could not be stored.');
                         }
                     } finally {
-                        if (is_resource($stream)) {
+                        if (\is_resource($stream)) {
                             fclose($stream);
                         }
                     }
@@ -144,6 +141,7 @@ class ImageService
             $reservation,
             $path,
             $mediaId,
+            $svg,
         );
     }
 }

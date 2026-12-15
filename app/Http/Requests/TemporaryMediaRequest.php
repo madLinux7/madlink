@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\UnlessSvg;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class TemporaryMediaRequest extends FormRequest
 {
@@ -17,6 +17,9 @@ class TemporaryMediaRequest extends FormRequest
     public function rules(): array
     {
         $kind = $this->route('kind');
+        $types = $kind === 'background'
+            ? 'mimetypes:image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm'
+            : 'mimes:jpg,jpeg,png,webp';
 
         return [
             'source_key' => ['sometimes', 'required_without:file', 'ulid', 'prohibits:file'],
@@ -25,11 +28,8 @@ class TemporaryMediaRequest extends FormRequest
                 'required_without:source_key',
                 'prohibits:source_key',
                 'file',
-                Rule::when(
-                    $kind === 'background',
-                    ['mimetypes:image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm'],
-                    ['mimes:jpg,jpeg,png,webp'],
-                ),
+                // The profile image takes only a square raster crop.
+                $kind === 'profile-image' ? $types : UnlessSvg::rules($this->file('file'), [$types]),
             ],
         ];
     }

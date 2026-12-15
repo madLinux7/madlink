@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\QuotaType;
+use App\Enums\UploadMediaType;
 use App\Models\Link;
 use App\Models\Media;
 use App\Models\MediaUsage;
@@ -12,6 +13,7 @@ use App\Models\Page;
 use App\Models\TemporaryAsset;
 use App\Models\User;
 use Closure;
+use finfo;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -70,10 +72,7 @@ class MediaCatalogService
             $media->refresh();
             abort_unless($media->pending_deletion_at === null, 409);
             abort_unless($media->account_owner_id === $page->owner_user_id, 404);
-            $allowed = $kind === 'background'
-                ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']
-                : ['image/jpeg', 'image/png', 'image/webp'];
-            abort_unless(in_array($media->mime_type, $allowed, true), 422);
+            abort_unless(\in_array($media->mime_type, UploadMediaType::libraryTypes($kind), true), 422);
             if ($kind === 'profile-image') {
                 abort_unless(
                     $media->width !== null
@@ -157,7 +156,10 @@ class MediaCatalogService
             : $this->quotas->transaction($asset->account_owner_id, $operation);
     }
 
-    /** @param Closure(): string $write */
+    /**
+     * @param  Closure(): string  $write
+     * @param  bool  $svg  Whether the written file is sanitizer output
+     */
     public function store(
         Page $page,
         ?User $user,
@@ -167,6 +169,7 @@ class MediaCatalogService
         ?TemporaryAsset $reservation = null,
         ?string $outputPath = null,
         ?string $mediaId = null,
+        bool $svg = false,
     ): string {
         $asset = $reservation ?? $this->reserve($page, $user, 'processing', $bytes, 'local', $outputPath);
         $path = $outputPath;
@@ -183,6 +186,7 @@ class MediaCatalogService
                 $name,
                 $user,
                 $mediaId,
+                $svg,
                 &$sourceCleanup,
             ): string {
                 $asset->refresh();
@@ -199,7 +203,7 @@ class MediaCatalogService
                 }
                 $size = Storage::disk('local')->size($path);
                 $this->quotas->assertGrowth($owner, QuotaType::StorageBytes, $size - $asset->reserved_bytes);
-                $media = $this->register($owner->id, 'local', $path, $name, $user?->id, $mediaId);
+                $media = $this->register($owner->id, 'local', $path, $name, $user?->id, $mediaId, $svg);
                 if ($asset->path !== $path && Storage::disk($asset->disk)->exists($asset->path)) {
                     $sourceCleanup = $this->reserveCleanup($page, $user, $asset->path, $asset->disk);
                 }
@@ -296,6 +300,7 @@ class MediaCatalogService
         ?string $name = null,
         ?string $uploaderId = null,
         ?string $mediaId = null,
+        bool $svg = false,
     ): Media {
         $existing = Media::query()->where('disk', $disk)->where('path', $path)->first();
         if ($existing !== null) {
@@ -310,7 +315,9 @@ class MediaCatalogService
             throw new RuntimeException('A referenced media file is missing.');
         }
         $absolute = $storage->path($path);
-        $dimensions = @getimagesize($absolute);
+        // An SVG keeps the type its upload was sanitized as and has no pixel size: finfo misreads one that starts
+        // with a comment, and getimagesize would report `210mm` as 210 pixels.
+        $dimensions = $svg ? false : @getimagesize($absolute);
 
         $media = new Media([
             'account_owner_id' => $ownerId,
@@ -318,7 +325,7 @@ class MediaCatalogService
             'disk' => $disk,
             'path' => $path,
             'display_name' => $name ?? MediaNameService::fromUploadFilename(basename($path)),
-            'mime_type' => new \finfo(FILEINFO_MIME_TYPE)->file($absolute),
+            'mime_type' => $svg ? UploadMediaType::Svg->value : new finfo(FILEINFO_MIME_TYPE)->file($absolute),
             'bytes' => $storage->size($path),
             'width' => $dimensions ? $dimensions[0] : null,
             'height' => $dimensions ? $dimensions[1] : null,

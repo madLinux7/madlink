@@ -636,6 +636,46 @@ class MediaCatalogTest extends TestCase
             ->assertJsonPath('data.quotas.storage_bytes.usage', 10);
     }
 
+    public function test_a_sanitized_svg_larger_than_the_remaining_bytes_is_refused_with_the_quota_error(): void
+    {
+        Storage::fake('local');
+        // The sanitizer writes this 251-byte icon back as 299 bytes.
+        $icon = file_get_contents(base_path('tests/Fixtures/svg/icon-viewbox.svg'));
+        $owner = User::factory()
+            ->owner()
+            ->create(['quota_overrides' => ['storage_bytes' => ['mode' => 'custom', 'value' => \strlen($icon)]]]);
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $base = "/api/v1/pages/{$page->slug}";
+        $this
+            ->actingAs($owner)
+            ->postJson($base.'/temporary-assets/background', [
+                'file' => UploadedFile::fake()->createWithContent('icon.svg', $icon),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.quota.quota', 'storage_bytes');
+        $this
+            ->postJson($base.'/background', ['image' => UploadedFile::fake()->createWithContent('icon.svg', $icon)])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.quota.quota', 'storage_bytes');
+        $this->assertDatabaseCount('media', 0);
+        $this->assertDatabaseCount('temporary_assets', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        $this->getJson('/api/v1/account/quota')->assertOk()->assertJsonPath('data.quotas.storage_bytes.usage', 0);
+    }
+
+    public function test_a_registered_svg_keeps_its_sanitized_type_and_no_pixel_dimensions(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->owner()->create();
+        // finfo and getimagesize both read this export differently: a leading comment and physical units.
+        Storage::disk('local')->put('a.svg', '<!-- export --><svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm"/>');
+        $catalog = app(MediaCatalogService::class);
+
+        $medium = $catalog->register($owner->id, 'local', 'a.svg', svg: true);
+
+        $this->assertSame(['image/svg+xml', null, null], [$medium->mime_type, $medium->width, $medium->height]);
+    }
+
     public function test_processed_size_is_checked_against_exact_remaining_bytes(): void
     {
         Storage::fake('local');

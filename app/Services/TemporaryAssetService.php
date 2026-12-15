@@ -37,9 +37,13 @@ class TemporaryAssetService
     /** @return array{key: string, url: string, mime_type: string} */
     public function stageMedia(Page $page, User $user, string $kind, UploadedFile $file, ?string $originalName = null, bool $prepared = false, ?TemporaryAsset $reservation = null): array
     {
-        $type = $this->validation->validate($file, $kind, ! $prepared);
+        // A reservation comes from a remote fetch, which stored the download as `.webp` before its type was known.
+        $type = $this->validation->validate($file, $kind, ! $prepared, allowSvg: $reservation === null);
         $source = $kind === 'image-source';
-        $static = \in_array($type, [UploadMediaType::Jpeg, UploadMediaType::Png, UploadMediaType::Webp], true);
+        $svg = $type === UploadMediaType::Svg;
+        // The crop source and the share image become raster images, because link previews do not render SVG.
+        $static = \in_array($type, [UploadMediaType::Jpeg, UploadMediaType::Png, UploadMediaType::Webp], true)
+            || $svg && \in_array($kind, ['image-source', 'og-image'], true);
         $extension = $static ? ($source ? 'png' : 'webp') : $type->extension();
         $mime = $static ? ($source ? 'image/png' : 'image/webp') : $type->value;
         $asset = $reservation ?? $this->catalog->reserve($page, $user, $kind, $file->getSize());
@@ -50,7 +54,14 @@ class TemporaryAssetService
         ]);
         try {
             Storage::disk('local')->makeDirectory(\dirname($asset->path));
-            if ($static) {
+            if ($svg) {
+                $this->processor->storeSvg(
+                    $file->getPathname(),
+                    $asset->path,
+                    $static ? $this->limits->maxImageDimension() : null,
+                    $source,
+                );
+            } elseif ($static) {
                 $this->processor->store($file->getPathname(), $asset->path, $this->limits->maxImageDimension(), $source);
             } else {
                 $stream = fopen($file->getPathname(), 'rb');
@@ -230,7 +241,7 @@ class TemporaryAssetService
                 }
 
                 return $path;
-            }, $asset, $path, $mediaId);
+            }, $asset, $path, $mediaId, $asset->mime_type === UploadMediaType::Svg->value);
 
         });
     }

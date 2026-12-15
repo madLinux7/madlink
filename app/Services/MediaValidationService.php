@@ -7,26 +7,43 @@ namespace App\Services;
 use App\Enums\ApiErrorCode;
 use App\Enums\UploadMediaType;
 use App\Exceptions\ApiValidationException;
+use finfo;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\Process;
+use Throwable;
 
 class MediaValidationService
 {
-    public function __construct(private readonly MediaLimitsService $limits) {}
+    public function __construct(
+        private readonly MediaLimitsService $limits,
+        private readonly SvgSanitizer $svg,
+    ) {}
 
-    public function validate(UploadedFile $file, string $kind, bool $checkSize = true): UploadMediaType
+    /**
+     * @param  bool  $allowSvg  False for a remote fetch, whose file is named `.webp` before its type is known.
+     */
+    public function validate(UploadedFile $file, string $kind, bool $checkSize = true, bool $allowSvg = true): UploadMediaType
     {
-        $mime = new \finfo(FILEINFO_MIME_TYPE)->file($file->getPathname());
-        $type = UploadMediaType::tryFrom($mime);
+        $mime = new finfo(FILEINFO_MIME_TYPE)->file($file->getPathname());
+        $svg = $this->svg->isSvg($file->getPathname());
+        $type = $svg ? UploadMediaType::Svg : UploadMediaType::tryFrom($mime);
         $background = $kind === 'background';
         $maxBytes = $this->limits->maxMediaSize();
         if (
             $type === null
             || ($checkSize && $file->getSize() > $maxBytes)
-            || ! $background
-            && ! in_array($type, [UploadMediaType::Jpeg, UploadMediaType::Png, UploadMediaType::Webp], true)
+            // An SVG by finfo alone has no `svg` root in the SVG namespace and would be stored unsanitized.
+            // The profile image takes only a square crop, which an SVG reaches as a rendered crop source.
+            || $type === UploadMediaType::Svg && (! $svg || ! $allowSvg || $kind === 'profile-image')
+            || $type !== UploadMediaType::Svg
+            && ! $background
+            && ! \in_array($type, [UploadMediaType::Jpeg, UploadMediaType::Png, UploadMediaType::Webp], true)
         ) {
             $this->reject();
+        }
+        if ($svg) {
+            // An SVG may have no pixel size at all; the sanitizer checks it when the file is stored.
+            return $type;
         }
         if (str_starts_with($mime, 'image/')) {
             $dimensions = @getimagesize($file->getPathname());
@@ -47,7 +64,7 @@ class MediaValidationService
                 $this->reject();
             }
         }
-        if (in_array($type, [UploadMediaType::Mp4, UploadMediaType::Webm, UploadMediaType::Gif], true)) {
+        if (\in_array($type, [UploadMediaType::Mp4, UploadMediaType::Webm, UploadMediaType::Gif], true)) {
             $this->validateAnimation($file->getPathname());
         }
 
@@ -72,7 +89,7 @@ class MediaValidationService
         try {
             $process->run();
             $metadata = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $this->reject();
         }
         $videos = array_filter(
@@ -81,7 +98,7 @@ class MediaValidationService
         );
         if (
             ! $process->isSuccessful()
-            || count($videos) !== 1
+            || \count($videos) !== 1
         ) {
             $this->reject();
         }

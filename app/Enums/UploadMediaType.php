@@ -27,6 +27,23 @@ enum UploadMediaType: string
             : [];
     }
 
+    /**
+     * The stored types the media library offers for a slot. Profile image and share image feed link previews,
+     * which do not render SVG.
+     *
+     * @return list<string>
+     */
+    public static function libraryTypes(string $kind): array
+    {
+        $static = [self::Jpeg->value, self::Png->value, self::Webp->value];
+
+        return match ($kind) {
+            'background' => [...$static, self::Gif->value, self::Mp4->value, self::Webm->value, self::Svg->value],
+            'link-thumbnail' => [...$static, self::Svg->value],
+            default => $static,
+        };
+    }
+
     public function extension(): string
     {
         return match ($this) {

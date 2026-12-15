@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Mockery;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -221,7 +222,7 @@ class AccountMediaExplorerTest extends TestCase
             ->assertOk()
             ->json('data');
         $disk = Storage::disk('local');
-        $mock = \Mockery::mock($disk)->makePartial();
+        $mock = Mockery::mock($disk)->makePartial();
         $mock->shouldReceive('delete')->with($failed->path)->andReturnFalse();
         Storage::set('local', $mock);
         $this
@@ -451,5 +452,39 @@ class AccountMediaExplorerTest extends TestCase
             ->assertJsonPath('data.items.0.mime_type', 'image/gif')
             ->assertJsonPath('data.items.0.usages.0.public_url', null);
         $this->get($listing->json('data.items.0.url'))->assertOk()->assertHeader('Content-Type', 'image/gif');
+    }
+
+    public function test_the_account_library_lists_and_serves_an_uploaded_svg(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $this
+            ->actingAs($owner)
+            ->postJson('/api/v1/pages/'.$page->slug.'/background', ['image' => UploadedFile::fake()->createWithContent(
+                'logo.svg',
+                file_get_contents(base_path('tests/Fixtures/svg/script-onload.svg')),
+            )])
+            ->assertOk();
+        $medium = Media::query()->firstOrFail();
+
+        $listing = $this
+            ->getJson('/api/v1/account/media?category=background')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.display_name', 'logo')
+            ->assertJsonPath('data.items.0.mime_type', 'image/svg+xml')
+            ->assertJsonPath('data.items.0.width', null)
+            ->assertJsonPath('data.items.0.bytes', $medium->bytes);
+        $file = $this
+            ->get($listing->json('data.items.0.url'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml')
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox");
+        $this->assertStringNotContainsString('<script', $file->streamedContent());
+        $this
+            ->getJson('/api/v1/account/media/summary')
+            ->assertOk()
+            ->assertJsonPath('data.categories.background', $medium->bytes);
     }
 }

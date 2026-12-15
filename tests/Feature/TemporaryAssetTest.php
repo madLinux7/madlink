@@ -546,6 +546,100 @@ class TemporaryAssetTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+    public function test_a_page_save_promotes_a_staged_svg_to_a_medium_without_pixel_dimensions(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $link = Link::factory()->for($page)->create();
+        $base = "/api/v1/pages/{$page->slug}";
+        $stage = fn (string $kind, string $fixture): string => $this
+            ->actingAs($owner)
+            ->postJson($base."/temporary-assets/{$kind}", ['file' => UploadedFile::fake()->createWithContent(
+                $fixture,
+                file_get_contents(base_path('tests/Fixtures/svg/'.$fixture)),
+            )])
+            ->assertOk()
+            ->json('data.key');
+        // PHP would read the width `210mm` of this export as 210 pixels.
+        $thumbnail = $stage('link-thumbnail', 'inkscape.svg');
+        $background = $stage('background', 'icon-viewbox.svg');
+
+        $this
+            ->withHeader('Idempotency-Key', (string) Str::ulid())
+            ->patchJson($base.'/content', [
+                'revisions' => ['design' => 0, 'links' => 0],
+                'design' => ['background_asset_key' => $background],
+                'links' => ['items' => [[
+                    'id' => $link->id,
+                    'title' => $link->title,
+                    'url' => $link->url,
+                    'thumbnail_asset_key' => $thumbnail,
+                ]]],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.background_mime_type', 'image/svg+xml');
+
+        $paths = [$link->fresh()?->thumbnail_path, $page->fresh()?->background_path];
+        $this->assertEqualsCanonicalizing($paths, Storage::disk('local')->allFiles());
+        foreach ($paths as $path) {
+            $this->assertStringEndsWith('.svg', $path);
+            $medium = Media::query()->where('path', $path)->firstOrFail();
+            $this->assertSame(
+                ['image/svg+xml', null, null, Storage::disk('local')->size($path)],
+                [$medium->mime_type, $medium->width, $medium->height, $medium->bytes],
+            );
+        }
+        $this->assertSame(0, TemporaryAsset::query()->count());
+        $this
+            ->getJson('/api/v1/account/quota')
+            ->assertOk()
+            ->assertJsonPath('data.quotas.storage_bytes.usage', (int) Media::query()->sum('bytes'))
+            ->assertJsonPath('data.quotas.storage_bytes.reserved', 0);
+    }
+
+    public function test_a_staged_svg_share_image_is_converted_to_webp_for_link_previews(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->superadmin()->create();
+        $page = Page::factory()->create(['image_path' => null, 'og_image_path' => null, 'is_published' => true]);
+
+        $staged = $this
+            ->actingAs($user)
+            ->postJson("/api/v1/pages/{$page->slug}/temporary-assets/og-image", [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'logo.svg',
+                    file_get_contents(base_path('tests/Fixtures/svg/illustrator.svg')),
+                ),
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.mime_type', 'image/webp')
+            ->json('data');
+        $asset = TemporaryAsset::query()->where('key', $staged['key'])->firstOrFail();
+        $size = getimagesize(Storage::disk('local')->path($asset->path));
+        $this->assertSame([2048, 1365, 'image/webp'], [$size[0], $size[1], $size['mime']]);
+        $this->assertSame([$asset->path], Storage::disk('local')->allFiles());
+
+        $this
+            ->withHeader('Idempotency-Key', (string) Str::ulid())
+            ->patchJson(
+                "/api/v1/pages/{$page->slug}/content",
+                ['revisions' => ['profile' => 0], 'profile' => ['og_image_asset_key' => $staged['key']]],
+            )
+            ->assertOk();
+
+        $path = $page->fresh()?->og_image_path;
+        $this->assertStringEndsWith('.webp', (string) $path);
+        $medium = Media::query()->where('path', $path)->firstOrFail();
+        $this->assertSame('image/webp', $medium->mime_type);
+        $public = route('media.public', $medium->public_access_id);
+        $this->assertStringContainsString(
+            '<meta property="og:image" content="'.$public.'">',
+            $this->get("/{$page->slug}")->assertOk()->getContent(),
+        );
+        $this->get($public)->assertOk()->assertHeader('Content-Type', 'image/webp');
+    }
+
     public function test_private_media_cannot_be_used_by_another_page_or_user(): void
     {
         Storage::fake('local');

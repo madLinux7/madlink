@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\UnlessSvg;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ThumbnailUploadRequest extends FormRequest
@@ -20,8 +21,8 @@ class ThumbnailUploadRequest extends FormRequest
             'thumbnail' => [
                 'required_without:source_key',
                 'prohibits:source_key',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
+                'file',
+                UnlessSvg::rules($this->file('thumbnail'), ['image', 'mimes:jpg,jpeg,png,webp']),
             ],
         ];
     }

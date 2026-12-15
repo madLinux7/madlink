@@ -140,6 +140,64 @@ class RemoteFetchSecurityTest extends TestCase
         ])->assertUnprocessable();
     }
 
+    public function test_no_remote_fetch_takes_an_svg_or_leaves_one_behind_under_a_raster_name(): void
+    {
+        $page = $this->authenticatedPage();
+        Storage::fake('local');
+        $this->mock(RemoteAddressResolver::class)->shouldReceive('resolve')->andReturn(['8.8.8.8']);
+        Http::fake([
+            'https://media.example/logo.svg' => Http::response(
+                file_get_contents(base_path('tests/Fixtures/svg/figma.svg')),
+                200,
+                ['Content-Type' => 'image/svg+xml'],
+            ),
+            'https://media.example/page' => Http::response(
+                '<title>A title</title><meta property="og:image" content="https://media.example/logo.svg">',
+                200,
+                ['Content-Type' => 'text/html'],
+            ),
+            'https://www.google.com/s2/favicons*' => Http::response('', 404),
+        ]);
+        $base = "/api/v1/pages/{$page->slug}";
+
+        foreach (['profile-image', 'link-thumbnail'] as $kind) {
+            $this
+                ->postJson($base."/temporary-assets/{$kind}/remote", ['url' => 'https://media.example/logo.svg'])
+                ->assertUnprocessable();
+        }
+        $this
+            ->postJson($base.'/links/metadata', ['url' => 'https://media.example/page'])
+            ->assertOk()
+            ->assertJsonPath('data.title', 'A title')
+            ->assertJsonPath('data.thumbnail', null);
+        $this
+            ->postJson($base.'/links/import', [
+                'import_thumbnails' => true,
+                'links' => [[
+                    'title' => 'Imported link',
+                    'url' => 'https://example.com/',
+                    'thumbnail_url' => 'https://media.example/logo.svg',
+                ]],
+            ])
+            ->assertUnprocessable();
+        $this
+            ->postJson($base.'/setup-import', [
+                'import_picture' => true,
+                'profile' => ['picture_url' => 'https://media.example/logo.svg'],
+            ])
+            ->assertUnprocessable();
+
+        // Every path downloaded the file and refused it by its content.
+        $this->assertCount(5, Http::recorded(
+            fn (Request $request): bool => $request->url() === 'https://media.example/logo.svg',
+        ));
+        $this->assertNull($page->fresh()?->image_path);
+        $this->assertDatabaseCount('links', 0);
+        $this->assertDatabaseCount('media', 0);
+        $this->assertDatabaseCount('temporary_assets', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
     public function test_import_requests_reject_non_http_media_urls(): void
     {
         $page = $this->authenticatedPage();

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\MediaCategory;
+use App\Enums\UploadMediaType;
 use App\Http\Resources\AccountMediaResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use PDO;
 
 class AccountMediaService
 {
@@ -139,12 +141,7 @@ class AccountMediaService
             ->with('usages')
             ->withExists(['reservations as draft_reserved' => fn ($query) => $query->where('expires_at', '>', now())]);
         if ($kind !== null) {
-            $query->whereIn(
-                'mime_type',
-                $kind === 'background'
-                    ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']
-                    : ['image/jpeg', 'image/png', 'image/webp'],
-            );
+            $query->whereIn('mime_type', UploadMediaType::libraryTypes($kind));
         }
         if ($kind === 'profile-image') {
             $query->where('width', '>=', (int) config('madlink.min_image_dimension'))->where(
@@ -184,7 +181,7 @@ class AccountMediaService
                     'madlink_media_casefold',
                     static fn (?string $value): string => mb_convert_case($value ?? '', MB_CASE_FOLD, 'UTF-8'),
                     1,
-                    \PDO::SQLITE_DETERMINISTIC,
+                    PDO::SQLITE_DETERMINISTIC,
                 );
             $literal = str_replace(
                 ['!', '%', '_'],

@@ -457,22 +457,33 @@ class MediaLifecycleTest extends TestCase
         $this->get('/media/'.str_repeat('a', 64))->assertNotFound()->assertHeaderMissing('Set-Cookie');
     }
 
-    public function test_svg_uploads_are_still_refused_as_backgrounds(): void
+    public function test_an_uploaded_svg_background_is_served_sanitized_with_the_sandbox_policy(): void
     {
         $owner = User::factory()->owner()->create();
-        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
-        $this
+        $page = Page::factory()->create(['owner_user_id' => $owner->id, 'is_published' => true]);
+        $upload = fn (): UploadedFile => UploadedFile::fake()->createWithContent(
+            'logo.svg',
+            str_replace('<rect', '<script>alert(1)</script><rect', self::SVG),
+        );
+        $staged = $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/temporary-assets/background", [
-                'file' => UploadedFile::fake()->createWithContent('logo.svg', self::SVG),
-            ])
-            ->assertUnprocessable();
-        $this
-            ->postJson("/api/v1/pages/{$page->slug}/background", [
-                'image' => UploadedFile::fake()->createWithContent('logo.svg', self::SVG),
-            ])
-            ->assertUnprocessable();
-        $this->assertSame(0, Media::query()->count());
+            ->postJson("/api/v1/pages/{$page->slug}/temporary-assets/background", ['file' => $upload()])
+            ->assertOk()
+            ->json('data.url');
+        $this->assertStringNotContainsString('<script', $this->assertSvgHeaders($this->get($staged))->streamedContent());
+        $this->postJson("/api/v1/pages/{$page->slug}/background", ['image' => $upload()])->assertOk();
+        $media = Media::query()->sole();
+
+        foreach ([
+            "/api/v1/pages/{$page->slug}/media/{$media->id}/file",
+            "/api/v1/account/media/{$media->id}/file",
+            '/media/'.$media->public_access_id,
+        ] as $url) {
+            $served = $this->assertSvgHeaders($this->get($url))->streamedContent();
+            $this->assertStringContainsString('<rect', $served);
+            $this->assertStringNotContainsString('<script', $served);
+        }
+        $this->get('/media/'.$media->public_access_id)->assertHeaderMissing('Set-Cookie');
     }
 
     private function assertSvgHeaders(TestResponse $response): TestResponse

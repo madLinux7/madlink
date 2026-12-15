@@ -225,6 +225,47 @@ class MediaSelectionTest extends TestCase
             ->assertJsonCount(1, 'data.items');
     }
 
+    /** @return array<string, array{string, bool}> */
+    public static function slotsForALibrarySvg(): array
+    {
+        return [
+            'link thumbnail' => ['link-thumbnail', true],
+            'background' => ['background', true],
+            // Link previews do not render SVG, and these two slots feed them.
+            'profile image' => ['profile-image', false],
+            'share image' => ['og-image', false],
+        ];
+    }
+
+    #[DataProvider('slotsForALibrarySvg')]
+    public function test_a_library_svg_is_offered_and_reusable_for_link_thumbnail_and_background_only(
+        string $kind,
+        bool $offered,
+    ): void {
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $base = "/api/v1/pages/{$page->slug}";
+        $this
+            ->actingAs($owner)
+            ->postJson($base.'/background', ['image' => UploadedFile::fake()->createWithContent(
+                'logo.svg',
+                file_get_contents(base_path('tests/Fixtures/svg/figma.svg')),
+            )])
+            ->assertOk();
+        $svg = Media::query()->where('mime_type', 'image/svg+xml')->sole();
+
+        $this
+            ->getJson($base.'/media?kind='.$kind)
+            ->assertOk()
+            ->assertJsonCount((int) $offered, 'data.items')
+            ->assertJsonPath('data.items.0.id', $offered ? $svg->id : null)
+            ->assertJsonPath('data.items.0.can_reuse', $offered ? true : null);
+        $this
+            ->postJson($base.'/media-reservations', ['media_id' => $svg->id, 'kind' => $kind])
+            ->assertStatus($offered ? 201 : 422)
+            ->assertJsonPath('data.mime_type', $offered ? 'image/svg+xml' : null);
+    }
+
     public function test_superadmin_picker_uses_selected_page_owner_library_and_file_routes(): void
     {
         $owner = User::factory()->owner()->create();
