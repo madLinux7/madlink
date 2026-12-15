@@ -2,13 +2,14 @@
 import BorderHeadingCard from '@/components/ui/BorderHeadingCard.vue'
 import { PhImage, PhMagnifyingGlass } from '@phosphor-icons/vue'
 import { PhUser } from '@phosphor-icons/vue'
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import { useAuthStore } from '@/stores/auth'
 import MadlinkSwitch from '@/components/ui/MadlinkSwitch.vue'
 import MediaPickerDialog from '@/components/media/MediaPickerDialog.vue'
+import MediaDropTarget from '@/components/media/MediaDropTarget.vue'
 import type { StagedMedia } from '@/api/media'
 import ProfileImageUpload from './ProfileImageUpload.vue'
 import SocialLinksEditor from './SocialLinksEditor.vue'
@@ -40,6 +41,7 @@ function onSetupImported() {
 
 let isInitializing = true
 
+const ogPicker = useTemplateRef<InstanceType<typeof MediaPickerDialog>>('ogPicker')
 const canWriteProfile = computed(() => draftStore.page?.permissions.profile.write ?? false)
 const controlsLocked = computed(() => !canWriteProfile.value || draftStore.saving)
 const seoCustom = computed(() => draftStore.seoEditor.custom)
@@ -256,22 +258,28 @@ function onOgImageSelected(media: StagedMedia) {
                 v-if="!useProfileImage"
                 class="og-image"
               >
-                <div class="og-image__preview">
-                  <img
-                    v-if="draftStore.page?.og_image_url"
-                    :src="draftStore.page.og_image_url"
-                    class="og-image__img"
-                    :alt="t('media.kind.og-image')"
-                  />
-                  <PhImage
-                    v-else
-                    :size="28"
-                    aria-hidden="true"
-                  />
-                </div>
+                <MediaDropTarget
+                  kind="og-image"
+                  :picker="ogPicker"
+                >
+                  <div class="og-image__preview">
+                    <img
+                      v-if="draftStore.page?.og_image_url"
+                      :src="draftStore.page.og_image_url"
+                      class="og-image__img"
+                      :alt="t('media.kind.og-image')"
+                    />
+                    <PhImage
+                      v-else
+                      :size="28"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </MediaDropTarget>
                 <div class="og-image__body">
                   <div class="og-image__actions">
                     <MediaPickerDialog
+                      ref="ogPicker"
                       kind="og-image"
                       v-if="canWriteProfile"
                       @selected="onOgImageSelected"

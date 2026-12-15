@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ImagePlus } from '@lucide/vue'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import MediaPickerDialog from '@/components/media/MediaPickerDialog.vue'
+import MediaDropTarget from '@/components/media/MediaDropTarget.vue'
 import type { StagedMedia } from '@/api/media'
 
 const { t } = useI18n()
+const picker = useTemplateRef<InstanceType<typeof MediaPickerDialog>>('picker')
 const draftStore = usePageDraftStore()
 const canWriteMedia = computed(() => draftStore.page?.permissions.media.write ?? false)
 const backgroundError = computed(() => {
@@ -49,39 +51,46 @@ function isVideo(url: string | null) {
 
 <template>
   <div class="card background-upload">
-    <div class="background-upload__preview">
-      <template v-if="draftStore.page?.background_url">
-        <video
-          v-if="isVideo(draftStore.page.background_url)"
-          :src="draftStore.page.background_url"
-          class="background-upload__media"
-          autoplay
-          loop
-          muted
-          playsinline
-        ></video>
-        <img
+    <MediaDropTarget
+      kind="background"
+      :picker="picker"
+      radius="var(--radius-md)"
+    >
+      <div class="background-upload__preview">
+        <template v-if="draftStore.page?.background_url">
+          <video
+            v-if="isVideo(draftStore.page.background_url)"
+            :src="draftStore.page.background_url"
+            class="background-upload__media"
+            autoplay
+            loop
+            muted
+            playsinline
+          ></video>
+          <img
+            v-else
+            :src="draftStore.page.background_url"
+            class="background-upload__media"
+            alt="Custom background"
+          />
+        </template>
+        <div
           v-else
-          :src="draftStore.page.background_url"
-          class="background-upload__media"
-          alt="Custom background"
-        />
-      </template>
-      <div
-        v-else
-        class="background-upload__placeholder"
-      >
-        <ImagePlus
-          :size="32"
-          :stroke-width="1.5"
-          aria-hidden="true"
-        />
+          class="background-upload__placeholder"
+        >
+          <ImagePlus
+            :size="32"
+            :stroke-width="1.5"
+            aria-hidden="true"
+          />
+        </div>
       </div>
-    </div>
+    </MediaDropTarget>
 
     <div class="background-upload__actions">
       <template v-if="canWriteMedia">
         <MediaPickerDialog
+          ref="picker"
           kind="background"
           @selected="onSelected"
         />

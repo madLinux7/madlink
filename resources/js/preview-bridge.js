@@ -492,6 +492,18 @@ export function startPreviewBridge() {
         (event) => event.preventDefault(),
         true,
     );
+    // The preview takes no file: one dragged here from the editor must not be
+    // opened in the frame, and these events never reach the dashboard window.
+    for (const type of ["dragover", "drop"])
+        document.addEventListener(
+            type,
+            (event) => {
+                if (!event.dataTransfer?.types.includes("Files")) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "none";
+            },
+            true,
+        );
     parent.postMessage(
         { type: "madlink-preview-frame-ready", pageId },
         location.origin,

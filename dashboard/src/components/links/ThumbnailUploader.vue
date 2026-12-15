@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MediaPickerDialog from '@/components/media/MediaPickerDialog.vue'
+import MediaDropTarget from '@/components/media/MediaDropTarget.vue'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import type { StagedMedia } from '@/api/media'
 
@@ -17,6 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const picker = useTemplateRef<InstanceType<typeof MediaPickerDialog>>('picker')
 const draftStore = usePageDraftStore()
 const canWriteMedia = computed(() => draftStore.page?.permissions.media.write ?? false)
 </script>
@@ -25,21 +27,27 @@ const canWriteMedia = computed(() => draftStore.page?.permissions.media.write ??
   <div class="form-field">
     <label class="madlink-dense-label">{{ t('links.thumbnail') }}</label>
     <div class="thumb-upload-row">
-      <div :class="thumbnailUrl ? 'thumb-upload-preview' : 'thumb-upload-preview empty'">
-        <img
-          v-if="thumbnailUrl"
-          :src="thumbnailUrl"
-          :style="previewStyle"
-          class="thumb-upload-img"
-          alt=""
-        />
-      </div>
+      <MediaDropTarget
+        kind="link-thumbnail"
+        :picker="picker"
+      >
+        <div :class="thumbnailUrl ? 'thumb-upload-preview' : 'thumb-upload-preview empty'">
+          <img
+            v-if="thumbnailUrl"
+            :src="thumbnailUrl"
+            :style="previewStyle"
+            class="thumb-upload-img"
+            alt=""
+          />
+        </div>
+      </MediaDropTarget>
 
       <div
         v-if="canWriteMedia"
         class="thumb-upload-actions"
       >
         <MediaPickerDialog
+          ref="picker"
           kind="link-thumbnail"
           @selected="emit('selected', $event)"
         />

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { PhImageSquare, PhUser } from '@phosphor-icons/vue'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import BorderHeadingCard from '@/components/ui/BorderHeadingCard.vue'
 import MediaPickerDialog from '@/components/media/MediaPickerDialog.vue'
+import MediaDropTarget from '@/components/media/MediaDropTarget.vue'
 import type { StagedMedia } from '@/api/media'
 
 const { t } = useI18n()
+const picker = useTemplateRef<InstanceType<typeof MediaPickerDialog>>('picker')
 const draftStore = usePageDraftStore()
 const canWriteMedia = computed(() => draftStore.page?.permissions.media.write ?? false)
 function onSelected(media: StagedMedia) {
@@ -25,30 +27,37 @@ function deleteImage() {
     :title="t('media.kind.profile-image')"
   >
     <div class="image-upload">
-      <div class="image-upload__preview">
-        <img
-          v-if="draftStore.page?.image_url"
-          :src="draftStore.page.image_url"
-          class="image-upload__img"
-          alt="Profile photo"
-        />
-        <div
-          v-else
-          class="image-upload__placeholder"
-        >
-          <PhUser
-            :size="32"
-            :stroke-width="1.5"
-            aria-hidden="true"
+      <MediaDropTarget
+        kind="profile-image"
+        :picker="picker"
+        radius="50%"
+      >
+        <div class="image-upload__preview">
+          <img
+            v-if="draftStore.page?.image_url"
+            :src="draftStore.page.image_url"
+            class="image-upload__img"
+            alt="Profile photo"
           />
+          <div
+            v-else
+            class="image-upload__placeholder"
+          >
+            <PhUser
+              :size="32"
+              :stroke-width="1.5"
+              aria-hidden="true"
+            />
+          </div>
         </div>
-      </div>
+      </MediaDropTarget>
 
       <div
         v-if="canWriteMedia"
         class="image-upload__actions"
       >
         <MediaPickerDialog
+          ref="picker"
           kind="profile-image"
           @selected="onSelected"
         />

@@ -67,6 +67,7 @@ before(async () => {
             [
                 "/theme-runtime.js",
                 "/core-components.js",
+                "/marketing-preferences.js",
                 "/preview-bridge.js",
             ].includes(path)
         ) {
@@ -564,4 +565,32 @@ test('scheduling active windows use success decoration and full opacity through 
     assert.equal(await tab.evaluate("document.querySelectorAll('[data-preview-schedule-warning]').length"), 0);
     assert.equal(await tab.evaluate("document.querySelector('#scheduled').style.opacity"), '0.4');
     await tab.evaluate('schedule.dispose()');
+});
+
+const previewDrag = (data) => `(async () => {
+    const {startPreviewBridge} = await import('/preview-bridge.js');
+    startPreviewBridge();
+    const data = new DataTransfer(); ${data}
+    const fire = type => {
+        const event = new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: data});
+        document.querySelector('#counter').dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    return {dragover: fire('dragover'), drop: fire('drop')};
+})()`;
+
+test('preview mode cancels the dragover and the drop of a dragged file', async () => {
+    const tab = await page();
+    assert.deepEqual(
+        await tab.evaluate(previewDrag(`data.items.add(new File(['x'], 'photo.png', {type: 'image/png'}));`)),
+        {dragover: true, drop: true},
+    );
+});
+
+test('preview mode leaves a drag without files alone', async () => {
+    const tab = await page();
+    assert.deepEqual(
+        await tab.evaluate(previewDrag(`data.setData('text/plain', 'dragged text');`)),
+        {dragover: false, drop: false},
+    );
 });
