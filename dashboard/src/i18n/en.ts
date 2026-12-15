@@ -561,6 +561,7 @@ export default {
     continue: 'Continue',
     error: {
       passkey: 'Passkey authentication failed.',
+      invalid_credentials: 'The email address or password is incorrect.',
       invalid_code: 'This code is invalid. Check it and try again.',
     },
   },

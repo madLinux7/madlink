@@ -570,6 +570,7 @@ export default {
     continue: 'Weiter',
     error: {
       passkey: 'Die Anmeldung mit Passkey ist fehlgeschlagen.',
+      invalid_credentials: 'E-Mail-Adresse oder Passwort ist falsch.',
       invalid_code: 'Dieser Code ist ungültig. Prüfe ihn und versuche es erneut.',
     },
   },

@@ -41,7 +41,13 @@ const twoFactorCode = ref('')
 const recoveryOpen = ref(false)
 const recoveryCode = ref('')
 const pinInput = useTemplateRef('pinInput')
-const codeRefusedToastOpen = ref(false)
+const refusalToastOpen = ref(false)
+const refusalMessage = ref('')
+// The backend marks these refusals only by their text; both are 422, like an expired challenge.
+const refusalKeys: Record<string, string> = {
+  'Invalid credentials.': 'auth.error.invalid_credentials',
+  'The authentication code is invalid.': 'auth.error.invalid_code',
+}
 const activeCode = computed(() => (recoveryOpen.value ? recoveryCode.value : twoFactorCode.value))
 const codeComplete = computed(() =>
   recoveryOpen.value ? recoveryCode.value.length > 0 : twoFactorCode.value.length === 6,
@@ -53,9 +59,21 @@ async function handleSubmit() {
     const challengeRequired = await auth.login(email.value, password.value)
     requiresTwoFactor.value = challengeRequired
     if (!challengeRequired) await router.push({ name: 'dashboard-root' })
-  } catch {
-    // error is set in the store
+  } catch (error: unknown) {
+    showRefusal(error)
   }
+}
+
+/** Tells a refused login or code by a translated toast; the store's inline error stays for everything else. */
+function showRefusal(error: unknown) {
+  const key =
+    isAxiosError(error) && error.response?.status === 422
+      ? refusalKeys[String(error.response.data?.message)]
+      : undefined
+  if (!key) return
+  auth.error = null
+  refusalMessage.value = t(key)
+  refusalToastOpen.value = true
 }
 
 function focusRecoveryField(vnode: VNode) {
@@ -70,21 +88,11 @@ function toggleRecovery(open: boolean) {
 
 async function handleTwoFactor() {
   if (!codeComplete.value) return
-  codeRefusedToastOpen.value = false
   try {
     await auth.completeTwoFactor(activeCode.value)
     await router.push({ name: 'dashboard-root' })
   } catch (error: unknown) {
-    // The store has set the error. A refused code is told by a translated toast instead;
-    // the backend marks it only by this text, an expired challenge is a 422 as well.
-    if (
-      isAxiosError(error) &&
-      error.response?.status === 422 &&
-      error.response.data?.message === 'The authentication code is invalid.'
-    ) {
-      auth.error = null
-      codeRefusedToastOpen.value = true
-    }
+    showRefusal(error)
     twoFactorCode.value = ''
     if (!recoveryOpen.value) pinInput.value?.focus()
   }
@@ -276,8 +284,8 @@ async function handlePasskey() {
     </div>
   </div>
   <ErrorToast
-    v-model:open="codeRefusedToastOpen"
-    :msg="t('auth.error.invalid_code')"
+    v-model:open="refusalToastOpen"
+    :msg="refusalMessage"
   />
 </template>
 
