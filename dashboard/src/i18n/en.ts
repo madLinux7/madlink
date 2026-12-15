@@ -177,6 +177,10 @@ export default {
     picker_help:
       'Reuse an existing file or create a new crop. Changes stay in the page draft until you save.',
     upload_new: 'Upload new',
+    drop_zone: 'Drag a file here or',
+    drop_release: 'Release to upload',
+    drop_unsupported: 'File type not supported',
+    unsupported_type: 'This file type is not supported here.',
     assign_requires_write: 'Assigning, replacing or removing images requires media write permission.',
     upload_requires_write: 'Uploads and new crops require media write permission.',
     use_unchanged: 'Use',

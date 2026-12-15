@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { PhUploadSimple } from '@phosphor-icons/vue'
 import {
   DialogRoot,
   DialogTrigger,
@@ -18,6 +19,8 @@ import SuccessToast from '@/components/ui/SuccessToast.vue'
 import MediaSearchField from './MediaSearchField.vue'
 import MediaPickerGallery from './MediaPickerGallery.vue'
 import { useMediaPicker } from '@/composables/useMediaPicker'
+import { carriesFiles, useFileDrag } from '@/composables/useFileDrag'
+import { acceptsDraggedType, mediaAccept } from '@/utils/mediaAccept'
 import { usePageStore } from '@/stores/page'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import { prepareImageSource, stageMedia } from '@/api/page'
@@ -49,26 +52,22 @@ const cropperOpen = ref(false)
 let sourceRevision = 0
 let preparedSource: { slug: string; key: string } | null = null
 let disposed = false
-const rasterTypes = ['image/jpeg', 'image/png', 'image/webp']
 function releaseSource() {
   const source = preparedSource
   preparedSource = null
   if (source) void releaseMediaReservation(source.slug, source.key).catch(() => {})
 }
 const canWrite = computed(() => pages.page?.permissions.media.write ?? false)
-const accept = computed(() =>
-  props.kind === 'background'
-    ? 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm'
-    : 'image/jpeg,image/png,image/webp',
-)
+const enabled = computed(() => canWrite.value && draft.uploadCount === 0 && !draft.saving)
+const occupied = computed(() => busy.value || cropperOpen.value)
+const accepted = computed(() => mediaAccept[props.kind])
 const { query, search, items, selected, loading, failed, pagination, load } = useMediaPicker(
   open,
   () => pages.page?.slug,
   () => props.kind,
 )
 const rasterSelected = computed(
-  () =>
-    selected.value && ['image/jpeg', 'image/png', 'image/webp'].includes(selected.value.mime_type),
+  () => selected.value && accepted.value.cropSource.includes(selected.value.mime_type),
 )
 const needsCrop = computed(() => props.kind === 'profile-image')
 
@@ -110,11 +109,17 @@ async function apply(operation: (slug: string) => Promise<StagedMedia>) {
   const slug = pages.page?.slug
   if (!slug || busy.value || !canWrite.value) return
   const revision = sourceRevision
+  const wasOpen = open.value
   busy.value = true
   draft.beginUpload()
   try {
     const staged = await operation(slug)
-    if (disposed || !open.value || sourceRevision !== revision || pages.page?.slug !== slug) {
+    if (
+      disposed ||
+      open.value !== wasOpen ||
+      sourceRevision !== revision ||
+      pages.page?.slug !== slug
+    ) {
       await releaseMediaReservation(slug, staged.key)
       return
     }
@@ -127,20 +132,33 @@ async function apply(operation: (slug: string) => Promise<StagedMedia>) {
   } finally {
     busy.value = false
     draft.endUpload()
+    // A file handed over while the dialog is closed gets no close that clears it.
+    if (!open.value) clearUpload()
   }
 }
 function useSelected() {
   const item = selected.value
   if (item?.can_reuse) void apply((slug) => reserveMedia(slug, props.kind, item.id))
 }
-async function onFile(event: Event) {
+function onFile(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file || !canWrite.value || busy.value) return
+  if (file) void takeFile(file)
+}
+/** The one path for a chosen, dropped or handed-over file: type check, then prepare, crop or upload. */
+async function takeFile(file: File) {
+  if (!canWrite.value || occupied.value) return
+  if (!accepted.value.types.includes(file.type)) {
+    errorMessage.value = t('media.unsupported_type')
+    errorOpen.value = true
+    return
+  }
+  // Without the open dialog there is no preview to confirm, so the upload follows at once.
+  const handedOver = !open.value
   clearUpload()
   selected.value = null
-  if (rasterTypes.includes(file.type)) {
+  if (accepted.value.cropSource.includes(file.type)) {
     const prepared = await prepare(file)
     if (!prepared) return
   } else {
@@ -148,16 +166,68 @@ async function onFile(event: Event) {
     uploadUrl.value = URL.createObjectURL(file)
   }
   if (needsCrop.value) openCrop(uploadUrl.value)
+  else if (handedOver) useUpload()
+}
+/** Takes a file dropped on the dialog's field and runs it like a chosen file, without opening the dialog. */
+function dropFile(file: File) {
+  if (enabled.value) void takeFile(file)
+}
+defineExpose({
+  dropFile,
+  /** Whether choosing media is possible at all: media write and no upload or save in the draft. */
+  enabled,
+  /** Whether an upload or crop of this dialog is running. */
+  busy: occupied,
+})
+
+const { isFileDragging, draggedType } = useFileDrag()
+const zoneOver = ref(false)
+let zoneDepth = 0
+const zoneReady = computed(() => canWrite.value && !occupied.value)
+const zoneState = computed(() => {
+  if (!zoneReady.value || !isFileDragging.value) return 'idle'
+  if (!acceptsDraggedType(props.kind, draggedType.value)) return 'refused'
+  return zoneOver.value ? 'over' : 'revealed'
+})
+function zoneEnter(event: DragEvent) {
+  if (!carriesFiles(event)) return
+  zoneDepth += 1
+  zoneOver.value = true
+}
+function zoneLeave(event: DragEvent) {
+  if (!carriesFiles(event)) return
+  zoneDepth = Math.max(0, zoneDepth - 1)
+  zoneOver.value = zoneDepth > 0
+}
+function zoneDragOver(event: DragEvent) {
+  if (!carriesFiles(event) || !event.dataTransfer) return
+  event.preventDefault()
+  // A refused type stays droppable so that the drop can answer with the error toast.
+  event.dataTransfer.dropEffect = zoneReady.value ? 'copy' : 'none'
+}
+function zoneDrop(event: DragEvent) {
+  zoneDepth = 0
+  zoneOver.value = false
+  if (!carriesFiles(event)) return
+  event.preventDefault()
+  const file = event.dataTransfer?.files[0]
+  if (file) void takeFile(file)
 }
 async function prepare(file: File): Promise<boolean> {
   const slug = pages.page?.slug
   if (!slug) return false
   const revision = sourceRevision
+  const wasOpen = open.value
   busy.value = true
   draft.beginUpload()
   try {
     const source = await prepareImageSource(slug, file)
-    if (disposed || revision !== sourceRevision || pages.page?.slug !== slug || !open.value) {
+    if (
+      disposed ||
+      revision !== sourceRevision ||
+      pages.page?.slug !== slug ||
+      open.value !== wasOpen
+    ) {
       await releaseMediaReservation(slug, source.key)
       return false
     }
@@ -228,7 +298,7 @@ function changeOpen(value: boolean) {
     <DisabledReasonTooltip :reason="canWrite ? null : t('media.assign_requires_write')">
       <DialogTrigger
         class="btn btn-secondary"
-        :disabled="!canWrite || draft.uploadCount > 0 || draft.saving"
+        :disabled="!enabled"
         >{{ t('media.choose') }}</DialogTrigger
       >
     </DisabledReasonTooltip>
@@ -264,15 +334,38 @@ function changeOpen(value: boolean) {
               @click="changeOpen(false)"
             />
           </div>
-          <div class="media-picker__upload">
-            <button
-              v-if="canWrite"
-              class="btn btn-secondary"
-              :disabled="busy"
-              @click="fileInput?.click()"
-            >
-              {{ t('media.upload_new') }}
-            </button>
+          <div
+            class="media-picker__upload"
+            :class="[
+              `media-picker__upload--${zoneState}`,
+              { 'media-picker__upload--zone': canWrite },
+            ]"
+            @dragenter="zoneEnter"
+            @dragover="zoneDragOver"
+            @dragleave="zoneLeave"
+            @drop="zoneDrop"
+          >
+            <template v-if="canWrite">
+              <PhUploadSimple
+                :size="24"
+                weight="bold"
+                aria-hidden="true"
+              />
+              <span class="media-picker__zone-text">{{
+                zoneState === 'refused'
+                  ? t('media.drop_unsupported')
+                  : zoneState === 'over'
+                    ? t('media.drop_release')
+                    : t('media.drop_zone')
+              }}</span>
+              <button
+                class="btn btn-secondary"
+                :disabled="busy"
+                @click="fileInput?.click()"
+              >
+                {{ t('media.upload_new') }}
+              </button>
+            </template>
             <span
               v-else
               class="media-picker__hint"
@@ -281,7 +374,7 @@ function changeOpen(value: boolean) {
             <input
               ref="fileInput"
               type="file"
-              :accept="accept"
+              :accept="accepted.types.join(',')"
               hidden
               @change="onFile"
             />
@@ -312,7 +405,7 @@ function changeOpen(value: boolean) {
                 {{ t('media.use_upload') }}
               </button>
               <button
-                v-if="['image/jpeg', 'image/png', 'image/webp'].includes(uploadFile.type)"
+                v-if="accepted.cropSource.includes(uploadFile.type)"
                 class="btn btn-secondary"
                 :disabled="busy"
                 @click="startCrop(uploadUrl)"
@@ -405,7 +498,7 @@ function changeOpen(value: boolean) {
     :src="cropperSrc"
     :free-ratio="kind !== 'profile-image'"
     :saving="busy"
-    hide-overlay
+    :hide-overlay="open"
     @crop="(file) => upload(file, cropperName)"
   />
   <ErrorToast
@@ -430,6 +523,57 @@ function changeOpen(value: boolean) {
   overflow-y: auto;
   display: grid;
   gap: 16px;
+}
+.media-picker__upload--zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 96px;
+  padding: 20px;
+  color: var(--muted-foreground);
+  background: color-mix(in oklch, var(--secondary) 55%, transparent);
+  border: 2px dashed var(--control-border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--transition),
+    background-color var(--transition),
+    color var(--transition);
+}
+.media-picker__upload--revealed {
+  color: var(--primary-text, var(--primary));
+  border-color: color-mix(in oklch, var(--primary) 70%, transparent);
+  animation: media-picker-zone-pulse 1.4s ease-in-out infinite;
+}
+.media-picker__upload--over {
+  color: var(--primary-text, var(--primary));
+  background: color-mix(in oklch, var(--primary) 10%, transparent);
+  border-color: var(--primary);
+  border-style: solid;
+}
+.media-picker__upload--refused {
+  color: var(--destructive);
+  background: var(--destructive-subtle);
+  border-color: var(--destructive);
+}
+.media-picker__zone-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+@keyframes media-picker-zone-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in oklch, var(--primary) 14%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-picker__upload--revealed {
+    animation: none;
+  }
 }
 .media-picker__header {
   display: flex;

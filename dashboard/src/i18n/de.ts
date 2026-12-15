@@ -179,6 +179,10 @@ export default {
     picker_help:
       'Vorhandene Dateien unverändert einsetzen oder einen neuen Zuschnitt erstellen. Änderungen bleiben bis zum Speichern im Seitenentwurf.',
     upload_new: 'Neu hochladen',
+    drop_zone: 'Datei hierher ziehen oder',
+    drop_release: 'Loslassen zum Hochladen',
+    drop_unsupported: 'Dateityp nicht unterstützt',
+    unsupported_type: 'Dieser Dateityp wird hier nicht unterstützt.',
     assign_requires_write: 'Bilder zuweisen, ersetzen oder entfernen erfordert Medien-Schreibrecht.',
     upload_requires_write: 'Uploads und neue Zuschnitte erfordern Medien-Schreibrecht.',
     use_unchanged: 'Verwenden',
