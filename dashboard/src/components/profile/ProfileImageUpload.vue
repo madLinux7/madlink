@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { PhImageSquare, PhUser } from '@phosphor-icons/vue'
-import { computed, useTemplateRef } from 'vue'
+import { computed, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePageDraftStore } from '@/stores/pageDraft'
+import { usePreviewAvatarTarget } from '@/composables/usePreviewLinkNavigation'
 import BorderHeadingCard from '@/components/ui/BorderHeadingCard.vue'
 import MediaPickerDialog from '@/components/media/MediaPickerDialog.vue'
 import MediaDropTarget from '@/components/media/MediaDropTarget.vue'
@@ -11,6 +12,7 @@ import type { StagedMedia } from '@/api/media'
 const { t } = useI18n()
 const picker = useTemplateRef<InstanceType<typeof MediaPickerDialog>>('picker')
 const draftStore = usePageDraftStore()
+usePreviewAvatarTarget('profile-image', useTemplateRef<ComponentPublicInstance>('card'))
 const canWriteMedia = computed(() => draftStore.page?.permissions.media.write ?? false)
 function onSelected(media: StagedMedia) {
   draftStore.patchPage({ image_url: media.url, image_asset_key: media.key }, 'immediate')
@@ -23,6 +25,7 @@ function deleteImage() {
 
 <template>
   <BorderHeadingCard
+    ref="card"
     :icon="PhImageSquare"
     :title="t('media.kind.profile-image')"
   >

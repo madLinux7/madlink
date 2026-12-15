@@ -18,20 +18,21 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const open = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ 'link-click': [key: string] }>()
-let pendingLinkKey: string | null = null
+const emit = defineEmits<{ 'link-click': [key: string]; 'avatar-click': [] }>()
+let pendingClick: (() => void) | null = null
 
-function selectLink(key: string): void {
-  pendingLinkKey = key
+// The editor may only move once the sheet has closed and given up the focus.
+function closeThen(emitClick: () => void): void {
+  pendingClick = emitClick
   open.value = false
 }
 
 function onCloseAutoFocus(event: Event): void {
-  if (pendingLinkKey === null) return
+  if (pendingClick === null) return
   event.preventDefault()
-  const key = pendingLinkKey
-  pendingLinkKey = null
-  emit('link-click', key)
+  const emitClick = pendingClick
+  pendingClick = null
+  emitClick()
 }
 </script>
 
@@ -57,7 +58,8 @@ function onCloseAutoFocus(event: Event): void {
           <LivePreview
             :src="props.src"
             mode="full"
-            @link-click="selectLink"
+            @link-click="closeThen(() => emit('link-click', $event))"
+            @avatar-click="closeThen(() => emit('avatar-click'))"
           />
         </div>
       </DialogContent>

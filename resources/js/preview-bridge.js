@@ -483,6 +483,11 @@ export function startPreviewBridge() {
                     pageId,
                     linkKey: previewLink.dataset.previewLinkId,
                 });
+            } else if (event.target.closest("[data-preview-profile-image]")) {
+                port?.postMessage({
+                    type: "madlink-preview-avatar-click",
+                    pageId,
+                });
             }
         },
         true,

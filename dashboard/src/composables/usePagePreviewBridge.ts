@@ -13,6 +13,7 @@ type BridgeMessage = {
 export function usePagePreviewBridge(
   frame: Ref<HTMLIFrameElement | null>,
   onLinkClick: (key: string) => void,
+  onAvatarClick: () => void,
 ) {
   const draftStore = usePageDraftStore()
   const themeStore = useThemeStore()
@@ -131,6 +132,8 @@ export function usePagePreviewBridge(
           !draftStore.pendingDeleteKeys.includes(key)
         )
           onLinkClick(key)
+      } else if (message.type === 'madlink-preview-avatar-click') {
+        onAvatarClick()
       } else if (message.type === 'madlink-preview-ready') {
         ready = true
         sendSnapshot(true)

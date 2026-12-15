@@ -594,3 +594,46 @@ test('preview mode leaves a drag without files alone', async () => {
         {dragover: false, drop: false},
     );
 });
+
+const profileImageClick = (startBridge) => `(async () => {
+    const {startPreviewBridge} = await import('/preview-bridge.js');
+    document.body.insertAdjacentHTML('beforeend', '<img id="avatar" data-preview-profile-image alt=""><section data-preview-links><a id="link" data-preview-link-id="first" href="#">First</a></section>');
+    window.posted = [];
+    const channel = new MessageChannel();
+    channel.port1.onmessage = ({data}) => window.posted.push(data);
+    ${
+        startBridge
+            ? `startPreviewBridge();
+    window.postMessage({type: 'madlink-preview-connect', pageId: 'fixture'}, location.origin, [channel.port2]);`
+            : `for (const target of [window, MessagePort.prototype])
+        target.postMessage = (data) => window.posted.push(data);`
+    }
+    window.settle = () => new Promise(resolve => setTimeout(resolve, 50));
+    window.clickOn = async (selector) => {
+        await settle();
+        window.posted.length = 0;
+        const event = new MouseEvent('click', {bubbles: true, cancelable: true});
+        document.querySelector(selector).dispatchEvent(event);
+        await settle();
+        return {posted: [...window.posted], defaultPrevented: event.defaultPrevented};
+    };
+})()`;
+
+test('preview mode posts the avatar click for the profile image and only the link click for a link', async () => {
+    const tab = await page();
+    await tab.evaluate(profileImageClick(true));
+    assert.deepEqual((await tab.evaluate(`clickOn('#avatar')`)).posted, [
+        {type: 'madlink-preview-avatar-click', pageId: 'fixture'},
+    ]);
+    assert.deepEqual((await tab.evaluate(`clickOn('#link')`)).posted, [
+        {type: 'madlink-preview-link-click', pageId: 'fixture', linkKey: 'first'},
+    ]);
+});
+
+test('without the preview bridge a click on the profile image posts nothing and changes nothing', async () => {
+    const tab = await page();
+    await tab.evaluate(profileImageClick(false));
+    const before = await tab.evaluate('document.documentElement.outerHTML');
+    assert.deepEqual(await tab.evaluate(`clickOn('#avatar')`), {posted: [], defaultPrevented: false});
+    assert.equal(await tab.evaluate('document.documentElement.outerHTML'), before);
+});

@@ -75,6 +75,7 @@ const pageDraftStore = usePageDraftStore()
 const {
   activation: linkActivation,
   openLink: openPreviewLink,
+  openAvatar: openPreviewAvatar,
   clearActivation,
 } = usePreviewLinkNavigation()
 const authStore = useAuthStore()
@@ -313,6 +314,7 @@ const isReadOnly = computed(() => {
               </div>
               <LivePreview
                 @link-click="openPreviewLink"
+                @avatar-click="openPreviewAvatar"
                 :src="previewSrc"
                 :mode="previewMode"
                 :device="previewDevice"
@@ -404,6 +406,7 @@ const isReadOnly = computed(() => {
       v-if="!isDesktop && canPreview"
       v-model:open="showPreviewSheet"
       @link-click="openPreviewLink"
+      @avatar-click="openPreviewAvatar"
       :src="previewSrc"
     />
 

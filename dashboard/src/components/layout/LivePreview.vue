@@ -18,7 +18,7 @@ const props = withDefaults(
 )
 
 const FRAME_BORDER_WIDTH = 8
-const emit = defineEmits<{ 'link-click': [key: string] }>()
+const emit = defineEmits<{ 'link-click': [key: string]; 'avatar-click': [] }>()
 const PREVIEW_HORIZONTAL_PADDING = 48
 const PREVIEW_VERTICAL_PADDING = 88
 const MOBILE_POSITION_DELAY_MS = 240
@@ -29,8 +29,10 @@ const iframeSrc = ref(props.src)
 const iframeElement = ref<HTMLIFrameElement | null>(null)
 const livePreviewElement = ref<HTMLElement | null>(null)
 const previewScale = ref(1)
-const { isPreviewRefreshing } = usePagePreviewBridge(iframeElement, (key) =>
-  emit('link-click', key),
+const { isPreviewRefreshing } = usePagePreviewBridge(
+  iframeElement,
+  (key) => emit('link-click', key),
+  () => emit('avatar-click'),
 )
 const isMobilePositioned = ref(props.mode === 'mobile')
 let resizeObserver: ResizeObserver | null = null

@@ -92,6 +92,9 @@
             @media (prefers-color-scheme: dark) {
                 body[data-preview-managed-body] { --warning: oklch(0.769 0.188 70.08); --warning-foreground: oklch(0.145 0 0); --success: oklch(0.723 0.191 149.579); --success-foreground: oklch(0.145 0 0); }
             }
+            body[data-preview-managed-body] [data-preview-profile-image] {
+                cursor: pointer;
+            }
             body[data-preview-managed-body] [data-preview-links] [data-preview-time-excluded] {
                 opacity: 0.33 !important;
             }

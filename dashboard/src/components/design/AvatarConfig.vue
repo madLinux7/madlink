@@ -3,7 +3,7 @@ import BorderHeadingCard from '@/components/ui/BorderHeadingCard.vue'
 import MadlinkSwitch from '@/components/ui/MadlinkSwitch.vue'
 import { PhMinus, PhPlus, PhTrash } from '@phosphor-icons/vue'
 import { PhUser } from '@phosphor-icons/vue'
-import { computed } from 'vue'
+import { computed, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   NumberFieldDecrement,
@@ -14,6 +14,7 @@ import {
 
 import { usePageDraftStore } from '@/stores/pageDraft'
 import { useThemeStore } from '@/stores/theme'
+import { usePreviewAvatarTarget } from '@/composables/usePreviewLinkNavigation'
 import { offValues } from '@/utils/themeConfig'
 import MadlinkSlider from '@/components/ui/MadlinkSlider.vue'
 import type { AvatarBreakpoint, AvatarConfig } from '@/types'
@@ -23,6 +24,7 @@ const pageStore = usePageDraftStore()
 const themeStore = useThemeStore()
 const breakpointIds = new Map<string, number>()
 let nextBreakpointId = 1
+usePreviewAvatarTarget('avatar-settings', useTemplateRef<ComponentPublicInstance>('card'))
 
 const activeTheme = computed(() => {
   const themes = Array.isArray(themeStore.themes) ? themeStore.themes : []
@@ -178,6 +180,7 @@ function updateBreakpoint(
 
 <template>
   <BorderHeadingCard
+    ref="card"
     :icon="PhUser"
     :title="t('theme.avatar')"
     :description="t('theme.avatar_desc')"
