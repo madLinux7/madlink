@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\AnalyticsService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,7 +28,7 @@ class AnalyticsServiceTest extends TestCase
 
     private User $user;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -268,6 +269,97 @@ class AnalyticsServiceTest extends TestCase
         $this->assertSame(25, $result['referrers'][0]['count']);
     }
 
+    public function test_referrers_exclude_own_hosts_from_raw_views(): void
+    {
+        config(['app.url' => 'https://links.example.com', 'dashboard.origin' => 'https://dash.example.com']);
+        $this->createPageViews('links.example.com', 50);
+        $this->createPageViews('dash.example.com', 30);
+        $this->createPageViews('google.com', 10);
+
+        $result = $this->service->getTopReferrers($this->page, now()->subDays(30), now());
+
+        $this->assertSame([['referrer' => 'google.com', 'count' => 10]], $result['referrers']);
+    }
+
+    public function test_referrers_exclude_own_hosts_from_aggregated_views(): void
+    {
+        config(['app.url' => 'https://links.example.com', 'dashboard.origin' => 'https://dash.example.com']);
+        foreach (['links.example.com' => 50, 'dash.example.com' => 30, 'google.com' => 10] as $referrer => $count) {
+            PageViewDaily::create([
+                'page_id' => $this->page->id,
+                'date' => now()->subDays(10)->toDateString(),
+                'referrer' => $referrer,
+                'country' => null,
+                'count' => $count,
+            ]);
+        }
+
+        $result = $this->service->getTopReferrers($this->page, now()->subDays(30), now());
+
+        $this->assertSame([['referrer' => 'google.com', 'count' => 10]], $result['referrers']);
+    }
+
+    public function test_referrers_exclude_own_hosts_before_the_limit(): void
+    {
+        config(['app.url' => 'https://links.example.com', 'dashboard.origin' => null]);
+        $this->createPageViews('links.example.com', 30);
+        for ($i = 1; $i <= 22; $i++) {
+            $this->createPageViews("site{$i}.example.org", 1);
+        }
+
+        $referrers = $this->service->getTopReferrers($this->page, now()->subDays(30), now())['referrers'];
+
+        $this->assertCount(20, $referrers);
+        $this->assertNotContains('links.example.com', array_column($referrers, 'referrer'));
+    }
+
+    public function test_referrers_exclude_only_the_app_host_without_dashboard_url(): void
+    {
+        config(['app.url' => 'https://links.example.com', 'dashboard.origin' => null]);
+        $this->createPageViews('links.example.com', 5);
+        $this->createPageViews('dash.example.com', 3);
+
+        $result = $this->service->getTopReferrers($this->page, now()->subDays(30), now());
+
+        $this->assertSame([['referrer' => 'dash.example.com', 'count' => 3]], $result['referrers']);
+    }
+
+    public function test_referrers_exclude_the_punycode_form_of_an_internationalized_app_host(): void
+    {
+        config(['app.url' => 'https://bücher.example', 'dashboard.origin' => null]);
+        $this->createPageViews('xn--bcher-kva.example', 5);
+        $this->createPageViews('google.com', 1);
+
+        $result = $this->service->getTopReferrers($this->page, now()->subDays(30), now());
+
+        $this->assertSame([['referrer' => 'google.com', 'count' => 1]], $result['referrers']);
+    }
+
+    public function test_referrer_filter_keeps_stored_rows(): void
+    {
+        config(['app.url' => 'https://links.example.com', 'dashboard.origin' => 'https://dash.example.com']);
+        $this->createPageViews('links.example.com', 2);
+        PageViewDaily::create([
+            'page_id' => $this->page->id,
+            'date' => now()->subDays(10)->toDateString(),
+            'referrer' => 'dash.example.com',
+            'country' => null,
+            'count' => 4,
+        ]);
+
+        $this->service->getTopReferrers($this->page, now()->subDays(30), now());
+
+        $this->assertSame(2, PageView::query()->where('referrer', 'links.example.com')->count());
+        $this->assertSame(1, PageViewDaily::query()->where('referrer', 'dash.example.com')->count());
+    }
+
+    private function createPageViews(string $referrer, int $count): void
+    {
+        for ($i = 0; $i < $count; $i++) {
+            PageView::create(['page_id' => $this->page->id, 'referrer' => $referrer, 'visited_at' => now()]);
+        }
+    }
+
     // --- getCountryBreakdown ---
 
     public function test_countries_returns_empty_for_no_data(): void
@@ -328,6 +420,18 @@ class AnalyticsServiceTest extends TestCase
         $this->assertCount(1, $result['countries']);
         $this->assertSame('GB', $result['countries'][0]['country']);
         $this->assertSame(42, $result['countries'][0]['count']);
+    }
+
+    public function test_countries_still_count_views_from_own_hosts(): void
+    {
+        config(['app.url' => 'https://links.example.com', 'dashboard.origin' => 'https://dash.example.com']);
+        PageView::create(['page_id' => $this->page->id, 'referrer' => 'links.example.com', 'country' => 'DE', 'visited_at' => now()]);
+        PageView::create(['page_id' => $this->page->id, 'referrer' => 'dash.example.com', 'country' => 'DE', 'visited_at' => now()]);
+        PageView::create(['page_id' => $this->page->id, 'referrer' => 'google.com', 'country' => 'FR', 'visited_at' => now()]);
+
+        $result = $this->service->getCountryBreakdown($this->page, now()->subDays(30), now());
+
+        $this->assertSame([['country' => 'DE', 'count' => 2], ['country' => 'FR', 'count' => 1]], $result['countries']);
     }
 
     public function test_overview_does_not_double_count_when_aggregation_finishes_between_reads(): void

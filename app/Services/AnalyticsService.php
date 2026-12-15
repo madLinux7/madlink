@@ -50,7 +50,13 @@ class AnalyticsService
     /** @return array{referrers: array} */
     public function getTopReferrers(Page $page, Carbon $from, Carbon $to): array
     {
-        return ['referrers' => $this->dimensionCounts($page, $from, $to, 'referrer', 20)];
+        // The instance's own hosts are internal navigation, not outside sources.
+        $ownHosts = array_filter([
+            PageViewEuAttributionService::referrerHost(config()->string('app.url')),
+            PageViewEuAttributionService::referrerHost((string) config('dashboard.origin')),
+        ]);
+
+        return ['referrers' => $this->dimensionCounts($page, $from, $to, 'referrer', 20, $ownHosts)];
     }
 
     /** @return array{countries: array} */
@@ -76,10 +82,13 @@ class AnalyticsService
         return $result;
     }
 
-    /** @return array<int, array<string, int|string>> */
-    private function dimensionCounts(Page $page, Carbon $from, Carbon $to, string $field, ?int $limit = null): array
+    /**
+     * @param  array<int, string>  $excluded
+     * @return array<int, array<string, int|string>>
+     */
+    private function dimensionCounts(Page $page, Carbon $from, Carbon $to, string $field, ?int $limit = null, array $excluded = []): array
     {
-        $query = $this->events($page, $from, $to, false, [$field])->whereNotNull($field)
+        $query = $this->events($page, $from, $to, false, [$field])->whereNotNull($field)->whereNotIn($field, $excluded)
             ->select($field)->selectRaw('SUM(count) as count')->groupBy($field)->orderByDesc('count');
         if ($limit !== null) {
             $query->limit($limit);
