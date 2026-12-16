@@ -1,4 +1,4 @@
-# Edge Cases
+# Edge Cases Flexing 💪
 
 ## UTM consent after daily aggregation
 
