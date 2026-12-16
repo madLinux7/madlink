@@ -64,16 +64,7 @@ class TemporaryAssetService
             } elseif ($static) {
                 $this->processor->store($file->getPathname(), $asset->path, $this->limits->maxImageDimension(), $source);
             } else {
-                $stream = fopen($file->getPathname(), 'rb');
-                try {
-                    if ($stream === false || ! Storage::disk('local')->put($asset->path, $stream)) {
-                        throw new RuntimeException('The temporary upload could not be stored.');
-                    }
-                } finally {
-                    if (\is_resource($stream)) {
-                        fclose($stream);
-                    }
-                }
+                $this->processor->put($file->getPathname(), $asset->path);
             }
             $this->catalog->reconcile($asset);
         } catch (Throwable $exception) {
