@@ -8,13 +8,18 @@ export interface MediaAccept {
 }
 
 const raster = ['image/jpeg', 'image/png', 'image/webp'] as const
-const rasterOnly: MediaAccept = { types: raster, cropSource: raster }
+const svg = 'image/svg+xml'
+// The server renders an SVG crop source to a raster image, so these slots store WebP.
+const convertsSvg: MediaAccept = { types: [...raster, svg], cropSource: [...raster, svg] }
 
 export const mediaAccept: Record<MediaKind, MediaAccept> = {
-  'profile-image': rasterOnly,
-  'og-image': rasterOnly,
-  background: { types: [...raster, 'image/gif', 'video/mp4', 'video/webm'], cropSource: raster },
-  'link-thumbnail': rasterOnly,
+  'profile-image': convertsSvg,
+  'og-image': convertsSvg,
+  background: {
+    types: [...raster, svg, 'image/gif', 'video/mp4', 'video/webm'],
+    cropSource: raster,
+  },
+  'link-thumbnail': { types: [...raster, svg], cropSource: raster },
 }
 
 /** Whether a type read during a drag fits the slot; a type the browser does not reveal counts as fitting. */

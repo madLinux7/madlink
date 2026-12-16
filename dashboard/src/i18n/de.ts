@@ -992,7 +992,7 @@ export default {
     bg_profile_pic: 'Profilbild (Blurry)',
     bg_custom: 'Benutzerdefiniert',
     background_required: 'Lade ein Hintergrundbild hoch, bevor du diese Option speicherst.',
-    background_supported_formats: 'Unterstützte Formate: JPG, PNG, WEBP, GIF, MP4, WEBM',
+    background_supported_formats: 'Unterstützte Formate: JPG, PNG, WEBP, SVG, GIF, MP4, WEBM',
     delete_background: 'Löschen',
     gradient: 'Farbverlauf',
     qr_code_visibility: 'QR-Code (Desktop)',
