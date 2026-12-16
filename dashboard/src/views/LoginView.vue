@@ -6,7 +6,7 @@ import { computed, ref, onMounted, useTemplateRef, type VNode } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
-import { Passkeys } from '@laravel/passkeys'
+import { Passkeys, UserCancelledError } from '@laravel/passkeys'
 import { isAxiosError } from 'axios'
 import {
   AccordionContent,
@@ -111,7 +111,8 @@ async function handlePasskey() {
     await auth.loginWithPasskey()
     await router.push({ name: 'dashboard-root' })
   } catch (error: unknown) {
-    const cancelled = error instanceof DOMException && error.name === 'NotAllowedError'
+    // The library rethrows the browser's NotAllowedError as its own error.
+    const cancelled = error instanceof UserCancelledError
     showError(error, cancelled ? 'security.passkey_operation_cancelled' : 'auth.error.passkey')
   }
 }
