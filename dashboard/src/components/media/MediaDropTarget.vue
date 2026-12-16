@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { PhProhibit, PhUploadSimple } from '@phosphor-icons/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MadlinkLoadingSpinner from '@/components/ui/MadlinkLoadingSpinner.vue'
 import type MediaPickerDialog from './MediaPickerDialog.vue'
-import { carriesFiles, useFileDrag } from '@/composables/useFileDrag'
+import { useFileDrag, useFileDropArea } from '@/composables/useFileDrag'
 import { acceptsDraggedType } from '@/utils/mediaAccept'
 import type { MediaKind } from '@/api/media'
 
@@ -18,11 +18,13 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { isFileDragging, draggedType, usableTargetCount, modalOpen } = useFileDrag()
-const over = ref(false)
-let depth = 0
 
 const usable = computed(() => (props.picker?.enabled && !props.picker.busy) ?? false)
 const ready = computed(() => usable.value && !modalOpen.value)
+const { over, handlers } = useFileDropArea(
+  () => ready.value,
+  (file) => props.picker?.dropFile(file),
+)
 const state = computed(() => {
   if (!ready.value || !isFileDragging.value) return 'idle'
   if (!over.value) return 'revealed'
@@ -37,38 +39,6 @@ watch(
   },
   { immediate: true },
 )
-
-// A drag that ends without a dragleave on this field must not leave it marked as hovered.
-watch(isFileDragging, (dragging) => {
-  if (dragging) return
-  depth = 0
-  over.value = false
-})
-
-function onEnter(event: DragEvent) {
-  if (!carriesFiles(event)) return
-  depth += 1
-  over.value = true
-}
-function onLeave(event: DragEvent) {
-  if (!carriesFiles(event)) return
-  depth = Math.max(0, depth - 1)
-  over.value = depth > 0
-}
-function onOver(event: DragEvent) {
-  if (!ready.value || !carriesFiles(event) || !event.dataTransfer) return
-  event.preventDefault()
-  // A refused type stays droppable so that the drop can answer with the error toast.
-  event.dataTransfer.dropEffect = 'copy'
-}
-function onDrop(event: DragEvent) {
-  depth = 0
-  over.value = false
-  if (!ready.value || !carriesFiles(event)) return
-  event.preventDefault()
-  const file = event.dataTransfer?.files[0]
-  if (file) props.picker?.dropFile(file)
-}
 </script>
 
 <template>
@@ -76,10 +46,7 @@ function onDrop(event: DragEvent) {
     class="media-drop-target"
     :class="`media-drop-target--${state}`"
     :style="{ '--media-drop-radius': radius ?? 'var(--radius-sm)' }"
-    @dragenter="onEnter"
-    @dragover="onOver"
-    @dragleave="onLeave"
-    @drop="onDrop"
+    v-on="handlers"
   >
     <slot />
     <template v-if="state !== 'idle'">

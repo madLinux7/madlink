@@ -19,7 +19,7 @@ import SuccessToast from '@/components/ui/SuccessToast.vue'
 import MediaSearchField from './MediaSearchField.vue'
 import MediaPickerGallery from './MediaPickerGallery.vue'
 import { useMediaPicker } from '@/composables/useMediaPicker'
-import { carriesFiles, useFileDrag } from '@/composables/useFileDrag'
+import { useFileDrag, useFileDropArea } from '@/composables/useFileDrag'
 import { acceptsDraggedType, mediaAccept } from '@/utils/mediaAccept'
 import { usePageStore } from '@/stores/page'
 import { usePageDraftStore } from '@/stores/pageDraft'
@@ -181,38 +181,13 @@ defineExpose({
 })
 
 const { isFileDragging, draggedType } = useFileDrag()
-const zoneOver = ref(false)
-let zoneDepth = 0
 const zoneReady = computed(() => canWrite.value && !occupied.value)
 const zoneState = computed(() => {
   if (!zoneReady.value || !isFileDragging.value) return 'idle'
   if (!acceptsDraggedType(props.kind, draggedType.value)) return 'refused'
   return zoneOver.value ? 'over' : 'revealed'
 })
-function zoneEnter(event: DragEvent) {
-  if (!carriesFiles(event)) return
-  zoneDepth += 1
-  zoneOver.value = true
-}
-function zoneLeave(event: DragEvent) {
-  if (!carriesFiles(event)) return
-  zoneDepth = Math.max(0, zoneDepth - 1)
-  zoneOver.value = zoneDepth > 0
-}
-function zoneDragOver(event: DragEvent) {
-  if (!carriesFiles(event) || !event.dataTransfer) return
-  event.preventDefault()
-  // A refused type stays droppable so that the drop can answer with the error toast.
-  event.dataTransfer.dropEffect = zoneReady.value ? 'copy' : 'none'
-}
-function zoneDrop(event: DragEvent) {
-  zoneDepth = 0
-  zoneOver.value = false
-  if (!carriesFiles(event)) return
-  event.preventDefault()
-  const file = event.dataTransfer?.files[0]
-  if (file) void takeFile(file)
-}
+const { over: zoneOver, handlers: zoneHandlers } = useFileDropArea(() => zoneReady.value, takeFile)
 async function prepare(file: File): Promise<boolean> {
   const slug = pages.page?.slug
   if (!slug) return false
@@ -340,10 +315,7 @@ function changeOpen(value: boolean) {
               `media-picker__upload--${zoneState}`,
               { 'media-picker__upload--zone': canWrite },
             ]"
-            @dragenter="zoneEnter"
-            @dragover="zoneDragOver"
-            @dragleave="zoneLeave"
-            @drop="zoneDrop"
+            v-on="zoneHandlers"
           >
             <template v-if="canWrite">
               <PhUploadSimple

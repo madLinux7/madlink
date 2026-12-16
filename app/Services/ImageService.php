@@ -122,16 +122,7 @@ class ImageService
                 if ($svg) {
                     $this->processor->storeSvg($file->getPathname(), $path);
                 } elseif ($passthrough) {
-                    $stream = fopen($file->getPathname(), 'rb');
-                    try {
-                        if ($stream === false || ! Storage::disk('local')->put($path, $stream)) {
-                            throw new RuntimeException('The media file could not be stored.');
-                        }
-                    } finally {
-                        if (\is_resource($stream)) {
-                            fclose($stream);
-                        }
-                    }
+                    $this->processor->put($file->getPathname(), $path);
                 } else {
                     $this->processor->store($file->getPathname(), $path, $maxDimension);
                 }

@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 /** True while a file from outside the browser is dragged over the dashboard window. */
 const isFileDragging = ref(false)
@@ -65,4 +65,49 @@ function install(): void {
 export function useFileDrag() {
   install()
   return { isFileDragging, draggedType, usableTargetCount, modalOpen }
+}
+
+/**
+ * Hover state and drag handlers of one drop area, bound with `v-on`. `ready` says whether the area
+ * takes a file right now; while it does not, the window guard above refuses the drag.
+ */
+export function useFileDropArea(ready: () => boolean, onFile: (file: File) => void) {
+  const over = ref(false)
+  let depth = 0
+
+  // A drag that ends without a dragleave on the area must not leave it marked as hovered.
+  watch(isFileDragging, (dragging) => {
+    if (dragging) return
+    depth = 0
+    over.value = false
+  })
+
+  const handlers = {
+    dragenter(event: DragEvent) {
+      if (!carriesFiles(event)) return
+      depth += 1
+      over.value = true
+    },
+    dragleave(event: DragEvent) {
+      if (!carriesFiles(event)) return
+      depth = Math.max(0, depth - 1)
+      over.value = depth > 0
+    },
+    dragover(event: DragEvent) {
+      if (!ready() || !carriesFiles(event) || !event.dataTransfer) return
+      event.preventDefault()
+      // A refused type stays droppable so that the drop can answer with the error toast.
+      event.dataTransfer.dropEffect = 'copy'
+    },
+    drop(event: DragEvent) {
+      depth = 0
+      over.value = false
+      if (!ready() || !carriesFiles(event)) return
+      event.preventDefault()
+      const file = event.dataTransfer?.files[0]
+      if (file) onFile(file)
+    },
+  }
+
+  return { over, handlers }
 }

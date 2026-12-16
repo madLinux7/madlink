@@ -48,7 +48,10 @@ class ImageProcessingService
         }
     }
 
-    private function put(string $file, string $path): void
+    /**
+     * Copies a local file to a path on the local disk.
+     */
+    public function put(string $file, string $path): void
     {
         $stream = fopen($file, 'rb');
         try {
