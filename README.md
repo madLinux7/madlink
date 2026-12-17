@@ -2,7 +2,7 @@
   <img src="docs/branding/madlink_logo_bordered_stripped.svg" width="100">
 </p>
 
-madLink is a self-hosted, privacy-first link-in-bio platform with no subscriptions or tracking cookies.
+**madLink is a self-hosted, privacy-first link-in-bio platform with no subscriptions or tracking cookies.**
 
 It enables solo artists, small and medium-sized businesses, marketing agencies — which manage artists under contract — to quickly create high-quality public pages that bundles all of an entities' channels, offerings, and donation options.
 
@@ -10,13 +10,13 @@ Content is managed using a user-friendly editor with a live preview and gives yo
 
 🇪🇺 Made by and for EU-based people with features in mind to help you navigate the bureaucratic maze 🇪🇺
 
-![The madlink page editor with its live preview](docs/screenshots/dashboard-editor.webp)
+![The madLink page editor with its live preview](docs/screenshots/dashboard-editor.webp)
 <p align="center"><em>Highly polished page editor with live preview · <a href="#features">Features</a></em></p>
 
 ![The analytics section with views, clicks, referrers and countries](docs/screenshots/dashboard-analytics.webp)
 <p align="center"><em>Get useful insights without tracking your users accross the internet · <a href="#privacy">Privacy</a></em></p>
 
-![Three madlink pages in the Humilis, Aviditas and Aura themes](docs/screenshots/public-pages.webp)
+![Three madLink pages in the Humilis, Aviditas and Aura themes](docs/screenshots/public-pages.webp)
 <p align="center"><em>Easily build accessible public pages with three stock themes included · <a href="#themes">Themes</a></em></p>
 
 ![The theme marketplace with the three core themes](docs/screenshots/theme-marketplace.webp)
@@ -29,11 +29,11 @@ Reports and questions are welcome, but there is no guaranteed response time.
 
 Known limits of this release:
 
-- **Database:** SQLite is the tested database. madlink can also connect to
+- **Database:** SQLite is the tested database. madLink can also connect to
   PostgreSQL, but this release was not tested with it and the guides do not
   cover it.
 - **Installation:** Docker Compose on a Linux server is the only supported way
-  to install. The image comes prebuilt from `ghcr.io/madlinux7/madlink` for
+  to install. The image comes prebuilt from `ghcr.io/madlinux7/madLink` for
   amd64 and arm64.
 - **API:** The REST API is used with the dashboard's session sign-in. This
   release cannot issue API tokens and has no API reference.
@@ -44,31 +44,30 @@ Known limits of this release:
 
 ## Features
 
-- **Pages and links:** Each page has a profile and links shown as buttons or
+- 🔗 **Pages and links:** Each page has a profile and links shown as buttons or
   tiles. You reorder links by drag and drop, give them thumbnails and can show
   or hide them by date.
-- **Design:** Installable themes, backgrounds as gradient, image, GIF or video,
+- 🎨 **Design:** Installable themes, backgrounds as gradient, image, GIF or video,
   locally served fonts, accent colors and custom CSS. The editor shows a live
   preview.
-- **Page extras:** Support and donation options, a QR code, a title and a
-  description for search engines, and a share image.
-- **Analytics:** Page views, link clicks, referring hosts, countries and UTM
-  parameters, without cookies.
-- **Accounts and teams:** A superadmin, account owners and their employees.
+- ✨ **Page extras:** Support and donation options, QR code on desktop screen dimensions, a title and SEO properties.
+- 📊 **Analytics:** Page views, link clicks, referring hosts, countries and UTM
+  parameters - all without cookies.
+- 👥 **Accounts and teams:** A superadmin, account owners and their employees.
   Owners grant employees access per page and per area. Quotas limit pages,
   links, storage and employees per account.
-- **Sign-in security:** Two-factor codes (TOTP) with recovery codes, passkeys
+- 🔐 **Sign-in security:** Two-factor codes (TOTP) with recovery codes, passkeys
   and a security audit log.
-- **Media library:** One library per account. It shows where each file is used,
+- 🖼️ **Media library:** One library per account. It shows where each file is used,
   how much storage the account takes and which files are unused.
-- **Legal pages:** Imprint, privacy policy, terms and cancellation policy for
-  your pages. madlink can generate the imprint and the privacy policy from your
-  details.
-- **Languages:** Dashboard and public pages in English and German.
-- **REST API:** The dashboard is one client of the REST API under `/api/v1`,
+- ⚖️ **Legal pages:** Imprint, privacy policy, terms and cancellation policy for
+  your pages. madLink can generate the imprint and the privacy policy from your
+  details ([see legal duties disclaimer below](#privacy))
+- 🌐 **Languages:** Dashboard and public pages in English and German.
+- 🔌 **REST API:** The dashboard is one client of the REST API under `/api/v1`,
   which covers every feature.
-- **Link import:** Optional import of existing links from Linktree and Beacons
-  profiles.
+- 📥 **Link import:** Optional import of existing links from Linktree and Beacons
+  profiles (experimental; you must explicitly pull the _latest-scraper_ image).
 
 ## Privacy
 
@@ -88,7 +87,7 @@ What a visitor of a public page gets:
 - **Statistics without a visitor ID.** A page view records the page, the time,
   the referring host, the country and UTM parameters. A link click records the
   link, the time and UTM parameters.
-- **Short-lived raw data.** Every night madlink merges these events into daily
+- **Short-lived raw data.** Every night madLink merges these events into daily
   totals and deletes them. The totals are deleted after 400 days by default.
 
 What this does not cover:
@@ -116,16 +115,16 @@ What this does not cover:
 > [!WARNING]
 > **Legal duties stay with you.** You remain responsible for the imprint, the
 > privacy policy, the agreements with your providers and the links your pages
-> point to. madlink checks none of them.
+> point to. madLink checks none of them.
 
 ## Install
 
-madlink runs as one Docker Compose service with a SQLite database. A reverse
+madLink runs as one Docker Compose service with a SQLite database. A reverse
 proxy in front of it handles TLS, and you pick one of two modes:
 
 | Mode | Reverse proxy | Choose it when |
 | --- | --- | --- |
-| [Standalone](docs/deployment/host-standalone.md) | Caddy, started by Compose | madlink is the only web service on the server. |
+| [Standalone](docs/deployment/host-standalone.md) | Caddy, started by Compose | madLink is the only web service on the server. |
 | [Host Nginx](docs/deployment/host-nginx.md) | The Nginx that already runs on the host | The server hosts other sites on ports 80 and 443. |
 
 You need:
@@ -146,10 +145,10 @@ upgrading are the same afterwards.
 ### Guided
 
 Download the installer, then run it. It asks for your domain and the other
-values and starts madlink in `/opt/madlink`:
+values and starts madLink in `/opt/madLink`:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/madLinux7/madlink/v0.1/install.sh && sudo bash install.sh
+curl -fsSLO https://raw.githubusercontent.com/madLinux7/madLink/v0.1/install.sh && sudo bash install.sh
 ```
 
 ### By hand
@@ -157,16 +156,16 @@ curl -fsSLO https://raw.githubusercontent.com/madLinux7/madlink/v0.1/install.sh 
 1. Fetch the Compose file and the configuration template:
 
    ```bash
-   mkdir madlink && cd madlink
-   curl -fLO https://raw.githubusercontent.com/madLinux7/madlink/v0.1/docker-compose.yml
-   curl -fL -o .env https://raw.githubusercontent.com/madLinux7/madlink/v0.1/.env.production.example
+   mkdir madLink && cd madLink
+   curl -fLO https://raw.githubusercontent.com/madLinux7/madLink/v0.1/docker-compose.yml
+   curl -fL -o .env https://raw.githubusercontent.com/madLinux7/madLink/v0.1/.env.production.example
    ```
 
 2. Set your domain and the other required values in `.env`. The
    [deployment guide](docs/deployment/README.md#configure-env) explains each
    one. The line `COMPOSE_PROFILES=standalone` selects the standalone mode;
    delete it for host Nginx.
-3. Start madlink with the guide for your mode. Each guide ends with a check of
+3. Start madLink with the guide for your mode. Each guide ends with a check of
    the public address.
 
 ### From the repository
@@ -176,8 +175,8 @@ own changes or to build the GeoIP database into the image with your
 `MAXMIND_LICENSE_KEY`:
 
 ```bash
-git clone https://github.com/madLinux7/madlink.git
-cd madlink
+git clone https://github.com/madLinux7/madLink.git
+cd madLink
 cp .env.production.example .env
 # Set the required values in .env
 docker compose up -d --build
@@ -196,7 +195,7 @@ address can create that account.
 
 ## Upgrade
 
-Pull the newest image and recreate the containers, or run `sudo bash install.sh` again for the guided upgrade (add `MADLINK_DIR=<directory>` after `sudo` when madlink is not in `/opt/madlink`):
+Pull the newest image and recreate the containers, or run `sudo bash install.sh` again for the guided upgrade (add `MADLINK_DIR=<directory>` after `sudo` when madLink is not in `/opt/madLink`):
 
 ```bash
 docker compose pull && docker compose up -d
@@ -211,12 +210,12 @@ The [operations guide](docs/deployment/operations.md) has the exact commands for
 
 ## Themes
 
-A theme defines how a public page looks. On its first start madlink installs
+A theme defines how a public page looks. On its first start madLink installs
 three core themes: Humilis, Aviditas and Aura. They are published in their own
 repositories and receive updates independently of the app.
 
 The marketplace in the dashboard offers the themes of the official catalog,
-[madLinux7/madlink-themes](https://github.com/madLinux7/madlink-themes). The
+[madLinux7/madLink-themes](https://github.com/madLinux7/madLink-themes). The
 dashboard installs themes from this catalog only.
 
 The superadmin installs and uninstalls themes and can grant either right to
@@ -229,14 +228,16 @@ A theme is application code. It runs with the rights of the app and is not
 sandboxed, so install only themes you trust.
 
 A catalog theme passes automated checks and a maintainer review before it is
-listed. The Verified badge means that the installed files match the reviewed
+listed.
+
+The ![Verified badge](public/assets/verified_badge_primary.svg) verified badge means that the installed files match the reviewed
 commit.
 
 ### Updates
 
-madlink looks for theme updates on every start and once an hour. By default
+madLink looks for theme updates on every start and once an hour. By default
 the superadmin applies them in the dashboard. With
-`THEME_UPDATE_APPLY_MODE=auto` madlink applies them right after the search.
+`THEME_UPDATE_APPLY_MODE=auto` madLink applies them right after the search.
 
 Automatic updates skip a theme whose files were changed locally.
 
@@ -246,32 +247,48 @@ The [theme contract](docs/theme-contract.md) specifies what a theme consists
 of and what it may use. In the development container,
 `php artisan themes:create` generates a working theme from a core theme.
 
-To offer your theme to other instances, open a pull request against the
-catalog repository.
+To offer your theme to other instances, open a pull request against the catalog repository.
 
 ## Support and security
 
 - **Questions and bugs:** Open an issue in the
-  [issue tracker](https://github.com/madLinux7/madlink/issues).
+  [issue tracker](https://github.com/madLinux7/madLink/issues).
 - **Security vulnerabilities:** Report them privately through
-  [GitHub's vulnerability form](https://github.com/madLinux7/madlink/security/advisories/new).
+  [GitHub's vulnerability form](https://github.com/madLinux7/madLink/security/advisories/new).
   Do not open a public issue for them.
 - **Feedback:** Write to [feedback@madl.ink](mailto:feedback@madl.ink).
 - **Other inquiries:** Write to [inquiry@madl.ink](mailto:inquiry@madl.ink).
 
-Other inquiries include commissioned work. That is an extension you order and
-pay for, which is then published as open source in the madlink project,
-possibly as an add-on module.
+### Commissioned work
+
+Other inquiries include commissioned work: That is an extension you order and
+pay for, which is then published as open source in the madLink project, possibly as an add-on module.
+
+## FAQ
+
+### Is this vibe-coded?
+
+Short answer: No.
+
+Long answer: I feel like everyone has their own definition of vibe coding. If in your POV, vibe coding starts solely with the use of AI for coding, i guess call this vibe-coded slop. Fact is, I plan every feature from the ground up using my own 🧠 and mostly the [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin) toolchain to get things done faster (also I work as a software engineer for many years). I encourage anyone who takes AI coding seriously to do the same (and use a frontier model on high+ effort for pre-ce-work steps)!
+
+### Can I contribute with PRs?
+
+If you know what you're doing, sure!
+
+... meaning? Well, read the [section above](#can-i-contribute-with-prs). I don't want to gatekeep anyone, but need ensure some kind of code quality.
+
+Please make sure to harden your code - for instance using [Cloudflare's security audit skill](https://github.com/cloudflare/security-audit-skill) - as I will pentest foreign code.
 
 ## License
 
-madlink, its built-in themes and derived theme templates are licensed under
+madLink, its built-in themes and derived theme templates are licensed under
 [AGPL-3.0-or-later](LICENSE).
 
 Third-party libraries and assets retain their own licenses; the versioned
 catalog and original notices are shipped in `resources/licenses/`.
 
-Operators distributing madlink or running modified network versions must
+Operators distributing madLink or running modified network versions must
 provide Corresponding Source as required by the AGPL, including their
 modifications and build files.
 
