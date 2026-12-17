@@ -21,7 +21,7 @@ Any anonymous caller can make the shared SQLite database grow without limit (abo
 **Approach**
 
 - Rate limit for the four routes.
-- Upper limit per page and day for distinct UTM and referrer combinations; aggregate the excess into a collective row "other".
+- Upper limit per page and day for distinct UTM and referrer combinations
 
 **Open before implementation**
 

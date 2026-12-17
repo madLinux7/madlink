@@ -14,14 +14,6 @@ Severity ratings apply only to confirmed findings. "Validation pending" means: t
 - `PUT /employees/{employee}` accepts `is_active:true` from the owner (`app/Http/Requests/EmployeeUpdateRequest.php:25`), even when the superadmin has locked the employee.
 - Approach: also check the owner's status in `EnsureAuthenticationVersion`; for the second half, a separate state "locked by the superadmin".
 
-## B15 — Invitations reveal across accounts whether an address is taken
-
-**Severity:** low (S01). **Status:** deferred on 2026-12-01; currently not critical.
-
-- `InvitationService::assertAddressAvailable` answers distinguishably with "already registered" and "already has a pending invitation" (`app/Services/InvitationService.php:249-262`).
-- Consequence: An owner learns whether an address is registered or invited anywhere on the instance. Their pending invitation blocks the address for seven days for all other accounts and can be extended by sending it again; the superadmin can revoke it.
-- Related: The step 20 fixes closed the same disclosure at login (B11). The invitation remains the only way to check an address; it requires an owner account.
-
 ## B19 — Login limits do not count atomically on the file cache
 
 **Severity:** validation pending (S02). **Status:** deferred on 2026-12-01.
