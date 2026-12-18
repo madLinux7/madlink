@@ -29,7 +29,6 @@ readonly class PageViewDataService
         private ThemePackage $packages,
         private DisplayDataFactory $displays,
         private ThemeRenderer $renderer,
-        private CssSanitizer $css,
     ) {}
 
     /**
@@ -168,7 +167,8 @@ readonly class PageViewDataService
                 'theme' => $theme,
                 'seoTitle' => $page->seo_title ?? $page->title,
                 'seoDescription' => $page->seo_description ?? $page->bio,
-                'safePageCss' => $this->css->sanitizeStylesheet($page->custom_css),
+                // custom_css is stored sanitized; escaping < keeps it inside the <style> element.
+                'safePageCss' => str_replace('<', '\\3C ', $page->custom_css ?? ''),
                 'ogImageUrl' => $source($page->og_image_path),
                 'hasLegalSheet' => $legalData['hasLegalSheet'],
                 ...$this->renderer->render($theme, $themeContext),

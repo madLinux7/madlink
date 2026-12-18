@@ -59,7 +59,7 @@ class CssSanitizer
                 return '';
             }
 
-            return str_replace('<', '\\3C ', $rendered);
+            return $rendered;
         } catch (Throwable) {
             return '';
         }

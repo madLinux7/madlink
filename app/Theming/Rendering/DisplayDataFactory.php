@@ -11,7 +11,6 @@ use App\Models\Page;
 use App\Rules\SocialLinkUrl;
 use App\Rules\SupportLinkValue;
 use App\Services\ColorService;
-use App\Services\CssSanitizer;
 use App\Services\GlobalSettingsService;
 use App\Theming\DesignConfigResolver;
 use App\Theming\Theme;
@@ -22,7 +21,6 @@ use Illuminate\Validation\Rule;
 final readonly class DisplayDataFactory
 {
     public function __construct(
-        private CssSanitizer $css,
         private Factory $validator,
         private DesignConfigResolver $resolver,
     ) {}
@@ -73,10 +71,10 @@ final readonly class DisplayDataFactory
         $attributes = $link->getAttributes();
         $draftKey = $attributes['preview_client_key'] ?? null;
         $id = $draftKey === null ? $link->id : null;
-        $faviconPath = array_key_exists('preview_favicon_path', $attributes)
+        $faviconPath = \array_key_exists('preview_favicon_path', $attributes)
             ? $attributes['preview_favicon_path']
             : $link->favicon_path;
-        $faviconUrl = is_string($faviconPath) && $faviconPath !== ''
+        $faviconUrl = \is_string($faviconPath) && $faviconPath !== ''
             ? asset('storage/'.$faviconPath)
             : null;
 
@@ -94,7 +92,7 @@ final readonly class DisplayDataFactory
             hide_title: (bool) $link->hide_title,
             is_top: (bool) $link->is_top,
             sort_order: max(0, (int) $link->sort_order),
-            custom_css: $this->css->sanitizeDeclarations($link->custom_css) ?: null,
+            custom_css: $link->custom_css ?: null,
         );
     }
 
@@ -163,7 +161,7 @@ final readonly class DisplayDataFactory
         $button = $config['link_button'];
         $background = $button['default_color'] !== null
             ? $button['default_color']
-            : (in_array($accent, [ColorService::LIGHT, ColorService::DARK], true) ? $accent : $backgroundAccent);
+            : (\in_array($accent, [ColorService::LIGHT, ColorService::DARK], true) ? $accent : $backgroundAccent);
 
         return [
             'margin_x' => $button['gap_x'],
@@ -193,7 +191,7 @@ final readonly class DisplayDataFactory
         $result = [];
 
         foreach ($entries as $entry) {
-            if (! is_array($entry)) {
+            if (! \is_array($entry)) {
                 continue;
             }
 
@@ -222,14 +220,14 @@ final readonly class DisplayDataFactory
     /** @param list<string> $choices */
     private function choice(mixed $value, array $choices, string $fallback): string
     {
-        return in_array($value, $choices, true) ? $value : $fallback;
+        return \in_array($value, $choices, true) ? $value : $fallback;
     }
 
     /** The shared button contrast calculation, previously executed inside Blade. */
     private function contrastText(string $color): string
     {
         if (preg_match('/\A[a-z]+\z/i', $color)) {
-            return in_array(
+            return \in_array(
                 strtolower($color),
                 [
                     'black',
@@ -275,7 +273,7 @@ final readonly class DisplayDataFactory
 
         if (str_starts_with($color, '#')) {
             $hex = substr($color, 1);
-            if (strlen($hex) <= 4) {
+            if (\strlen($hex) <= 4) {
                 $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
             }
             $rgb = [
@@ -292,7 +290,7 @@ final readonly class DisplayDataFactory
                         1,
                         (float) $channel / (str_ends_with($channel, '%') ? 100 : 255),
                     )),
-                    array_slice($channels, 0, 3),
+                    \array_slice($channels, 0, 3),
                 );
             } else {
                 $hue = (float) $channels[0]

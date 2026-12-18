@@ -207,7 +207,7 @@ class PageContentSaveRequest extends FormRequest
                 Rule::in(['rect', 'round', 'rounded']),
             ],
             'links.items.*.is_top' => ['sometimes', 'boolean'],
-            'links.items.*.custom_css' => ['sometimes', 'nullable', 'string', 'max:10000', new SafeCssDeclarations],
+            'links.items.*.custom_css' => ['sometimes', 'nullable', 'string', 'max:2000', new SafeCssDeclarations],
             'links.items.*.design_presets' => ['sometimes', 'nullable', 'array'],
             'links.items.*.is_visible' => ['sometimes', 'boolean'],
             'links.items.*.schedule_start' => ['sometimes', 'nullable', 'date'],

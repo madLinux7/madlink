@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Services\AccountQuotaService;
+use App\Services\CssSanitizer;
 use App\Services\MediaCatalogService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -98,6 +99,14 @@ class Link extends Model
     protected function scheduleEnd(): Attribute
     {
         return Attribute::make(set: fn (mixed $value): ?string => $this->scheduleDate($value));
+    }
+
+    /** Page views print the stored declarations, so only sanitized CSS reaches the column. */
+    protected function customCss(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value): ?string => $value === null
+            ? null
+            : (app(CssSanitizer::class)->sanitizeDeclarations($value) ?: null));
     }
 
     private function scheduleDate(mixed $value): ?string

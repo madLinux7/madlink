@@ -101,12 +101,43 @@ class CssSanitizerTest extends TestCase
         $this->assertStringContainsString('padding: 2rem', $result);
     }
 
-    public function test_literal_less_than_characters_are_serialized_safely_for_style_elements(): void
+    #[DataProvider('storedStylesheets')]
+    public function test_sanitizing_a_sanitized_stylesheet_again_changes_nothing(string $css): void
     {
-        $result = new CssSanitizer()->sanitizeStylesheet('a::before{content:"1 < 2"}');
+        $sanitizer = new CssSanitizer;
+        $stored = $sanitizer->sanitizeStylesheet($css);
 
-        $this->assertNotSame('', $result);
-        $this->assertStringNotContainsString('<', $result);
-        $this->assertStringContainsString('\3C ', $result);
+        $this->assertNotSame('', $stored);
+        $this->assertSame($stored, $sanitizer->sanitizeStylesheet($stored));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function storedStylesheets(): array
+    {
+        return [
+            'compact rule' => ['.a{color:red}'],
+            'media query' => ['@media (min-width: 600px) {.title { color: #abcdef; padding: 2rem; }}'],
+            'less than inside a string' => ['a::before{content:"1 < 2"}'],
+            'less than inside an attribute selector' => ['a[title="<b>"]{color:red}'],
+        ];
+    }
+
+    #[DataProvider('storedDeclarations')]
+    public function test_sanitizing_sanitized_declarations_again_changes_nothing(string $css): void
+    {
+        $sanitizer = new CssSanitizer;
+        $stored = $sanitizer->sanitizeDeclarations($css);
+
+        $this->assertNotSame('', $stored);
+        $this->assertSame($stored, $sanitizer->sanitizeDeclarations($stored));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function storedDeclarations(): array
+    {
+        return [
+            'spaced declarations' => ['color: #123456; padding: 2rem;'],
+            'less than inside a string' => ['font-family: "a<b", serif'],
+        ];
     }
 }

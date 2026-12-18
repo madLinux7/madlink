@@ -64,6 +64,9 @@ su-exec "$RUNTIME_USER" php artisan app:download-geoip --no-interaction || true
 # Run migrations
 su-exec "$RUNTIME_USER" php artisan migrate --force
 
+# Page views print stored CSS, so rows are sanitized again whenever the sanitizer changed.
+su-exec "$RUNTIME_USER" php artisan css:resanitize --no-interaction
+
 # Scan themes (logs faulty themes; never blocks startup — exit 0 unless --strict)
 su-exec "$RUNTIME_USER" php artisan themes:scan || true
 

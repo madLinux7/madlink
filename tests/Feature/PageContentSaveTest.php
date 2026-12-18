@@ -126,7 +126,7 @@ class PageContentSaveTest extends TestCase
                 ->assertJsonPath('data.revisions.design', 1)
                 ->assertJsonPath('data.revisions.links', 1);
             $this->assertSame('Draft link', $link->fresh()?->title);
-            $this->assertSame('.draft { color: blue; }', $page->fresh()?->custom_css);
+            $this->assertSame('.draft {color: blue;}', $page->fresh()?->custom_css);
             $this->assertSame(['qr_code' => 'hide'], $page->fresh()?->theme_config);
         } finally {
             File::deleteDirectory($root);

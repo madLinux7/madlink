@@ -203,7 +203,7 @@ class ThemeDefaultsResetTest extends TestCase
         $this->assertSame('inset', $page->theme_config['link_button']['shadow_type']);
         $this->assertFalse($page->theme_config['link_button']['shadow_custom']);
         $this->assertSame('Keep title', $page->title);
-        $this->assertSame('main { color: red; }', $page->custom_css);
+        $this->assertSame('main {color: red;}', $page->custom_css);
         $this->assertNull($page->background_path);
     }
 

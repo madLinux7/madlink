@@ -6,9 +6,13 @@ namespace App\Models;
 
 use App\Enums\AccountRole;
 use App\Observers\PageQrCodeObserver;
+use App\Services\AccountQuotaService;
+use App\Services\CssSanitizer;
+use App\Services\MediaCatalogService;
 use App\Theming\ValidThemeScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
+use Override;
 
 #[Fillable([
     'owner_user_id',
@@ -41,7 +46,7 @@ class Page extends Model
 {
     use HasFactory, HasUlids;
 
-    #[\Override]
+    #[Override]
     protected static function booted(): void
     {
         static::saving(function (Page $page): void {
@@ -57,7 +62,7 @@ class Page extends Model
                 $page->wasChanged(['image_path', 'background_path', 'og_image_path', 'theme_config'])
                 || $page->wasRecentlyCreated
             ) {
-                app(\App\Services\MediaCatalogService::class)->syncPage($page);
+                app(MediaCatalogService::class)->syncPage($page);
             }
         });
         // Boot-wide global scope: faulty-theme pages are hidden from every
@@ -70,7 +75,7 @@ class Page extends Model
      * Route binding bypasses ValidThemeScope so the authenticated API (always
      * policy-checked) can resolve faulty-theme pages.
      */
-    #[\Override]
+    #[Override]
     public function resolveRouteBindingQuery($query, $value, $field = null)
     {
         return $query
@@ -78,16 +83,16 @@ class Page extends Model
             ->where($field ?? $this->getRouteKeyName(), $value);
     }
 
-    #[\Override]
+    #[Override]
     public function save(array $options = []): bool
     {
-        return app(\App\Services\AccountQuotaService::class)->transaction(
+        return app(AccountQuotaService::class)->transaction(
             $this->owner_user_id,
             fn (): bool => parent::save($options),
         );
     }
 
-    #[\Override]
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -102,6 +107,14 @@ class Page extends Model
             'links_revision' => 'integer',
             'legal_revision' => 'integer',
         ];
+    }
+
+    /** Page views print the stored stylesheet, so only sanitized CSS reaches the column. */
+    protected function customCss(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value): ?string => $value === null
+            ? null
+            : (app(CssSanitizer::class)->sanitizeStylesheet($value) ?: null));
     }
 
     public function publicUrl(): string

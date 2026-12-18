@@ -31,7 +31,7 @@ class LinkStoreRequest extends FormRequest
             'thumbnail_position' => ['sometimes', 'nullable', 'string', Rule::in(['left', 'right', 'none'])],
             'thumbnail_type' => ['sometimes', 'nullable', 'string', Rule::in(['rect', 'round', 'rounded'])],
             'is_top' => ['sometimes', 'boolean'],
-            'custom_css' => ['sometimes', 'nullable', 'string', 'max:10000', new SafeCssDeclarations],
+            'custom_css' => ['sometimes', 'nullable', 'string', 'max:2000', new SafeCssDeclarations],
             'design_presets' => ['sometimes', 'nullable', 'array'],
             'is_visible' => ['sometimes', 'boolean'],
             'schedule_start' => ['sometimes', 'nullable', 'date'],
