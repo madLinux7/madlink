@@ -8,6 +8,7 @@ use App\Theming\Distribution\ThemeStorage;
 use App\Theming\Manifest\TomlManifest;
 use App\Theming\ThemeRegistry;
 use Illuminate\Support\Facades\File;
+use Laravel\Octane\ApplicationFactory;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,6 +28,22 @@ final class ThemeRegistryBootTest extends TestCase
         $this->assertTrue($a->isValid('aura'));
         $this->assertTrue($a->isValid('humilis'));
         $this->assertContains('aviditas', $a->validSlugs());
+    }
+
+    public function test_an_octane_worker_reuses_one_registry_across_requests(): void
+    {
+        $this->app->forgetInstance(ThemeRegistry::class);
+        $worker = new ApplicationFactory(base_path())->warm($this->app);
+
+        // Octane serves every request from a clone of the booted app and discards the clone afterwards.
+        $first = (clone $worker)->make(ThemeRegistry::class);
+        $second = (clone $worker)->make(ThemeRegistry::class);
+
+        $this->assertSame(
+            $first,
+            $second,
+            'Each request would build its own ThemeRegistry and rescan themes under the exclusive theme lock. Keep ThemeRegistry a singleton listed in the "warm" array of config/octane.php.',
+        );
     }
 
     public function test_production_workers_observe_install_remove_and_reinstall_generations(): void
