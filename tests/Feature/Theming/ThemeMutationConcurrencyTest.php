@@ -189,6 +189,141 @@ final class ThemeMutationConcurrencyTest extends TestCase
         $this->reap();
     }
 
+    public function test_public_reads_finish_while_another_process_holds_the_shared_lock(): void
+    {
+        $this->putPackage($this->root, 'example', [...$this->packageFiles('example'), 'assets/theme.css' => '.asset {}']);
+        $actor = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $actor->id, 'theme' => 'example', 'is_published' => true]);
+        $registry = app(ThemeRegistry::class);
+        $revision = $registry->get('example')->revision;
+        $request = Request::create('/'.$page->slug);
+        $request->setUserResolver(fn (): User => $actor);
+        $this->holdInChild('reader', new ThemeStorage($this->root), shared: true);
+
+        $this->assertSame(200, app(PageViewController::class)->show($request, $page->slug)->getStatusCode());
+        $this->assertSame(
+            200,
+            app(ThemeAssetDelivery::class)->response('example', $revision, 'assets/theme.css')->getStatusCode(),
+        );
+        $this->assertStringContainsString(
+            'madlink-example',
+            app(PagePreviewRenderer::class)->render($request, $page, ['page' => []]),
+        );
+
+        file_put_contents($this->root.'/release-reader', 'go');
+        $this->assertSame(['status' => 'held'], $this->childResult('reader'));
+        $this->reap();
+    }
+
+    public function test_two_concurrent_strict_eu_page_views_both_record(): void
+    {
+        $this->putPackage($this->root, 'example');
+        $actor = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $actor->id, 'theme' => 'example', 'is_published' => true]);
+        DB::table('global_settings')->updateOrInsert(['key' => 'strict_eu_compliance_mode'], ['value' => 'true']);
+        $database = $this->cloneDatabase();
+        new ThemeStorage($this->root)->internal();
+        foreach ([1, 2] as $view) {
+            $this->fork('view-'.$view, function () use ($database, $page, $view): array {
+                $this->useDatabase($database);
+                // Like a booted Octane worker, scan once before serving requests.
+                app(ThemeRegistry::class)->get('example');
+                file_put_contents($this->root.'/warm-'.$view, 'ready');
+                $this->awaitFile('warm-'.(3 - $view));
+                $waited = false;
+                DB::listen(function (QueryExecuted $query) use ($view, &$waited): void {
+                    if ($waited || ! str_contains($query->sql, 'from "links"')) {
+                        return;
+                    }
+                    $waited = true;
+                    // Both views are inside their theme lock before either records.
+                    file_put_contents($this->root.'/inside-'.$view, 'ready');
+                    $this->awaitFile('inside-'.(3 - $view));
+                });
+                $response = app(PageViewController::class)
+                    ->show(Request::create('/'.$page->slug.'?utm_source=newsletter'), $page->slug);
+
+                return ['status' => $response->getStatusCode()];
+            });
+        }
+
+        foreach ([1, 2] as $view) {
+            $this->assertSame(['status' => 200], $this->childResult('view-'.$view));
+        }
+        $this->reap();
+        $pdo = new PDO('sqlite:'.$database);
+        $this->assertSame(2, (int) $pdo->query('SELECT COUNT(*) FROM page_views')->fetchColumn());
+        $this->assertSame(2, (int) $pdo->query('SELECT COUNT(*) FROM page_view_eu_attribution_receipts')->fetchColumn());
+    }
+
+    public function test_public_reads_proceed_while_a_save_writes(): void
+    {
+        $this->putPackage($this->root, 'example');
+        $actor = User::factory()->superadmin()->create();
+        $page = Page::factory()->create(['owner_user_id' => $actor->id, 'theme' => 'example']);
+        $database = $this->cloneDatabase();
+        new ThemeStorage($this->root)->internal();
+        $this->fork('save', function () use ($database, $actor, $page): array {
+            $this->useDatabase($database);
+            $paused = false;
+            DB::listen(function (QueryExecuted $query) use (&$paused): void {
+                if ($paused || ! str_starts_with($query->sql, 'update "pages"')) {
+                    return;
+                }
+                $paused = true;
+                file_put_contents($this->root.'/save-writing', 'ready');
+                $this->awaitFile('release-save');
+            });
+
+            return $this->mutate(true, $page->id, $actor->id);
+        });
+        $this->awaitFile('save-writing');
+
+        $read = new ThemeStorage($this->root)->locked(fn (): string => 'read', timeout: 0, shared: true);
+
+        file_put_contents($this->root.'/release-save', 'go');
+        $this->assertSame('read', $read);
+        $this->assertSame(['status' => 'saved'], $this->childResult('save'));
+        $this->reap();
+    }
+
+    public function test_an_uninstall_between_the_rescan_and_the_shared_section_fails_the_theme_check(): void
+    {
+        $this->putPackage($this->root, 'example');
+        $actor = User::factory()->superadmin()->create();
+        $registry = app(ThemeRegistry::class);
+        $registry->scan();
+        $this->fork('uninstall', fn (): array => $this->mutate(false, '', $actor->id));
+        $this->assertSame(['status' => 'removed'], $this->childResult('uninstall'));
+        $this->reap();
+
+        try {
+            $registry->locked(fn (): mixed => $registry->requireAvailable('example', 'design.theme'), shared: true);
+            $this->fail('The theme check accepted a theme removed after the rescan.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('design.theme', $exception->errors());
+        }
+    }
+
+    public function test_a_leftover_update_journal_is_recovered_before_a_reader_proceeds(): void
+    {
+        $id = str_repeat('a1', 12);
+        $storage = new ThemeStorage($this->root);
+        $this->putPackage($storage->internal(), 'backup-'.$id, $this->packageFiles('example'));
+        $this->putPackage($this->root, 'example', $this->packageFiles('example', 2));
+        $registry = app(ThemeRegistry::class);
+        $this->assertSame(2, $registry->get('example')->themeVersion);
+        file_put_contents($storage->internal().'/update-journal-'.$id.'.json', json_encode([
+            'id' => $id,
+            'slug' => 'example',
+            'previous' => null,
+            'committed' => false,
+        ], JSON_THROW_ON_ERROR));
+
+        $this->assertSame(1, $registry->get('example')->themeVersion);
+        $this->assertFileDoesNotExist($storage->internal().'/update-journal-'.$id.'.json');
+    }
+
     public function test_saved_assignment_wins_against_competing_removal(): void
     {
         $this->race(true);

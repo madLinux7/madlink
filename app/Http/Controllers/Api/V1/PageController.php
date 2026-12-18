@@ -23,7 +23,6 @@ use App\Services\PageResponseService;
 use App\Services\PageThemeResetService;
 use App\Services\TemporaryAssetService;
 use App\Theming\DesignConfigDefaults;
-use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,7 +54,7 @@ final class PageController extends Controller
     {
         $validated = $request->validated();
 
-        $page = app(ThemeStorage::class)->locked(fn (): Page => $this->quotas->transaction($request
+        $page = app(ThemeRegistry::class)->lockedAfterRescan(fn (): Page => $this->quotas->transaction($request
             ->user()
             ->accountOwnerId(), function (User $owner) use ($validated): Page {
                 $theme = app(ThemeRegistry::class)->requireAvailable($validated['theme'] ?? 'aviditas');
@@ -87,7 +86,7 @@ final class PageController extends Controller
 
     public function update(PageUpdateRequest $request, Page $page): JsonResponse
     {
-        return app(ThemeStorage::class)->locked(function () use ($request, $page): JsonResponse {
+        return app(ThemeRegistry::class)->lockedAfterRescan(function () use ($request, $page): JsonResponse {
             $validated = $request->validated();
 
             if (isset($validated['theme_config']) && \is_array($validated['theme_config'])) {

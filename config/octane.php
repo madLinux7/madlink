@@ -1,5 +1,6 @@
 <?php
 
+use App\Theming\ThemeRegistry;
 use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\RequestHandled;
 use Laravel\Octane\Events\RequestReceived;
@@ -132,6 +133,8 @@ return [
 
     'warm' => [
         ...Octane::defaultServicesToWarm(),
+        // One registry per worker: its first package scan takes the exclusive theme lock.
+        ThemeRegistry::class,
     ],
 
     'flush' => [

@@ -52,6 +52,11 @@ final class ThemeStorage
      *
      * A waiting writer holds the gate exclusively, so new readers queue behind it instead of
      * starving it. Readers hold the gate only until they own the main lock.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $operation
+     * @return T
      */
     public function locked(
         Closure $operation,

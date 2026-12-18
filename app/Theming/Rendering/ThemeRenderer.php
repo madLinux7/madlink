@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Theming\Rendering;
 
-use App\Theming\Theme;
 use App\Theming\Assets\ThemePackage;
 use App\Theming\Distribution\ThemeStorage;
+use App\Theming\Theme;
 use Illuminate\Events\Dispatcher;
 use Illuminate\View\Factory;
 use InvalidArgumentException;
@@ -47,7 +47,7 @@ final readonly class ThemeRenderer
      */
     public function render(Theme $theme, array $context): array
     {
-        return new ThemeStorage(dirname($theme->path))->locked(function () use ($theme, $context): array {
+        return new ThemeStorage(\dirname($theme->path))->locked(function () use ($theme, $context): array {
             if (
                 ! $theme->valid
                 || new ThemePackage()->revision($theme->path) !== $theme->revision
@@ -63,7 +63,7 @@ final readonly class ThemeRenderer
                 // A separate factory also excludes globally shared data and view composers.
                 // includeIsolated alone would still merge the application's shared variables.
                 $finder = clone $this->views->getFinder();
-                $finder->replaceNamespace('themes', dirname($theme->path));
+                $finder->replaceNamespace('themes', \dirname($theme->path));
                 $finder->flush();
                 $views = new Factory($this->views->getEngineResolver(), $finder, new Dispatcher);
                 $views->setContainer($this->views->getContainer());
@@ -92,7 +92,7 @@ final readonly class ThemeRenderer
                     'themeDiagnostics' => $this->hookDiagnostics->inspect($theme, $themeHtml, $context),
                 ];
             });
-        });
+        }, shared: true);
     }
 
     /**

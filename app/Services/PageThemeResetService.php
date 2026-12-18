@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Models\Page;
 use App\Theming\DesignConfigDefaults;
-use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
 use LogicException;
 
@@ -18,7 +17,7 @@ final class PageThemeResetService
 
     public function reset(Page $page, string $themeSlug): void
     {
-        app(ThemeStorage::class)->locked(function () use ($page, $themeSlug): void {
+        $this->themeRegistry->lockedAfterRescan(function () use ($page, $themeSlug): void {
             $theme = $this->themeRegistry->requireAvailable($themeSlug);
 
             if ($theme->defaultConfig === null) {

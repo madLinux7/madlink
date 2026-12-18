@@ -72,10 +72,10 @@ readonly class PageViewDataService
                 ? $delivery->viewUrl($path, $page)
                 : null;
             $attributes = $page->getAttributes();
-            $profileImageUrl = $isPreview && array_key_exists('preview_image_url', $attributes)
+            $profileImageUrl = $isPreview && \array_key_exists('preview_image_url', $attributes)
                 ? $attributes['preview_image_url']
                 : $source($page->image_path);
-            $customBackgroundUrl = $isPreview && array_key_exists('preview_background_url', $attributes)
+            $customBackgroundUrl = $isPreview && \array_key_exists('preview_background_url', $attributes)
                 ? $attributes['preview_background_url']
                 : $source($page->background_path);
             $backgroundUrl = match ($design['background']) {
@@ -100,7 +100,7 @@ readonly class PageViewDataService
             $computedAccent = $page->theme_config['computed_accent_color'] ?? null;
             if (
                 $backgroundUrl !== null
-                && is_string($computedAccent)
+                && \is_string($computedAccent)
                 && preg_match('/\A#[0-9a-fA-F]{6}\z/', $computedAccent)
             ) {
                 $coreConfig['computed_accent_color'] = $computedAccent;
@@ -118,7 +118,7 @@ readonly class PageViewDataService
                 'page' => $this->displays->page($page, $design),
                 'links' => $links->map(function (Link $link) use ($isPreview, $source): LinkDisplay {
                     $attributes = $link->getAttributes();
-                    $thumbnail = $isPreview && array_key_exists('preview_thumbnail_url', $attributes)
+                    $thumbnail = $isPreview && \array_key_exists('preview_thumbnail_url', $attributes)
                         ? $attributes['preview_thumbnail_url']
                         : $source($link->thumbnail_path);
 
@@ -173,6 +173,6 @@ readonly class PageViewDataService
                 'hasLegalSheet' => $legalData['hasLegalSheet'],
                 ...$this->renderer->render($theme, $themeContext),
             ];
-        });
+        }, shared: true);
     }
 }

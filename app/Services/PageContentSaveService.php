@@ -11,7 +11,6 @@ use App\Models\Page;
 use App\Models\PageContentSaveOperation;
 use App\Models\User;
 use App\Theming\DesignConfigDefaults;
-use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -111,7 +110,7 @@ class PageContentSaveService
             }
         }
 
-        $result = app(ThemeStorage::class)->locked(fn (): array => $this->quotas->transaction(
+        $result = app(ThemeRegistry::class)->lockedAfterRescan(fn (): array => $this->quotas->transaction(
             $routePage->owner_user_id,
             function (User $owner) use (
                 $routePage,

@@ -147,7 +147,7 @@ readonly class PagePreviewRenderer
                 true,
                 false,
             ))->render();
-        });
+        }, shared: true);
     }
 
     /**

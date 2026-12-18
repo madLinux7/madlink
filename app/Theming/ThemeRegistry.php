@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use RuntimeException;
 use UnexpectedValueException;
 
 final class ThemeRegistry
@@ -40,12 +41,49 @@ final class ThemeRegistry
      * Keep package selection, presentation preparation and response bytes in one generation.
      *
      * @template T
-     * @param Closure(): T $operation
+     *
+     * @param  Closure(): T  $operation
      * @return T
      */
-    public function locked(Closure $operation): mixed
+    public function locked(Closure $operation, bool $shared = false): mixed
     {
-        return new ThemeStorage($this->basePath)->locked($operation);
+        $storage = new ThemeStorage($this->basePath);
+        if (! $shared || $storage->heldMode() !== null) {
+            return $storage->locked($operation, shared: $shared);
+        }
+
+        // Only the outermost read decides whether to scan; scanning needs the exclusive lock.
+        $deadline = microtime(true) + 120;
+        while (true) {
+            [$fresh, $result] = $storage->locked(
+                fn (): array => $this->stale($storage) ? [false, null] : [true, $operation()],
+                timeout: max(0, $deadline - microtime(true)),
+                shared: true,
+            );
+            if ($fresh) {
+                return $result;
+            }
+            if (microtime(true) >= $deadline) {
+                throw new RuntimeException('Timed out waiting for another theme operation.');
+            }
+            $storage->locked($this->refresh(...), timeout: max(0, $deadline - microtime(true)));
+        }
+    }
+
+    /**
+     * Rescan under the exclusive lock, then run the operation under the shared one, so a save
+     * blocks package removal without pausing public pages for longer than the rescan.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $operation
+     * @return T
+     */
+    public function lockedAfterRescan(Closure $operation): mixed
+    {
+        $this->scan();
+
+        return $this->locked($operation, shared: true);
     }
 
     public function scan(): void
@@ -88,7 +126,7 @@ final class ThemeRegistry
             $this->refresh();
 
             return array_filter($this->themes, static fn (Theme $theme): bool => $theme->valid);
-        });
+        }, shared: true);
     }
 
     /** @return array<string, Theme> */
@@ -98,7 +136,7 @@ final class ThemeRegistry
             $this->refresh();
 
             return $this->themes;
-        });
+        }, shared: true);
     }
 
     public function get(string $slug): ?Theme
@@ -108,22 +146,23 @@ final class ThemeRegistry
             $theme = $this->themes[$slug] ?? null;
 
             return $theme?->valid ? $theme : null;
-        });
+        }, shared: true);
     }
 
     public function requireAvailable(string $slug, string $field = 'theme', ?string $locale = null): Theme
     {
-        return $this->locked(function () use ($slug, $field, $locale): Theme {
+        // Under the shared lock the outermost read has already rescanned what changed.
+        if (new ThemeStorage($this->basePath)->heldMode() !== 'shared') {
             $this->scan();
-            $theme = $this->get($slug);
-            if ($theme === null) {
-                throw ValidationException::withMessages([
-                    $field => [__('messages.theme_unavailable', [], $locale)],
-                ]);
-            }
+        }
+        $theme = $this->get($slug);
+        if ($theme === null) {
+            throw ValidationException::withMessages([
+                $field => [__('messages.theme_unavailable', [], $locale)],
+            ]);
+        }
 
-            return $theme;
-        });
+        return $theme;
     }
 
     public function isValid(string $slug): bool
@@ -139,14 +178,20 @@ final class ThemeRegistry
 
     private function refresh(): void
     {
-        if (
-            ! $this->scanned
-            || new ThemeStorage($this->basePath)->generation() !== $this->generation
-            || $this->watch
-            && $this->snapshot() !== $this->revisions
-        ) {
+        $storage = new ThemeStorage($this->basePath);
+        if ($storage->heldMode() !== 'shared' && $this->stale($storage)) {
             $this->scan();
         }
+    }
+
+    /** A leftover update journal is stale too: only the exclusive lock recovers it. */
+    private function stale(ThemeStorage $storage): bool
+    {
+        return ! $this->scanned
+            || $storage->generation() !== $this->generation
+            || glob($storage->internal().'/update-journal-*.json') !== []
+            || $this->watch
+            && $this->snapshot() !== $this->revisions;
     }
 
     /** @return array<string, string> */
@@ -209,7 +254,7 @@ final class ThemeRegistry
         foreach (array_unique($paths) as $path) {
             $compiled = Blade::getCompiledPath($path);
             if (is_file($compiled)) {
-                if (function_exists('opcache_invalidate')) {
+                if (\function_exists('opcache_invalidate')) {
                     opcache_invalidate($compiled, true);
                 }
                 @unlink($compiled);

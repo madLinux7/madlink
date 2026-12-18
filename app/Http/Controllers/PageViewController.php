@@ -51,7 +51,7 @@ final class PageViewController extends Controller
 
                 return $this->unavailable($page);
             }
-        });
+        }, shared: true);
     }
 
     private function unavailable(Page $page): Response
