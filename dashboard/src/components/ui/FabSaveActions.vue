@@ -28,6 +28,16 @@ watch(
   { flush: 'sync' },
 )
 const showFab = computed(() => draft.isDirty)
+const saveTitle = computed(() => {
+  if (draft.isValid) return 'Save page'
+  if (draft.errors['design.custom_css']) return t('theme.global_css_save_blocked')
+  const link = draft.links.find((_link, index) => draft.errors[`links.${index}.custom_css`])
+  if (link)
+    return t('links.custom_css_save_blocked', {
+      title: link.title.trim() || t('links.untitled'),
+    })
+  return 'Resolve draft errors before saving'
+})
 
 async function save(): Promise<void> {
   const savedBaseline = draft.baseline
@@ -60,7 +70,7 @@ async function save(): Promise<void> {
       class="fab fab-save"
       type="button"
       :disabled="draft.saving || !draft.isValid"
-      :title="draft.isValid ? 'Save page' : 'Resolve draft errors before saving'"
+      :title="saveTitle"
       @click="save"
     >
       <PhFloppyDisk

@@ -23,6 +23,9 @@ type Conflict = { domains: DraftDomain[]; revisions: PageRevisions }
 type DraftBaseline = Omit<Page, 'links'> & { links: DraftLink[]; legal_ids: string[] }
 type PreviewReconciliation = 'debounced' | 'immediate' | 'none'
 
+/** Key of the page CSS among the invalid CSS fields; every other key is a link key. */
+export const PAGE_CSS = 'page'
+
 const PROFILE_FIELDS = [
   'title',
   'bio',
@@ -179,6 +182,9 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
   const conflict = ref<Conflict | null>(null)
   const errors = ref<Record<string, string>>({})
   const uploadCount = ref(0)
+  /** CSS fields the server rejected, as PAGE_CSS or link keys. */
+  const invalidCss = ref<string[]>([])
+  const previewBridgeCount = ref(0)
   const themeStore = useThemeStore()
 
   const dirtyDomains = computed<DraftDomain[]>(() => {
@@ -206,7 +212,7 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
   })
   const isDirty = computed(() => dirtyDomains.value.length > 0)
 
-  const isValid = computed(() => {
+  const draftErrors = computed(() => {
     const next: Record<string, string> = {}
     if (page.value?.permissions.profile.write && !page.value.title?.trim())
       next['profile.title'] = 'A title is required.'
@@ -287,6 +293,19 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
       } catch {
         next[`links.${index}.url`] = 'Enter a valid URL.'
       }
+    })
+    return next
+  })
+  // Server-rejected CSS still renders the last good preview, so only the other errors stop previewing.
+  const isPreviewable = computed(() => Object.keys(draftErrors.value).length === 0)
+  const isValid = computed(() => {
+    const next = { ...draftErrors.value }
+    if (invalidCss.value.includes(PAGE_CSS))
+      next['design.custom_css'] = i18n.global.t('theme.global_css_invalid')
+    links.value.forEach((link, index) => {
+      const key = linkKey(link)
+      if (invalidCss.value.includes(key) && !pendingDeleteKeys.value.includes(key))
+        next[`links.${index}.custom_css`] = i18n.global.t('links.custom_css_invalid')
     })
     errors.value = next
     return Object.keys(next).length === 0
@@ -393,6 +412,7 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     pendingDeleteKeys.value = []
     useLegalStore().acceptPageAssignmentIds(assignedLegalIds)
     errors.value = {}
+    invalidCss.value = []
     quotaError.value = ''
     saveError.value = ''
     conflict.value = null
@@ -464,6 +484,8 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     reconciliation: PreviewReconciliation = 'debounced',
   ): void {
     if (!page.value) return
+    if ('custom_css' in patch && patch.custom_css !== page.value.custom_css)
+      unmarkEditedCss([PAGE_CSS])
     page.value = {
       ...page.value,
       ...clone(patch),
@@ -492,6 +514,12 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
   }
 
   function setLinks(value: DraftLink[]): void {
+    unmarkEditedCss(
+      value.flatMap((link) => {
+        const previous = links.value.find((current) => linkKey(current) === linkKey(link))
+        return previous && previous.custom_css !== link.custom_css ? [linkKey(link)] : []
+      }),
+    )
     links.value = clone(value).map((link) =>
       link.id || link.client_key ? link : { ...link, client_key: `draft-link-${createUlid()}` },
     )
@@ -540,6 +568,20 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     revision.value += 1
   }
 
+  /** Without a live preview no render can re-check edited CSS, so Save has to check it again. */
+  function unmarkEditedCss(keys: string[]): void {
+    if (previewBridgeCount.value > 0 || !keys.length) return
+    invalidCss.value = invalidCss.value.filter((key) => !keys.includes(key))
+  }
+
+  function setInvalidCss(keys: string[]): void {
+    invalidCss.value = [...new Set(keys)]
+  }
+
+  function setPreviewBridgeConnected(connected: boolean): void {
+    previewBridgeCount.value += connected ? 1 : -1
+  }
+
   function linkKey(link: DraftLink): string {
     return link.id ?? link.client_key ?? ''
   }
@@ -563,6 +605,7 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     legalIds.value = []
     pendingDeleteKeys.value = []
     errors.value = {}
+    invalidCss.value = []
     quotaError.value = ''
     saveError.value = ''
     conflict.value = null
@@ -646,6 +689,7 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
   async function save(options?: { force?: boolean; domains?: DraftDomain[] }): Promise<void> {
     if (!page.value || !isDirty.value) return
     if (!isValid.value) throw new Error('Resolve draft validation errors before saving.')
+    const sentPayload = payload(options?.force, options?.domains)
     const requestGeneration = ++saveGeneration
     const savedBaseline = baseline.value
     const savedPageId = page.value.id
@@ -658,11 +702,7 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     saveError.value = ''
     conflict.value = null
     try {
-      const updated = await savePageContent(
-        page.value.slug,
-        payload(options?.force, options?.domains),
-        createUlid(),
-      )
+      const updated = await savePageContent(page.value.slug, sentPayload, createUlid())
       if (!isCurrentDraft()) throw new Error('Page draft changed while saving.')
       const canonicalLinks = updated.links ?? []
 
@@ -681,12 +721,23 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
                 'design.theme'?: unknown
                 conflicting_domains?: DraftDomain[]
                 revisions?: PageRevisions
-              }
+              } & Record<string, unknown>
             }
           }
         }
       ).response
       const themeErrors = response?.data?.errors?.['design.theme']
+      if (response?.status === 422 && response.data?.errors) {
+        setInvalidCss(
+          Object.keys(response.data.errors).flatMap((field) => {
+            if (field === 'design.custom_css') return [PAGE_CSS]
+            const index = /^links\.items\.(\d+)\.custom_css$/.exec(field)?.[1]
+            const link = index === undefined ? undefined : sentPayload.links?.items?.[Number(index)]
+            const key = link && (link.id ?? ('client_key' in link ? link.client_key : undefined))
+            return key ? [key] : []
+          }),
+        )
+      }
       if (response?.status === 422 && Array.isArray(themeErrors)) {
         saveError.value =
           themeErrors.find(
@@ -774,6 +825,8 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     conflict,
     errors,
     uploadCount,
+    invalidCss,
+    isPreviewable,
     isValid,
     dirtyDomains,
     isDirty,
@@ -791,6 +844,8 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     clearCleanDraft,
     beginUpload,
     endUpload,
+    setInvalidCss,
+    setPreviewBridgeConnected,
     save,
     discard,
   }

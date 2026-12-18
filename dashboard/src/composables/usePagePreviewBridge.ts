@@ -1,6 +1,6 @@
 import { nextTick, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
-import { renderPagePreview } from '@/api/page'
-import { usePageDraftStore } from '@/stores/pageDraft'
+import { renderPagePreview, type PreviewRenderPayload } from '@/api/page'
+import { PAGE_CSS, usePageDraftStore } from '@/stores/pageDraft'
 import { useThemeStore } from '@/stores/theme'
 
 type BridgeMessage = {
@@ -8,6 +8,33 @@ type BridgeMessage = {
   pageId?: string
   generation?: number
   linkKey?: string
+}
+
+const PAGE_CSS_FIELD = 'page.custom_css'
+const LINK_CSS_FIELD = /^link_delta\.(patches|creates)\.(\d+)\.custom_css$/
+
+/** Draft CSS keys when every rejected field of a render request is a CSS field, otherwise null. */
+function rejectedCssKeys(error: unknown, snapshot: PreviewRenderPayload): string[] | null {
+  const response = (error as { response?: { status?: number; data?: { errors?: unknown } } })
+    .response
+  const errors = response?.data?.errors
+  if (response?.status !== 422 || !errors || typeof errors !== 'object') return null
+  const keys: string[] = []
+  for (const field of Object.keys(errors)) {
+    if (field === PAGE_CSS_FIELD) {
+      keys.push(PAGE_CSS)
+      continue
+    }
+    const match = LINK_CSS_FIELD.exec(field)
+    const index = Number(match?.[2])
+    const key =
+      match?.[1] === 'patches'
+        ? snapshot.link_delta?.patches?.[index]?.id
+        : snapshot.link_delta?.creates?.[index]?.client_key
+    if (!match || !key) return null
+    keys.push(key)
+  }
+  return keys.length ? keys : null
 }
 
 export function usePagePreviewBridge(
@@ -43,7 +70,7 @@ export function usePagePreviewBridge(
       !snapshot ||
       !port ||
       !ready ||
-      !draftStore.isValid
+      !draftStore.isPreviewable
     ) {
       if (id === requestId) isPreviewRefreshing.value = false
       return
@@ -69,9 +96,13 @@ export function usePagePreviewBridge(
         html: rendered.html,
       })
       delivered = true
+      draftStore.setInvalidCss([])
     } catch (error: unknown) {
       if (activeController.signal.aborted || disposed || id !== requestId) return
       if ((error as { name?: string }).name === 'CanceledError') return
+      const cssKeys = rejectedCssKeys(error, snapshot)
+      // The frame keeps its last good render; the fields show what the server rejected.
+      if (cssKeys) return draftStore.setInvalidCss(cssKeys)
       port?.postMessage({
         type: 'madlink-preview-error',
         pageId: page.id,
@@ -187,8 +218,12 @@ export function usePagePreviewBridge(
       isPreviewRefreshing.value = true
     },
   )
-  onMounted(() => window.addEventListener('message', handleFrameMessage))
+  onMounted(() => {
+    draftStore.setPreviewBridgeConnected(true)
+    window.addEventListener('message', handleFrameMessage)
+  })
   onUnmounted(() => {
+    draftStore.setPreviewBridgeConnected(false)
     disposed = true
     invalidate()
     window.removeEventListener('message', handleFrameMessage)

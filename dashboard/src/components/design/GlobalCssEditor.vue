@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BorderHeadingCard from '@/components/ui/BorderHeadingCard.vue'
-import { ref, watch } from 'vue'
+import CharacterCount from '@/components/ui/CharacterCount.vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CodeXml } from '@lucide/vue'
 import { usePageDraftStore } from '@/stores/pageDraft'
@@ -10,6 +11,11 @@ const pageStore = usePageDraftStore()
 
 const MAX_CHARS = 10000
 const css = ref('')
+const errorId = useId()
+const cssError = computed(() => {
+  void pageStore.isValid
+  return pageStore.errors['design.custom_css']
+})
 let saveTimer: ReturnType<typeof setTimeout> | null = null
 
 watch(
@@ -37,12 +43,26 @@ function onInput() {
     <textarea
       v-model="css"
       class="css-editor"
+      :class="{ 'input-error': cssError }"
       rows="8"
       :maxlength="MAX_CHARS"
       placeholder="/* Custom CSS */"
+      :aria-invalid="cssError ? 'true' : undefined"
+      :aria-describedby="cssError ? errorId : undefined"
       @input="onInput"
     />
-    <div class="char-count">{{ css.length }} / {{ MAX_CHARS }}</div>
+    <Transition name="collapse">
+      <span
+        v-if="cssError"
+        :id="errorId"
+        class="form-error"
+        >{{ cssError }}</span
+      >
+    </Transition>
+    <CharacterCount
+      :count="css.length"
+      :max="MAX_CHARS"
+    />
   </BorderHeadingCard>
 </template>
 
@@ -53,12 +73,5 @@ function onInput() {
   line-height: 1.6;
   resize: vertical;
   min-height: 160px;
-}
-
-.char-count {
-  font-size: 11px;
-  color: var(--muted-foreground);
-  text-align: right;
-  margin-top: 4px;
 }
 </style>

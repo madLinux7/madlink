@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { Ban } from '@lucide/vue'
 import MadlinkLoadingSpinner from '@/components/ui/MadlinkLoadingSpinner.vue'
+import CharacterCount from '@/components/ui/CharacterCount.vue'
 import { usePageStore } from '@/stores/page'
 import { usePageDraftStore } from '@/stores/pageDraft'
 import { useThemeStore } from '@/stores/theme'
@@ -78,6 +79,7 @@ function defaultForm(): Partial<DraftLink> {
 const form = ref<Partial<DraftLink>>(defaultForm())
 const FAVICON_DEBOUNCE_MS = 300
 const AUTO_ANIMATE_DURATION_MS = 300
+const MAX_CSS_CHARS = 2000
 let faviconTimer: ReturnType<typeof setTimeout> | null = null
 let faviconRequestRevision = 0
 let faviconPending = false
@@ -282,6 +284,12 @@ const titleError = computed(() => {
 const urlError = computed(() => {
   const index = draftStore.links.findIndex((link) => (link.id ?? link.client_key) === linkKey.value)
   return draftStore.errors[`links.${index}.url`]
+})
+
+const cssError = computed(() => {
+  void draftStore.isValid
+  const index = draftStore.links.findIndex((link) => (link.id ?? link.client_key) === linkKey.value)
+  return draftStore.errors[`links.${index}.custom_css`]
 })
 
 const scheduleErrors = computed(() => {
@@ -569,8 +577,24 @@ async function onDeleteThumbnail() {
                 :id="`${idPrefix}-custom-css`"
                 v-model="form.custom_css"
                 class="css-textarea"
+                :class="{ 'input-error': cssError }"
                 rows="4"
+                :maxlength="MAX_CSS_CHARS"
                 placeholder="color: #FF0000;"
+                :aria-invalid="cssError ? 'true' : undefined"
+                :aria-describedby="cssError ? `${idPrefix}-custom-css-error` : undefined"
+              />
+              <Transition name="collapse">
+                <span
+                  v-if="cssError"
+                  :id="`${idPrefix}-custom-css-error`"
+                  class="form-error"
+                  >{{ cssError }}</span
+                >
+              </Transition>
+              <CharacterCount
+                :count="form.custom_css?.length ?? 0"
+                :max="MAX_CSS_CHARS"
               />
             </div>
 
