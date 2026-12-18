@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Services\CssSanitizer;
 use Illuminate\Support\Facades\DB;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -51,20 +52,39 @@ class CssResanitizeCommandTest extends TestCase
         $this->assertSame('color: red;   padding:1rem', $this->rawCss('links', $link->id));
     }
 
-    public function test_a_sanitizer_that_empties_valid_css_fails_without_writing(): void
+    /**
+     * @return array<string, array{CssSanitizer}>
+     */
+    public static function brokenSanitizers(): array
+    {
+        return [
+            'stylesheets' => [new class extends CssSanitizer
+            {
+                #[Override]
+                public function sanitizeStylesheet(?string $css): string
+                {
+                    return '';
+                }
+            }],
+            'declarations' => [new class extends CssSanitizer
+            {
+                #[Override]
+                public function sanitizeDeclarations(?string $css): string
+                {
+                    return '';
+                }
+            }],
+        ];
+    }
+
+    #[DataProvider('brokenSanitizers')]
+    public function test_a_sanitizer_that_empties_valid_css_fails_without_writing(CssSanitizer $sanitizer): void
     {
         $page = Page::factory()->create();
         $link = Link::factory()->for($page)->create();
         $this->storeRawCss('pages', $page->id, '.a{color:red}');
         $this->storeRawCss('links', $link->id, 'color: red;   padding:1rem');
-        $this->app->instance(CssSanitizer::class, new class extends CssSanitizer
-        {
-            #[Override]
-            public function sanitizeStylesheet(?string $css): string
-            {
-                return '';
-            }
-        });
+        $this->app->instance(CssSanitizer::class, $sanitizer);
 
         $this->artisan('css:resanitize')->assertFailed();
 

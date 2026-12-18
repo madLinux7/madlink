@@ -102,6 +102,8 @@ export function usePagePreviewBridge(
       if ((error as { name?: string }).name === 'CanceledError') return
       const cssKeys = rejectedCssKeys(error, snapshot)
       if (cssKeys) return draftStore.setInvalidCss(cssKeys)
+      // Without a verdict on the CSS, a stale mark would keep Save disabled; a save re-marks it.
+      draftStore.setInvalidCss([])
       port?.postMessage({
         type: 'madlink-preview-error',
         pageId: page.id,

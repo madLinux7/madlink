@@ -82,9 +82,21 @@ class CustomCssSecurityTest extends TestCase
             ->assertJsonValidationErrors('page.custom_css');
     }
 
-    public function test_existing_unsafe_css_is_omitted_from_public_pages_and_previews(): void
+    public function test_existing_unsafe_css_is_removed_by_resanitize_before_pages_and_previews_render(): void
     {
-        $this->page->update(['custom_css' => self::UNSAFE_CSS]);
+        $link = Link::factory()->for($this->page)->create();
+        DB::table('pages')->where('id', $this->page->id)->update(['custom_css' => self::UNSAFE_CSS]);
+        DB::table('links')->where('id', $link->id)->update(['custom_css' => 'background: url(https://remote.example/track);']);
+
+        $this->artisan('css:resanitize')->assertSuccessful();
+
+        $this->assertNull($this->storedCss('pages', $this->page->id));
+        $this->assertNull($this->storedCss('links', $link->id));
+        $this
+            ->get("/{$this->page->slug}")
+            ->assertOk()
+            ->assertDontSee('remote.example', false)
+            ->assertDontSee('__cssInjection', false);
 
         $this
             ->get("/{$this->page->slug}")
@@ -237,6 +249,37 @@ class CustomCssSecurityTest extends TestCase
             ]);
         $contentSave(2001)->assertUnprocessable()->assertJsonValidationErrors('links.items.0.custom_css');
         $contentSave(2000)->assertOk();
+    }
+
+    public function test_page_css_is_limited_by_its_formatted_length_so_stored_css_saves_again(): void
+    {
+        $this->actingAs($this->user);
+        $growsPastLimit = str_repeat('.a{color:red}', 700);
+        $this->assertSame(9100, \strlen($growsPastLimit));
+
+        $this
+            ->putJson("/api/v1/pages/{$this->page->slug}", ['custom_css' => $growsPastLimit])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['custom_css' => 'once formatted']);
+        $this
+            ->postJson("/api/v1/pages/{$this->page->slug}/preview/render", ['revision' => 1, 'page' => ['custom_css' => $growsPastLimit]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('page.custom_css');
+
+        $this
+            ->putJson("/api/v1/pages/{$this->page->slug}", ['custom_css' => str_repeat('.a{color:red}', 500)])
+            ->assertOk();
+        $stored = $this->storedCss('pages', $this->page->id);
+        $this->assertNotNull($stored);
+
+        $this
+            ->withHeader('Idempotency-Key', (string) Str::ulid())
+            ->patchJson("/api/v1/pages/{$this->page->slug}/content", [
+                'revisions' => ['design' => $this->page->fresh()?->design_revision],
+                'design' => ['custom_css' => $stored],
+            ])
+            ->assertOk();
+        $this->assertSame($stored, $this->storedCss('pages', $this->page->id));
     }
 
     public function test_link_css_is_limited_to_two_thousand_characters_in_previews(): void
