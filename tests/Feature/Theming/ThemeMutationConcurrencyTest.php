@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Theming;
 
-use App\Theming\Assets\ThemePackage;
-use App\Theming\Assets\ThemeAssetDelivery;
-use App\Theming\Catalog\ThemeVerification;
-use App\Theming\ThemeDevelopment;
 use App\Http\Controllers\PageViewController;
-use App\Services\PagePreviewRenderer;
-use App\Services\PageViewDataService;
 use App\Models\Page;
 use App\Models\User;
 use App\Services\PageContentSaveService;
+use App\Services\PagePreviewRenderer;
+use App\Services\PageViewDataService;
 use App\Services\ThemeMarketplaceService;
+use App\Theming\Assets\ThemeAssetDelivery;
+use App\Theming\Assets\ThemePackage;
+use App\Theming\Catalog\ThemeVerification;
 use App\Theming\Distribution\ThemeStorage;
+use App\Theming\ThemeDevelopment;
 use App\Theming\ThemeRegistry;
 use Closure;
 use Illuminate\Database\Events\QueryExecuted;
@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Override;
 use PDO;
 use RuntimeException;
 use Tests\Concerns\RefreshDatabase;
@@ -41,18 +42,18 @@ final class ThemeMutationConcurrencyTest extends TestCase
     /** @var list<int> */
     private array $children = [];
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
-        $this->assertTrue(function_exists('pcntl_fork'), 'Real concurrency checks require pcntl.');
+        $this->assertTrue(\function_exists('pcntl_fork'), 'Real concurrency checks require pcntl.');
         $this->root = storage_path('framework/testing/theme-concurrency-'.bin2hex(random_bytes(8)));
         File::ensureDirectoryExists($this->root);
         config(['theming.path' => $this->root]);
         $this->app->instance(ThemeRegistry::class, new ThemeRegistry($this->root, watch: false));
     }
 
-    #[\Override]
+    #[Override]
     protected function tearDown(): void
     {
         foreach ($this->children as $pid) {
@@ -87,6 +88,107 @@ final class ThemeMutationConcurrencyTest extends TestCase
         $this->reap();
     }
 
+    public function test_two_processes_hold_the_shared_lock_at_once(): void
+    {
+        $storage = new ThemeStorage($this->root);
+        $this->holdInChild('first-reader', $storage, shared: true);
+        $this->fork('second-reader', fn (): array => $storage->locked(
+            fn (): array => ['status' => 'read'],
+            timeout: 0,
+            shared: true,
+        ));
+
+        $this->assertSame(['status' => 'read'], $this->childResult('second-reader'));
+        file_put_contents($this->root.'/release-first-reader', 'go');
+        $this->assertSame(['status' => 'held'], $this->childResult('first-reader'));
+        $this->reap();
+    }
+
+    public function test_exclusive_and_shared_holders_wait_for_each_other(): void
+    {
+        $storage = new ThemeStorage($this->root);
+        foreach ([[false, true], [true, false]] as $round => [$holderShared, $waiterShared]) {
+            $this->holdInChild('holder-'.$round, $storage, $holderShared);
+            $this->fork('waiter-'.$round, function () use ($storage, $round, $waiterShared): array {
+                file_put_contents($this->root.'/waiting-'.$round, 'ready');
+
+                return $storage->locked(fn (): array => ['status' => 'acquired'], shared: $waiterShared);
+            });
+            $this->awaitFile('waiting-'.$round);
+            usleep(200_000);
+            $this->assertFileDoesNotExist($this->root.'/waiter-'.$round.'.result');
+            file_put_contents($this->root.'/release-holder-'.$round, 'go');
+            $this->assertSame(['status' => 'held'], $this->childResult('holder-'.$round));
+            $this->assertSame(['status' => 'acquired'], $this->childResult('waiter-'.$round));
+        }
+        $this->reap();
+    }
+
+    public function test_an_exclusive_request_inside_a_shared_lock_throws_and_the_reverse_runs(): void
+    {
+        $storage = new ThemeStorage($this->root);
+
+        $this->assertSame('nested', $storage->locked(
+            fn (): string => $storage->locked(fn (): string => 'nested', shared: true),
+        ));
+        $this->expectExceptionMessage('An exclusive theme lock cannot be taken inside a shared one.');
+        $storage->locked(fn (): string => $storage->locked(fn (): string => 'upgraded'), shared: true);
+    }
+
+    public function test_a_waiting_writer_gets_the_lock_while_readers_keep_arriving(): void
+    {
+        $storage = new ThemeStorage($this->root);
+        foreach ([1, 2] as $reader) {
+            $this->fork('reader-'.$reader, function () use ($storage, $reader): array {
+                usleep(($reader - 1) * 50_000);
+                $rounds = 0;
+                while (! is_file($this->root.'/stop-readers')) {
+                    $storage->locked(function () use ($reader): void {
+                        file_put_contents($this->root.'/reading-'.$reader, 'ready');
+                        usleep(100_000);
+                    }, timeout: 10, shared: true);
+                    $rounds++;
+                }
+
+                return ['status' => 'stopped', 'rounds' => $rounds];
+            });
+        }
+        $this->awaitFile('reading-1');
+        $this->awaitFile('reading-2');
+
+        $acquired = $storage->locked(fn (): string => 'acquired', timeout: 3);
+
+        file_put_contents($this->root.'/stop-readers', 'go');
+        $this->assertSame('acquired', $acquired);
+        foreach ([1, 2] as $reader) {
+            $this->assertSame('stopped', $this->childResult('reader-'.$reader)['status']);
+        }
+        $this->reap();
+    }
+
+    public function test_the_gate_is_free_again_after_a_writer_times_out(): void
+    {
+        $storage = new ThemeStorage($this->root);
+        $this->holdInChild('reader', $storage, shared: true);
+
+        try {
+            $storage->locked(fn (): null => null, timeout: 0.2);
+            $this->fail('The writer acquired the lock while a reader held it.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Timed out waiting for another theme operation.', $exception->getMessage());
+        }
+        $this->fork('late-reader', fn (): array => $storage->locked(
+            fn (): array => ['status' => 'read'],
+            timeout: 0,
+            shared: true,
+        ));
+
+        $this->assertSame(['status' => 'read'], $this->childResult('late-reader'));
+        file_put_contents($this->root.'/release-reader', 'go');
+        $this->assertSame(['status' => 'held'], $this->childResult('reader'));
+        $this->reap();
+    }
+
     public function test_saved_assignment_wins_against_competing_removal(): void
     {
         $this->race(true);
@@ -110,8 +212,8 @@ final class ThemeMutationConcurrencyTest extends TestCase
                     }
                     $theme = $registry->get('example');
                     $sample = $theme === null ? null : view($theme->viewName, ['page' => (object) [
-                            'title' => 'Test',
-                        ]])->render();
+                        'title' => 'Test',
+                    ]])->render();
                     file_put_contents(
                         $this->root.'/sample-'.$worker.'-'.$step,
                         json_encode($sample, JSON_THROW_ON_ERROR),
@@ -222,7 +324,7 @@ final class ThemeMutationConcurrencyTest extends TestCase
         foreach ($readers as $reader) {
             $result = $this->childResult('reader-'.$reader);
             $this->assertSame('read', $result['status'], json_encode($result));
-            if (in_array($reader, ['page', 'preview', 'view-data'], true)) {
+            if (\in_array($reader, ['page', 'preview', 'view-data'], true)) {
                 $this->assertStringContainsString('Complete version two', $result['value']);
             } else {
                 $this->assertSame(match ($reader) {
@@ -311,7 +413,7 @@ final class ThemeMutationConcurrencyTest extends TestCase
             DB::listen(function (QueryExecuted $query) use ($assignmentFirst, &$paused): void {
                 $insideMutation = $assignmentFirst
                     ? str_starts_with($query->sql, 'update "users"')
-                    : str_contains($query->sql, 'from "pages"') && in_array('example', $query->bindings, true);
+                    : str_contains($query->sql, 'from "pages"') && \in_array('example', $query->bindings, true);
                 if ($paused || ! $insideMutation) {
                     return;
                 }
@@ -425,7 +527,7 @@ final class ThemeMutationConcurrencyTest extends TestCase
                     array_keys($row),
                 ));
                 $statement = $target->prepare(
-                    'INSERT INTO '.$name.' ('.$columns.') VALUES ('.implode(', ', array_fill(0, count($row), '?')).')',
+                    'INSERT INTO '.$name.' ('.$columns.') VALUES ('.implode(', ', array_fill(0, \count($row), '?')).')',
                 );
                 $statement->execute(array_values($row));
             }
@@ -461,6 +563,19 @@ final class ThemeMutationConcurrencyTest extends TestCase
             exit(0);
         }
         $this->children[] = $pid;
+    }
+
+    private function holdInChild(string $name, ThemeStorage $storage, bool $shared): void
+    {
+        $this->fork($name, function () use ($name, $storage, $shared): array {
+            $storage->locked(function () use ($name): void {
+                file_put_contents($this->root.'/'.$name.'-holds', 'ready');
+                $this->awaitFile('release-'.$name);
+            }, shared: $shared);
+
+            return ['status' => 'held'];
+        });
+        $this->awaitFile($name.'-holds');
     }
 
     private function awaitFile(string $name): void
