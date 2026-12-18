@@ -32,7 +32,6 @@ class CssResanitizeCommand extends Command
             return self::SUCCESS;
         }
 
-        // Both sanitizer methods turn every error into '', which would otherwise empty every row.
         if (
             $sanitizer->sanitizeStylesheet('.madlink-check {color: #123456;}') === ''
             || $sanitizer->sanitizeDeclarations('color: #123456') === ''
@@ -49,10 +48,8 @@ class CssResanitizeCommand extends Command
                 ->whereNotNull('custom_css')
                 ->lazyById()
                 ->each(function (Model $row) use (&$rewritten): void {
-                    // Reassigning runs the model's sanitizing mutator.
                     $row->setAttribute('custom_css', $row->getAttribute('custom_css'));
                     if ($row->isDirty('custom_css')) {
-                        // A plain update keeps save() quota transactions, observers and timestamps out of a maintenance rewrite.
                         DB::table($row->getTable())->where('id', $row->getKey())->update([
                             'custom_css' => $row->getAttributes()['custom_css'],
                         ]);

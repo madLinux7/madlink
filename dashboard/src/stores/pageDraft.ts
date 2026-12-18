@@ -23,7 +23,6 @@ type Conflict = { domains: DraftDomain[]; revisions: PageRevisions }
 type DraftBaseline = Omit<Page, 'links'> & { links: DraftLink[]; legal_ids: string[] }
 type PreviewReconciliation = 'debounced' | 'immediate' | 'none'
 
-/** Key of the page CSS among the invalid CSS fields; every other key is a link key. */
 export const PAGE_CSS = 'page'
 
 const PROFILE_FIELDS = [
@@ -182,7 +181,6 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
   const conflict = ref<Conflict | null>(null)
   const errors = ref<Record<string, string>>({})
   const uploadCount = ref(0)
-  /** CSS fields the server rejected, as PAGE_CSS or link keys. */
   const invalidCss = ref<string[]>([])
   const previewBridgeCount = ref(0)
   const themeStore = useThemeStore()
@@ -296,7 +294,6 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     })
     return next
   })
-  // Server-rejected CSS still renders the last good preview, so only the other errors stop previewing.
   const isPreviewable = computed(() => Object.keys(draftErrors.value).length === 0)
   const isValid = computed(() => {
     const next = { ...draftErrors.value }
@@ -575,6 +572,7 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
   }
 
   function setInvalidCss(keys: string[]): void {
+    if (!keys.length && !invalidCss.value.length) return
     invalidCss.value = [...new Set(keys)]
   }
 

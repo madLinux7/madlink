@@ -10,6 +10,8 @@ use RuntimeException;
 
 final class ThemeStorage
 {
+    public const float TIMEOUT = 120;
+
     /** @var array<string, array{handle: resource, shared: bool}> Active locks are released after their outermost operation. */
     private static array $locks = [];
 
@@ -61,7 +63,7 @@ final class ThemeStorage
     public function locked(
         Closure $operation,
         string $name = 'mutation',
-        float $timeout = 120,
+        float $timeout = self::TIMEOUT,
         bool $shared = false,
     ): mixed {
         $path = $this->internal().'/'.$name.'.lock';
@@ -102,16 +104,14 @@ final class ThemeStorage
         }
     }
 
-    /** @return 'shared'|'exclusive'|null */
-    public function heldMode(string $name = 'mutation'): ?string
+    public function holds(string $name = 'mutation'): bool
     {
-        $lock = self::$locks[$this->internal().'/'.$name.'.lock'] ?? null;
+        return isset(self::$locks[$this->internal().'/'.$name.'.lock']);
+    }
 
-        return match ($lock['shared'] ?? null) {
-            null => null,
-            true => 'shared',
-            false => 'exclusive',
-        };
+    public function holdsShared(string $name = 'mutation'): bool
+    {
+        return self::$locks[$this->internal().'/'.$name.'.lock']['shared'] ?? false;
     }
 
     /** @return resource */

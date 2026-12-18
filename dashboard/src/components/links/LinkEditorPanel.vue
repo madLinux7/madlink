@@ -277,23 +277,26 @@ watch(
   { deep: true },
 )
 
+const linkIndex = computed(() =>
+  draftStore.links.findIndex((link) => (link.id ?? link.client_key) === linkKey.value),
+)
 const titleError = computed(() => {
-  const index = draftStore.links.findIndex((link) => (link.id ?? link.client_key) === linkKey.value)
+  const index = linkIndex.value
   return draftStore.errors[`links.${index}.title`]
 })
 const urlError = computed(() => {
-  const index = draftStore.links.findIndex((link) => (link.id ?? link.client_key) === linkKey.value)
+  const index = linkIndex.value
   return draftStore.errors[`links.${index}.url`]
 })
 
 const cssError = computed(() => {
   void draftStore.isValid
-  const index = draftStore.links.findIndex((link) => (link.id ?? link.client_key) === linkKey.value)
+  const index = linkIndex.value
   return draftStore.errors[`links.${index}.custom_css`]
 })
 
 const scheduleErrors = computed(() => {
-  const index = draftStore.links.findIndex((link) => (link.id ?? link.client_key) === linkKey.value)
+  const index = linkIndex.value
   return {
     start: draftStore.errors[`links.${index}.schedule_start`],
     end: draftStore.errors[`links.${index}.schedule_end`],

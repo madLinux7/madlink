@@ -101,7 +101,6 @@ class Link extends Model
         return Attribute::make(set: fn (mixed $value): ?string => $this->scheduleDate($value));
     }
 
-    /** Page views print the stored declarations, so only sanitized CSS reaches the column. */
     protected function customCss(): Attribute
     {
         return Attribute::make(set: fn (?string $value): ?string => $value === null

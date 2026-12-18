@@ -109,7 +109,6 @@ class Page extends Model
         ];
     }
 
-    /** Page views print the stored stylesheet, so only sanitized CSS reaches the column. */
     protected function customCss(): Attribute
     {
         return Attribute::make(set: fn (?string $value): ?string => $value === null

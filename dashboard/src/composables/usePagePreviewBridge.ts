@@ -101,7 +101,6 @@ export function usePagePreviewBridge(
       if (activeController.signal.aborted || disposed || id !== requestId) return
       if ((error as { name?: string }).name === 'CanceledError') return
       const cssKeys = rejectedCssKeys(error, snapshot)
-      // The frame keeps its last good render; the fields show what the server rejected.
       if (cssKeys) return draftStore.setInvalidCss(cssKeys)
       port?.postMessage({
         type: 'madlink-preview-error',

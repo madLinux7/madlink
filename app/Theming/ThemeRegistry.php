@@ -48,12 +48,11 @@ final class ThemeRegistry
     public function locked(Closure $operation, bool $shared = false): mixed
     {
         $storage = new ThemeStorage($this->basePath);
-        if (! $shared || $storage->heldMode() !== null) {
+        if (! $shared || $storage->holds()) {
             return $storage->locked($operation, shared: $shared);
         }
 
-        // Only the outermost read decides whether to scan; scanning needs the exclusive lock.
-        $deadline = microtime(true) + 120;
+        $deadline = microtime(true) + ThemeStorage::TIMEOUT;
         while (true) {
             [$fresh, $result] = $storage->locked(
                 fn (): array => $this->stale($storage) ? [false, null] : [true, $operation()],
@@ -151,8 +150,7 @@ final class ThemeRegistry
 
     public function requireAvailable(string $slug, string $field = 'theme', ?string $locale = null): Theme
     {
-        // Under the shared lock the outermost read has already rescanned what changed.
-        if (new ThemeStorage($this->basePath)->heldMode() !== 'shared') {
+        if (! new ThemeStorage($this->basePath)->holdsShared()) {
             $this->scan();
         }
         $theme = $this->get($slug);
@@ -179,7 +177,7 @@ final class ThemeRegistry
     private function refresh(): void
     {
         $storage = new ThemeStorage($this->basePath);
-        if ($storage->heldMode() !== 'shared' && $this->stale($storage)) {
+        if (! $storage->holdsShared() && $this->stale($storage)) {
             $this->scan();
         }
     }
