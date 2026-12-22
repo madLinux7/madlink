@@ -274,11 +274,13 @@ Long answer: I feel like everyone has their own definition of vibe coding. If in
 
 ### Can I contribute with PRs?
 
-If you know what you're doing, sure! [CONTRIBUTING.md](CONTRIBUTING.md) covers the development setup, the rules a change follows and what a pull request needs.
+If you know what you're doing, sure!
 
 ... meaning? Well, read the [section above](#is-this-vibe-coded). I don't want to gatekeep anyone, but need ensure some kind of code quality.
 
-Please make sure to harden your code - for instance using [Cloudflare's security audit skill](https://github.com/cloudflare/security-audit-skill) - as I will pentest foreign code.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the development setup, the rules a change follows and what a pull request needs.
+
+Please make sure to harden your code - for instance using [Cloudflare's security audit skill](https://github.com/cloudflare/security-audit-skill) - as I will pentest every version that contains outside contributions.
 
 ## License
 
