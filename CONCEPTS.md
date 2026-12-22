@@ -16,12 +16,6 @@ The theme catalog is the published set of official and community theme versions,
 
 Published version assignments are immutable, including after removal from the catalog; the highest listed integer is the current version for that theme.
 
-### Pre-release theme reset
-
-A pre-release theme reset is an explicitly owner-authorized replacement of theme packages under their existing integer versions, coordinated across catalog history, checker provenance, and every affected controlled, unpublished installation.
-
-It is an exception to normal version immutability and does not authorize future resets or replacement on uncoordinated installations.
-
 ### Core theme
 
 A core theme is a theme package that madlink requires to be installed, with its slug and source repository reserved by the application.
