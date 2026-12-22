@@ -1,8 +1,6 @@
 # Theme Contract v1
 
-Status: Implemented in release step 13. TV1–TV6 and the technical interfaces below are the agreed baseline; the operator notice remains subject to legal review. MUST/SHOULD/MAY describe the target contract, not proof of implementation or acceptance-test completion. Implementation evidence and remaining release gates are recorded in the release checklist.
-
-The confirmed requirements in [TV1–TV6 of the release checklist](../CHECKLIST__BEFORE_RELEASE.md#theme-vertrag-v1--festgelegt-am-2026-10-02) remain the baseline. This document progressively specifies their supported interfaces. Implementation belongs to [release step 13](../PLANS/v0.1-release.md).
+Status: Implemented. The technical interfaces below are the agreed baseline; the operator notice remains subject to legal review. MUST/SHOULD/MAY describe the target contract, not proof of implementation or acceptance-test completion.
 
 ## Scope and trust model
 
@@ -212,13 +210,13 @@ Supported include names retain the `pages.components.` prefix, and style include
 | `style.avatar-breakpoints` | Core once: `avatarBreakpointClass`, `avatarBreakpoints`. | Validated scoped sizing; no output for disabled customization. |
 | `style.link-button-css` | Core once for `link_button`: `linkButtonConfig`. | Shared button design settings and prepared effective colors. Themes do not include it again in their CSS file. |
 
-To preserve TV3 placement freedom without duplication, the core first renders the isolated theme fragment. The three optionally placed components (`page-background`, `qr-code`, `legal-sheet`) record their use internally in a per-render core context; the shell supplies only unclaimed default instances. No public registration API or extra theme data is needed. Claims must be scoped to this render, not a singleton/static counter, and a second explicit instance of the same component is a conformance error with a diagnostic. Claims do not override visibility settings or permit hiding configured content. Core-owned style partials remain emitted once by the shell and must not be included again by themes. `preview-banner` is core-only and not in the author allowlist; it is currently commented out in the shell. If enabled later, account for its own Alpine needs. No implicit `showVerified` flag is part of this contract.
+To preserve placement freedom without duplication, the core first renders the isolated theme fragment. The three optionally placed components (`page-background`, `qr-code`, `legal-sheet`) record their use internally in a per-render core context; the shell supplies only unclaimed default instances. No public registration API or extra theme data is needed. Claims must be scoped to this render, not a singleton/static counter, and a second explicit instance of the same component is a conformance error with a diagnostic. Claims do not override visibility settings or permit hiding configured content. Core-owned style partials remain emitted once by the shell and must not be included again by themes. `preview-banner` is core-only and not in the author allowlist; it is currently commented out in the shell. If enabled later, account for its own Alpine needs. No implicit `showVerified` flag is part of this contract.
 
 Core CSS variables available for theme styling are `--accent-color`, `--font-head`, `--font-body`, `--font-head-weight`, `--font-body-weight`, `--font-head-style`, `--font-body-style`, `--font-head-synthesis`, `--font-body-synthesis`, and, for customizable avatars, `--avatar-border-radius`. Apply the declared avatar class to the actual resizable avatar container/image. Themes may arrange content and style components without changing their semantic hooks or defeating effective user settings.
 
 ## Resources, privacy, and presentation safety
 
-Themes MUST obtain page media, QR images, icons, fonts, and theme asset URLs through the documented core values/components. No `storage/` path construction, disk access, token inspection, or bypass of signed/private media URLs is supported. Uploaded media remain subject to D08: public only while referenced by a published page; authorized draft access is separate. Package asset URLs are not a way to publish account media.
+Themes MUST obtain page media, QR images, icons, fonts, and theme asset URLs through the documented core values/components. No `storage/` path construction, disk access, token inspection, or bypass of signed/private media URLs is supported. Uploaded media are public only while referenced by a published page; authorized draft access is separate. Package asset URLs are not a way to publish account media.
 
 Conformant theme PHP/Blade may use conditions, loops, escaping, and pure calculations on supplied display values. It MUST NOT call `app()`, `resolve()`, `env()`, `config()`, `request()`, `auth()`, Eloquent, facades, arbitrary core services, or indirect equivalents. No file/DB/cache/queue/mail/network access, processes, dynamic code execution, application registrations, or cross-request mutable state. Approved core components may internally use core services; those internals are not theme APIs. No additional PHP entry points, providers, controllers, routes, migrations, installation scripts, or bundled executable runtimes belong in a conformant package.
 
@@ -242,7 +240,7 @@ CSS may reference local package assets relative to its own location. Resolution 
 
 The core loads shared base/font/component styles, then `css.blade.php`, then manifest styles in listed order, then sanitized user stylesheet overrides. `css.blade.php` supplies CSS rules only, without a `<style>` wrapper; the core owns wrapping, escaping boundaries, and security headers. Explicit user choices remain effective even if cascade ordering alone would be insufficient. Theme CSS is removed/replaced on a theme switch, including CSS from imported resources; no accumulation across previews.
 
-Package admission limits from TV6 are initially 10 MiB compressed, 25 MiB extracted, 256 files, and 5 MiB per file. Count actual extracted bytes; reject traversal, absolute paths, symlinks/hardlinks, duplicate normalized paths, and unapproved file types before activation. These are theme package limits, not account media quotas. License/notice text stays private to package inspection rather than being treated as an executable asset. Installer and catalog enforcement is implemented in its assigned later steps, using the same package rules.
+Package admission limits are initially 10 MiB compressed, 25 MiB extracted, 256 files, and 5 MiB per file. Count actual extracted bytes; reject traversal, absolute paths, symlinks/hardlinks, duplicate normalized paths, and unapproved file types before activation. These are theme package limits, not account media quotas. License/notice text stays private to package inspection rather than being treated as an executable asset. The installer and the catalog checks enforce the same package rules.
 
 ## Application compatibility requirements
 
@@ -607,13 +605,13 @@ export function init({ root }) {
 
 The effect is decorative, creates no network/storage activity, and leaves all content available with JavaScript disabled. Changing its file content during local development triggers automatic refresh without editing `theme_version`.
 
-For a tile counterpart, use a different slug/prefix, set `link_type` and the list hook to `link_tile`, use `link-tile-top` for `is_top` and `link-tile` otherwise, and add the `top` preview template. Style the semantic tile list and shared tile classes in that package; do not copy Aviditas preview or analytics logic. The generator's actual tile template remains a step-14 deliverable.
+For a tile counterpart, use a different slug/prefix, set `link_type` and the list hook to `link_tile`, use `link-tile-top` for `is_top` and `link-tile` otherwise, and add the `top` preview template. Style the semantic tile list and shared tile classes in that package; do not copy Aviditas preview or analytics logic.
 
 ## Licensing and operator responsibility
 
-Core, built-ins, and derived generator templates use `AGPL-3.0-or-later` under D04. Theme authors MUST preserve applicable copyright/license notices and satisfy the licenses of reused code and assets. An SPDX label is not proof of ownership or compatibility. Third-party fonts, icons, images, scripts, and styles need their own source/license notices and required license texts.
+Core, built-ins, and derived generator templates use `AGPL-3.0-or-later`. Theme authors MUST preserve applicable copyright/license notices and satisfy the licenses of reused code and assets. An SPDX label is not proof of ownership or compatibility. Third-party fonts, icons, images, scripts, and styles need their own source/license notices and required license texts.
 
-For independently authored catalog submissions, the proposed admission rule is a valid SPDX license plus review of the actual redistribution, modification, attribution, and compatibility obligations for the submitted combination. This document does not silently relicense independent work, approve every SPDX license, or claim a legal compatibility determination. Final catalog licensing guidance and review of third-party rights remain release requirements under G02/T07/T08.
+For independently authored catalog submissions, the proposed admission rule is a valid SPDX license plus review of the actual redistribution, modification, attribution, and compatibility obligations for the submitted combination. This document does not silently relicense independent work, approve every SPDX license, or claim a legal compatibility determination. Final catalog licensing guidance and review of third-party rights remain release requirements.
 
 Proposed operator notice, subject to legal review before publication: “Local and modified themes execute as application code and have not necessarily been reviewed by the madlink project. Install and develop them at your own responsibility. The madlink project does not warrant the safety or fitness of third-party or locally modified themes. This notice does not limit rights or liability that cannot lawfully be excluded.” This is a draft notice, not a claim that a blanket liability exclusion is enforceable.
 
@@ -626,8 +624,6 @@ The existing authenticated `GET /api/v1/themes` continues to return selectable t
 `GET /api/v1/themes/diagnostics` is restricted to superadmins. It returns both valid and faulty registrations with their revision and loading faults, without filesystem paths or executing the theme to inspect it. Render-time DOM-hook diagnostics are separate from manifest loadability; neither establishes catalog verification. The cookieless `/theme-development/{theme}` polling endpoint exists only in the local environment and is not a production administration or catalog API.
 
 Manifest validation, render-data building, API metadata, editor capabilities, generator output, and later catalog checks MUST consume one contract definition. Preserve current authorization and revision checks for preview/save/reset. DTO preparation may reuse existing media/color/font/legal services, but themes MUST NOT receive those services or Eloquent models. Do not create a parallel rendering/business-logic stack or mutate page data simply to render it. Core-side lazy derived metadata handling remains outside the theme interface and must honor preview's no-write behavior.
-
-Step 13 delivers the render boundary, built-in adaptations, preview/JS lifecycle, manifest/asset foundations, local development refresh, and this guide. Contract fixtures under new slugs are needed here to prove slug independence; they do not imply completion of the step-14 generator. Step 14 creates the generator; step 15 supplies catalog checks and verification; steps 16–17 supply installer/marketplace/update handling and their worker lifecycle. Final integrated acceptance remains step 23. No later-step checkbox is completed by documenting its requirements here.
 
 ## Acceptance matrix
 
@@ -663,7 +659,7 @@ These implementation references explain the core integration; their internals ar
 - Framework references: [Blade execution and view inheritance](https://laravel.com/docs/13.x/blade), [Octane persistent workers](https://laravel.com/docs/13.x/octane), and [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 
-## Distribution and verification (step 15)
+## Distribution and verification
 
 The only regular theme root is `[madlink]/themes/` (container: `/app/themes`, a persistent production volume). Only `.themes-are-stored-here` is tracked by core. `.madlink/` is reserved for locks, staging, installation metadata and the last successful catalog, and excluded from discovery. Blade names use `themes::<slug>.theme`, `themes::<slug>.css` and own `themes::<slug>.partials.*`.
 
@@ -681,7 +677,7 @@ All checking tools and their tests live in the Core's `docker/theme-checker/`. T
 
 Before PHPUnit, prepare exact official commit archives using `./dex php docker/theme-checker/prepare-official-themes.php <commit-archive-directory>`. The lockfile pins repository, commit and every Git blob. Tests prohibit network requests. Build the checker with `sh docker/theme-checker/build.sh <trusted-core-commit>`; its context is `git archive` of the tested Core commit, with pinned base images and package lockfiles. Run a commit archive using `sh docker/theme-checker/run.sh IMAGE ARCHIVE SLUG THEME_VERSION REPOSITORY SHA256 OUTPUT_DIRECTORY COMMIT`. Execution has no network, credentials or Docker socket, a read-only root and bounded resources.
 
-Before each image or Git push, hand exact commands to the operator. Only after a confirmed image push may the actual registry digest replace the blocking placeholder in `checker-image.txt`. Step 15 stays open until real PR, protection, download and verification acceptance. Installing older versions through management belongs to step 16; applying updates belongs to step 17. Core publication still requires completed release checks and explicit authorization.
+Before each image or Git push, hand exact commands to the operator. Only after a confirmed image push may the actual registry digest replace the blocking placeholder in `checker-image.txt`. Core publication still requires completed release checks and explicit authorization.
 
 
 ## Theme update operations
