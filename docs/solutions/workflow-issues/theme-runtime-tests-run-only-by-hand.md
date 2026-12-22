@@ -21,7 +21,7 @@ tags: [theme-runtime, preview-bridge, chromium, test-fixture, verification]
 
 The cause was a list in the test file. Its `before()` hook starts a small HTTP server that serves the runtime modules from `resources/js/`, and it serves only the paths named in a hand-written list. `resources/js/core-components.js` imports `./marketing-preferences.js`, and that path was missing from the list. The browser got a 404 for the import, so the module graph of `/theme-runtime.js` did not load, the fixture page never set `window.ready`, and the `page()` helper, which waits for that flag, ran into its timeout in every test.
 
-Nobody had noticed, because nothing runs this file automatically. The only GitHub workflow, `.github/workflows/image.yml`, builds and publishes the image. The project instructions list `node --test tests/theme-runtime.test.mjs` among the commands and name no occasion for it, unlike the dashboard checks, which they tie to every dashboard change. The squashed history does not show when the import and the list parted.
+Nobody had noticed, because nothing ran this file automatically at the time. The only GitHub workflow, `.github/workflows/image.yml`, built and published the image; `.github/workflows/checks.yml` now runs the file on every pull request. The project instructions list `node --test tests/theme-runtime.test.mjs` among the commands and name no occasion for it, unlike the dashboard checks, which they tie to every dashboard change. The squashed history does not show when the import and the list parted.
 
 ## Guidance
 

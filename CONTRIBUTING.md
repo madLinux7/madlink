@@ -85,7 +85,7 @@ The script checks every file against the lock and stops if a package differs.
 
 ## Before you open a pull request
 
-No CI runs on pull requests yet, so run the checks for what you changed yourself:
+The [checks workflow](.github/workflows/checks.yml) runs Pint on the PHP files you changed, the PHP tests, the dashboard lint and build, and the theme runtime tests on every pull request. It does not run Mago or the Blade formatter. Run the checks for what you changed before you push:
 
 | You changed | Run |
 | --- | --- |

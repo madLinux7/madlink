@@ -1,0 +1,100 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Pint compares against the base branch
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install frontend dependencies
+        run: |
+          npm install --global pnpm@12.9.0
+          pnpm install --frozen-lockfile
+          pnpm --dir dashboard install --frozen-lockfile
+
+      - name: Lint the dashboard
+        run: pnpm --dir dashboard run lint
+
+      # The PHP tests render pages and the dashboard shell from these builds.
+      - name: Type-check and build the frontends
+        run: |
+          pnpm run build
+          pnpm --dir dashboard run build
+
+      - name: Test the theme runtime
+        env:
+          CHROMIUM_BIN: google-chrome
+        run: node --test tests/theme-runtime.test.mjs
+
+      - name: Load base images
+        run: grep -E '^[A-Z_]+_IMAGE=' docker/theme-checker/build-inputs.env >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the development image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: dev
+          load: true
+          tags: madlink-dev
+          build-args: |
+            FRANKENPHP_IMAGE=${{ env.FRANKENPHP_IMAGE }}
+            NODE_IMAGE=${{ env.NODE_IMAGE }}
+            COMPOSER_IMAGE=${{ env.COMPOSER_IMAGE }}
+            RUST_IMAGE=${{ env.RUST_IMAGE }}
+            FEATURE_SCRAPER=true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # The image declares /app/themes as a volume, which would hide the checkout's folder without its own mount.
+      - name: Start the development container
+        run: |
+          docker run --detach --name app --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/app" --volume "$PWD/themes:/app/themes" \
+            --env APP_URL=http://localhost:8080 \
+            --entrypoint sleep madlink-dev infinity
+          cp .env.dev.example .env
+          docker exec app composer install --no-interaction --no-progress
+
+      # Existing files still have style findings, so only files the pull request changes are checked.
+      - name: Check PHP formatting
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: docker exec app vendor/bin/pint --test --diff="origin/$BASE_REF"
+
+      - name: Fetch the pinned theme packages
+        run: |
+          mkdir -p storage/app/theme-archives
+          jq -r '.entries[] | "\(.slug)-\(.theme_version) \(.repository_url)/archive/\(.commit).tar.gz"' \
+            tests/Fixtures/official-themes.lock.json |
+            while read -r name url; do curl -fsSL --retry 3 "$url" -o "storage/app/theme-archives/$name.tar.gz"; done
+          docker exec app php docker/theme-checker/prepare-official-themes.php storage/app/theme-archives
+          cp -r tests/Fixtures/official-themes/. themes/
+
+      - name: Run the PHP tests
+        run: docker exec app php artisan test --compact
