@@ -5,7 +5,7 @@ madlink is an open-source, privacy-first link-in-bio platform: a Laravel REST AP
 ## Critical Rules
 
 - **Only the user runs `migrate:fresh`** — never invoke it, directly or through test setup. Preserve the development database and other persistent data during migrations and tests.
-- **Pre-release, single installation** — madlink is not live; the developer is currently its only user. Maintain one current data/API format. Do not add backward-compatibility adapters, legacy fallbacks, migration UIs, import archives, or tests for obsolete formats. Preserve local data through an explicit one-time conversion outside the deliverable when needed, following `.agents/skills/madlink-local-data-conversion/SKILL.md`. Ordinary schema migrations and current behavior remain supported.
+- **Released installations upgrade through migrations** — v0.1 is released, and other installations upgrade from it. Maintain one current data/API format: a change to a stored format ships a migration that converts existing rows, and a migration that shipped in a release is never edited. Do not add backward-compatibility adapters, legacy fallbacks, migration UIs, import archives, or tests for obsolete formats. Data that only unreleased code wrote may be converted once outside the deliverable, following `.agents/skills/madlink-local-data-conversion/SKILL.md`.
 - **API-first** — every feature must be accessible via the REST API. The Vue dashboard is just one consumer of that API.
 - **SQLite compatibility** — every migration, query, and feature must work with SQLite, the default database. No PostgreSQL-specific syntax unless behind a `config('database.default') === 'pgsql'` check.
 - **No tracking cookies, no stored visitor IPs** — visitor analytics run without cookies. Use the visitor IP only for the GeoIP lookup and discard it after the lookup.
@@ -14,7 +14,7 @@ madlink is an open-source, privacy-first link-in-bio platform: a Laravel REST AP
 
 ## Commands
 
-The app runs in the `madlink-dev` container (`docker-compose.dev.yml`, FrankenPHP/Octane on port 8080). Run every PHP, Artisan, Composer and `vendor/bin/*` command through `dex`, which executes it in that container, including the bare examples in the Laravel Boost guidelines below. The host also has PHP, and host Artisan reaches the same development SQLite file from a different environment. pnpm and Vite run on the host. Use pnpm, not npm or yarn.
+The app runs in the `madlink-dev` container (`docker-compose.dev.yml`, FrankenPHP/Octane on port 8080). Run every PHP, Artisan, Composer and `vendor/bin/*` command through `dex`, the maintainer's helper that executes it in that container as the host user, including the bare examples in the Laravel Boost guidelines below. The host also has PHP, and host Artisan reaches the same development SQLite file from a different environment. pnpm and Vite run on the host. Use pnpm, not npm or yarn. Without `dex`, run `docker compose -f docker-compose.dev.yml exec --user "$(id -u):$(id -g)" app <command>` instead; `CONTRIBUTING.md` has the full setup.
 
 ```bash
 dex --up -d && pnpm dev dashboard                   # starts full dev environment
@@ -77,34 +77,19 @@ There is no `Account` model. An account is an owner `User` plus its employees (`
 
 ## Conventions
 
-### Backend
+`CODING_STANDARDS.md` holds the rules code here follows: defect classes that past fixes, reviews and solution records caught, plus code conventions no tool enforces. Read the sections a change touches before writing or reviewing code, and update the file in the same change when that change establishes or retires a rule.
 
-- Use ULIDs for new domain entity IDs (`HasUlids`), not UUIDs or auto-increment. Bind route parameters to models and keep each route's declared public identifier.
-- Use Laravel 13 model attributes where supported (`#[Table]`, `#[Fillable]`, `#[Hidden]`, `#[ObservedBy]`). Keep `casts()` for casts and properties for metadata without an attribute equivalent.
-- JSON API responses use the envelope `{ "data": ..., "message": "...", "errors": ... }`; validation responses carry field errors in `errors`. Build it with the `App\Http\Traits\ApiResponse` trait.
-- Validate input with Form Requests, never in controllers. Keep controllers thin, put business logic in the service that owns it, and shape resource data with API Resources.
-- Use enums for fixed value sets, such as `LinkType` and `PageAccessLevel`.
-- Add `declare(strict_types=1)` to new PHP files.
+`REVIEW.md` holds the review policy and loads `CODING_STANDARDS.md`. Read it before reviewing a change, and update it when what a review reports changes.
 
 ### Dashboard
 
-- Vue 3 Composition API with `<script setup lang="ts">` only; blocks in the order script, template, `<style scoped>`. No `any`.
 - Reka UI is the headless component layer; no Tailwind, no shadcn. Pinia holds state, the Axios client in `dashboard/src/api/` talks to the API, Cropper.js crops images, vuedraggable reorders links.
-- Before building or changing a dashboard control, check `dashboard/src/components/ui/`. Reuse the matching component and extend its typed API when needed. Keep shared interaction, sizing, typography and state styles in that component, not in per-form overrides.
-- Dropdowns use `MadlinkSelectField.vue`: no native `<select>` and no local Reka Select. Supply translated `options` or `groups` so the trigger and menu share their labels.
-- Switches use `MadlinkSwitch.vue`, not a local Reka `SwitchRoot`.
-- Save feedback is `SuccessToast` after a successful save and `ErrorToast` after a failed one, never a message inserted into the page content.
-- Wrap any card section or dynamic element that toggles its visibility in `<Transition name="collapse">`.
-- A standalone dashboard form with its own submit action is a native `<form @submit.prevent="…">` with a submit button, so browser validation runs. Page-draft editors save through the shared Save/Restore actions instead.
 - For a portalled control inside a dialog, set `contentLayer` where the shared component supports it so the popup appears above the dialog. Standard dialog content uses `z-index: 201`, so a select inside it needs `:content-layer="202"`. Check the actual enclosing layer for nested dialogs, and verify the popup in both the dialog and the standalone context.
-- When removing or replacing UI text, remove translation keys that are no longer used from both DE and EN.
 - Do not run Prettier unless formatting is requested (`pnpm --dir dashboard run format` / `format:check`, configured in `dashboard/.prettierrc.json`).
 
 ### Public pages
 
-- Core page rendering needs no JavaScript; Alpine.js only adds progressive enhancements.
 - Target a Lighthouse performance score of 95+.
-- For fixed-size icons, constrain the inline SVG's width and height in CSS and set `overflow: hidden` on its container. Large intrinsic SVG dimensions can otherwise enlarge a scroll area.
 
 ### i18n
 
