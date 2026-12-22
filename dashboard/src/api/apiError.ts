@@ -33,6 +33,10 @@ export function apiErrorMessage(error: unknown): string | null {
           : []
       case 'invalid_media_size':
         return [i18n.global.t('api_errors.invalid_media_size')]
+      case 'image_too_large':
+        return typeof params.max_megapixels === 'number'
+          ? [i18n.global.t('api_errors.image_too_large', { maximum: params.max_megapixels })]
+          : []
       case 'invalid_media_upload':
         return [i18n.global.t('api_errors.invalid_media_upload')]
       case 'invalid_settings':

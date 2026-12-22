@@ -54,6 +54,11 @@ class MediaValidationService
             ) {
                 $this->reject();
             }
+            if (($dimensions[0] * $dimensions[1]) > MediaLimitsService::MAX_SOURCE_PIXELS) {
+                $this->reject(ApiErrorCode::ImageTooLarge, [
+                    'max_megapixels' => intdiv(MediaLimitsService::MAX_SOURCE_PIXELS, 1_000_000),
+                ]);
+            }
             if (
                 $kind === 'profile-image'
                 && (
@@ -111,8 +116,9 @@ class MediaValidationService
         }
     }
 
-    private function reject(): never
+    /** @param array<string, int> $parameters */
+    private function reject(ApiErrorCode $code = ApiErrorCode::InvalidMediaUpload, array $parameters = []): never
     {
-        throw ApiValidationException::forField('file', ApiErrorCode::InvalidMediaUpload);
+        throw ApiValidationException::forField('file', $code, $parameters);
     }
 }

@@ -53,6 +53,8 @@ export default {
     invalid_image_dimension:
       'Die längste Bildseite muss eine ganze Zahl zwischen {min} und {max} Pixeln sein.',
     invalid_media_size: 'Die maximale Dateigröße muss eine positive ganze Bytezahl sein.',
+    image_too_large:
+      'Das Bild hat zu viele Bildpunkte. Erlaubt sind höchstens {maximum} Megapixel.',
     invalid_media_upload:
       'Die Datei kann nicht verarbeitet werden. Prüfe Dateiformat, Dateigröße und die Anforderungen an das Bild.',
     invalid_settings: 'Die Einstellungen enthalten ungültige Werte.',

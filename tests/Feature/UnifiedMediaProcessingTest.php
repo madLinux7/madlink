@@ -88,6 +88,45 @@ class UnifiedMediaProcessingTest extends TestCase
         }
     }
 
+    /** @return array<string, array{string, string}> */
+    public static function imagesBeyondThePixelLimit(): array
+    {
+        return [
+            'png' => ['bomb.png', self::pngHeader(12_001, 10_000)],
+            'gif' => ['bomb.gif', 'GIF89a'.pack('v2', 65_535, 65_535)."\0\0\0"],
+        ];
+    }
+
+    #[DataProvider('imagesBeyondThePixelLimit')]
+    public function test_an_image_with_too_many_pixels_is_refused_before_it_is_decoded(string $name, string $content): void
+    {
+        [$owner, $page, $base] = $this->ownedPage();
+        $error = ['code' => 'image_too_large', 'params' => ['max_megapixels' => 120]];
+        $this->actingAs($owner)->postJson($base.'/temporary-assets/background', [
+            'file' => UploadedFile::fake()->createWithContent($name, $content),
+        ])->assertUnprocessable()->assertJsonPath('errors.file', $error);
+        $this->postJson($base.'/background', [
+            'image' => UploadedFile::fake()->createWithContent($name, $content),
+        ])->assertUnprocessable()->assertJsonPath('errors.file', $error);
+        $this->assertNothingStored();
+    }
+
+    public function test_an_image_at_the_pixel_limit_reaches_the_decoder(): void
+    {
+        [$owner, , $base] = $this->ownedPage();
+        // Only a header, so the decoder refuses it with its own code.
+        $this->actingAs($owner)->postJson($base.'/temporary-assets/background', [
+            'file' => UploadedFile::fake()->createWithContent('limit.png', self::pngHeader(12_000, 10_000)),
+        ])->assertUnprocessable()->assertJsonPath('errors.file.code', 'invalid_media_upload');
+    }
+
+    private static function pngHeader(int $width, int $height): string
+    {
+        $chunk = 'IHDR'.pack('N2C5', $width, $height, 8, 2, 0, 0, 0);
+
+        return "\x89PNG\r\n\x1a\n".pack('N', 13).$chunk.pack('N', crc32($chunk));
+    }
+
     public function test_invalid_decoder_input_and_failed_process_release_files_and_reservations(): void
     {
         Storage::fake('local');

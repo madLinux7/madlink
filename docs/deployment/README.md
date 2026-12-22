@@ -104,7 +104,9 @@ data is only complete together with the `.env` that holds it.
   wherever these guides say `8081`.
 - **`MADLINK_PHP_UPLOAD_MAX_FILESIZE`** and **`MADLINK_PHP_POST_MAX_SIZE`**:
   PHP's upload limits, `64M` and `65M` by default. The media size limit in the
-  dashboard (50 MiB by default) cannot exceed them.
+  dashboard (50 MiB by default) cannot exceed them. Independently of the file
+  size, madlink refuses images with more than 120 megapixels, because decoding
+  them can take several hundred megabytes of memory.
 - **`GEOIP_PROVIDER`**: `dbip` needs no account. `maxmind` also needs
   `MAXMIND_LICENSE_KEY`.
 - **`DASHBOARD_URL`**: serves the dashboard on its own host instead of

@@ -52,6 +52,7 @@ export default {
     invalid_image_dimension:
       'The longest image side must be a whole number between {min} and {max} pixels.',
     invalid_media_size: 'The maximum file size must be a positive whole number of bytes.',
+    image_too_large: 'The image has too many pixels. The maximum is {maximum} megapixels.',
     invalid_media_upload:
       'The file could not be processed. Check its format, size and image requirements.',
     invalid_settings: 'The settings contain invalid values.',
