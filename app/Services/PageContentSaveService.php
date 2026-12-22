@@ -418,7 +418,7 @@ class PageContentSaveService
             return;
         }
 
-        $config = array_replace_recursive($page->theme_config ?? [], $payload['design']['theme_config'] ?? []);
+        $config = DesignConfigDefaults::merge($page->theme_config ?? [], $payload['design']['theme_config'] ?? []);
         if (
             $backgroundMediaChanged
             && $payload['design']['background_path'] !== null

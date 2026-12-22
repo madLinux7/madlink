@@ -90,7 +90,7 @@ final class PageController extends Controller
             $validated = $request->validated();
 
             if (isset($validated['theme_config']) && \is_array($validated['theme_config'])) {
-                $validated['theme_config'] = array_replace_recursive(
+                $validated['theme_config'] = DesignConfigDefaults::merge(
                     $page->theme_config ?? [],
                     $validated['theme_config'],
                 );

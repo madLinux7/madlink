@@ -422,6 +422,43 @@ class PageDesignConfigValidationTest extends TestCase
         $this->assertNull($page->fresh()->theme_config['accent_color']);
     }
 
+    public function test_put_design_updates_replace_a_shorter_breakpoint_list(): void
+    {
+        $page = $this->pageWithTwoBreakpoints();
+        $this->actingAs(User::factory()->superadmin()->create());
+        $breakpoints = [['x' => 960, 'max-width' => 300, 'max-height' => 300]];
+
+        $this->submitDesign('update', $page, ['avatar' => ['breakpoints' => $breakpoints]])->assertOk();
+
+        $this->assertSame(
+            ['custom' => true, 'border-radius' => '25%', 'breakpoints' => $breakpoints],
+            $page->fresh()->theme_config['avatar'],
+        );
+    }
+
+    public function test_content_saves_that_change_media_replace_a_shorter_breakpoint_list(): void
+    {
+        $page = $this->pageWithTwoBreakpoints();
+        $this->actingAs(User::factory()->superadmin()->create());
+        $breakpoints = [['x' => 960, 'max-width' => 300, 'max-height' => 300]];
+
+        $this
+            ->withHeader('Idempotency-Key', (string) Str::ulid())
+            ->patchJson("/api/v1/pages/{$page->slug}/content", [
+                'revisions' => ['design' => $page->design_revision],
+                'design' => [
+                    'background_asset_key' => null,
+                    'theme_config' => ['avatar' => ['breakpoints' => $breakpoints]],
+                ],
+            ])
+            ->assertOk();
+
+        $this->assertSame(
+            ['custom' => true, 'border-radius' => '25%', 'breakpoints' => $breakpoints],
+            $page->fresh()->theme_config['avatar'],
+        );
+    }
+
     /** @return iterable<string, array{string, array<string, mixed>, string}> */
     public static function invalidDesignConfigs(): iterable
     {
@@ -531,6 +568,20 @@ class PageDesignConfigValidationTest extends TestCase
             'revision' => 7,
             'page' => ['theme_config' => $config],
         ]);
+    }
+
+    private function pageWithTwoBreakpoints(): Page
+    {
+        return Page::factory()
+            ->create(['theme_config' => ['avatar' => [
+                'custom' => true,
+                'border-radius' => '25%',
+                'breakpoints' => [
+                    ['x' => 640, 'max-width' => 100, 'max-height' => 100],
+                    ['x' => 320, 'max-width' => 50, 'max-height' => 50],
+                ],
+            ]]])
+            ->refresh();
     }
 
     private function configPath(string $consumer): string
