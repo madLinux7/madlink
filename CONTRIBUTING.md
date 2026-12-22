@@ -33,11 +33,7 @@ You need:
 
 PHP and Composer run inside the development container, so the host does not need them.
 
-Every PHP command below runs in the container as your own user, so files it writes stay yours. This alias keeps the commands short:
-
-```bash
-alias mlx='docker compose -f docker-compose.dev.yml exec --user "$(id -u):$(id -g)" app'
-```
+Once the container is running, run PHP commands through `./dex`, a small Bash script in the repository root. It executes them in the container as your own user, so files they write stay yours. Call it from the repository root. The script comes from [dex](https://github.com/madLinux7/dex) v0.2; you do not need to install anything.
 
 ### First run
 
@@ -63,8 +59,8 @@ Open <http://localhost:8080/dashboard> and create the first account. It becomes 
 ### Daily work
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d   # start the app on port 8080
-pnpm dev dashboard                               # dashboard dev server with hot reload
+./dex --up -d        # start the app on port 8080
+pnpm dev dashboard   # dashboard dev server with hot reload
 ```
 
 Vite asks for port 5173, which the container already publishes, so the dashboard dev server usually starts on 5174. Use the URL Vite prints. Port 8080 serves the last dashboard build; run `pnpm --dir dashboard run build` to update it.
@@ -78,7 +74,7 @@ mkdir -p storage/app/theme-archives
 jq -r '.entries[] | "\(.slug)-\(.theme_version) \(.repository_url)/archive/\(.commit).tar.gz"' \
   tests/Fixtures/official-themes.lock.json |
   while read -r name url; do curl -fsSL "$url" -o "storage/app/theme-archives/$name.tar.gz"; done
-mlx php docker/theme-checker/prepare-official-themes.php storage/app/theme-archives
+./dex php docker/theme-checker/prepare-official-themes.php storage/app/theme-archives
 ```
 
 The script checks every file against the lock and stops if a package differs.
@@ -89,8 +85,8 @@ The [checks workflow](.github/workflows/checks.yml) runs Pint on the PHP files y
 
 | You changed | Run |
 | --- | --- |
-| PHP | `mlx vendor/bin/pint --dirty`, then `mago lint <paths>` and `mago analyze <paths>` for the files you changed |
-| PHP behaviour | `mlx php artisan test --compact`; add or update a PHPUnit test for the change |
+| PHP | `./dex vendor/bin/pint --dirty`, then `mago lint <paths>` and `mago analyze <paths>` for the files you changed |
+| PHP behaviour | `./dex php artisan test --compact`; add or update a PHPUnit test for the change |
 | Dashboard | `pnpm --dir dashboard run lint` and `pnpm --dir dashboard run build` (the build includes type checking) |
 | Blade templates | `pnpm run format:blade:check <files>` |
 | Theme rendering or the theme runtime | `node --test tests/theme-runtime.test.mjs` |

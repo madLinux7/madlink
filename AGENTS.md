@@ -14,15 +14,15 @@ madlink is an open-source, privacy-first link-in-bio platform: a Laravel REST AP
 
 ## Commands
 
-The app runs in the `madlink-dev` container (`docker-compose.dev.yml`, FrankenPHP/Octane on port 8080). Run every PHP, Artisan, Composer and `vendor/bin/*` command through `dex`, the maintainer's helper that executes it in that container as the host user, including the bare examples in the Laravel Boost guidelines below. The host also has PHP, and host Artisan reaches the same development SQLite file from a different environment. pnpm and Vite run on the host. Use pnpm, not npm or yarn. Without `dex`, run `docker compose -f docker-compose.dev.yml exec --user "$(id -u):$(id -g)" app <command>` instead; `CONTRIBUTING.md` has the full setup.
+The app runs in the `madlink-dev` container (`docker-compose.dev.yml`, FrankenPHP/Octane on port 8080). Run every PHP, Artisan, Composer and `vendor/bin/*` command through `./dex`, the script in the repository root that executes it in that container as the host user, including the bare examples in the Laravel Boost guidelines below. The host also has PHP, and host Artisan reaches the same development SQLite file from a different environment. pnpm and Vite run on the host. Use pnpm, not npm or yarn. Call `./dex` from the repository root; it needs the running container. `CONTRIBUTING.md` has the full setup.
 
 ```bash
-dex --up -d && pnpm dev dashboard                   # starts full dev environment
+./dex --up -d && pnpm dev dashboard                 # starts full dev environment
 
-dex php artisan test --compact                      # all PHPUnit tests
-dex php artisan test --compact tests/Feature/PageSetupTest.php
-dex php artisan test --compact --filter=testName    # single test
-dex vendor/bin/pint --dirty --format agent          # format changed PHP files
+./dex php artisan test --compact                    # all PHPUnit tests
+./dex php artisan test --compact tests/Feature/PageSetupTest.php
+./dex php artisan test --compact --filter=testName  # single test
+./dex vendor/bin/pint --dirty --format agent        # format changed PHP files
 mago lint <paths>                                   # linter, configured in mago.toml
 mago analyze <paths>                                # static analyzer
 
@@ -39,7 +39,7 @@ node --test tests/theme-runtime.test.mjs            # theme runtime against a re
 - Vite requests port 5173. Because the dev container publishes that port, the dashboard dev server normally starts on 5174; use the URL Vite prints. It proxies the API, preview, theme and asset routes to port 8080.
 - Port 8080 serves the built dashboard from `dashboard/dist`. Rebuild the dashboard to see changes there.
 - Container start runs `migrate --force` and installs missing core themes (`docker/entrypoint.sh`).
-- `tests/bootstrap.php` aborts PHPUnit unless the pinned official theme packages exist in `tests/Fixtures/official-themes/` (gitignored) and match `tests/Fixtures/official-themes.lock.json`. Prepare them with `dex php docker/theme-checker/prepare-official-themes.php <commit-archive-directory>`.
+- `tests/bootstrap.php` aborts PHPUnit unless the pinned official theme packages exist in `tests/Fixtures/official-themes/` (gitignored) and match `tests/Fixtures/official-themes.lock.json`. Prepare them with `./dex php docker/theme-checker/prepare-official-themes.php <commit-archive-directory>`.
 - Tests run on in-memory SQLite. Use `Tests\Concerns\RefreshDatabase`, not the framework trait; it refuses any other database. `TestCase` blocks stray HTTP requests, fakes the `public` and `local` disks, and points `theming.path` at the fixtures. CSRF validation is skipped in tests; `$this->enforceCsrfProtection()` enables Sanctum's stateful CSRF check for a test that exercises it.
 
 ## Architecture Overview

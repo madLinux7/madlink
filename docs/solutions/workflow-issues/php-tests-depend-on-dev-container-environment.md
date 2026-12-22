@@ -42,7 +42,7 @@ The image declares `/app/themes` as a volume (`VOLUME` in `docker/Dockerfile`). 
 
 ## Guidance
 
-1. Run the tests with `exec` in the running dev container (`dex`, or the `docker compose … exec` command in `CONTRIBUTING.md`).
+1. Run the tests with `exec` in the running dev container (`./dex`, see `CONTRIBUTING.md`).
 
 2. Anywhere else, supply what that container supplies: a mount over `/app/themes` that holds the theme packages and is writable for the test user, and `APP_URL` as a container variable. `.github/workflows/checks.yml` does this and copies the pinned packages into `themes/`:
 

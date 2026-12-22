@@ -1,7 +1,7 @@
 {
     "mcpServers": {
         "laravel-boost": {
-            "command": "dex",
+            "command": "./dex",
             "args": [
                 "php",
                 "artisan",

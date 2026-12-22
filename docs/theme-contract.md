@@ -679,7 +679,7 @@ Theme repositories contain only manifest, Blade templates, optional assets/parti
 
 All checking tools and their tests live in the Core's `docker/theme-checker/`. The catalog contains data, README, license, PR template, ownership and a small workflow. Its workflow and image digest are read from the trusted PR base. Candidate documents and commit files are never executed as orchestration scripts. New version/commit entries undergo manifest, source, license, package, PHP/Blade, CSS/JS and isolated rendering checks. Maintainers record source and browser acceptance directly on the PR, tied to the exact source commit and checker artifact; conscious maintainer merge grants human acceptance. No automatic merge or catalog releases. Branch protection requires PRs, successful checks and protected review configuration, and forbids force pushes/deletion. Automated checks are not a general sandbox or a substitute for human approval.
 
-Before PHPUnit, prepare exact official commit archives using `dex php docker/theme-checker/prepare-official-themes.php <commit-archive-directory>`. The lockfile pins repository, commit and every Git blob. Tests prohibit network requests. Build the checker with `sh docker/theme-checker/build.sh <trusted-core-commit>`; its context is `git archive` of the tested Core commit, with pinned base images and package lockfiles. Run a commit archive using `sh docker/theme-checker/run.sh IMAGE ARCHIVE SLUG THEME_VERSION REPOSITORY SHA256 OUTPUT_DIRECTORY COMMIT`. Execution has no network, credentials or Docker socket, a read-only root and bounded resources.
+Before PHPUnit, prepare exact official commit archives using `./dex php docker/theme-checker/prepare-official-themes.php <commit-archive-directory>`. The lockfile pins repository, commit and every Git blob. Tests prohibit network requests. Build the checker with `sh docker/theme-checker/build.sh <trusted-core-commit>`; its context is `git archive` of the tested Core commit, with pinned base images and package lockfiles. Run a commit archive using `sh docker/theme-checker/run.sh IMAGE ARCHIVE SLUG THEME_VERSION REPOSITORY SHA256 OUTPUT_DIRECTORY COMMIT`. Execution has no network, credentials or Docker socket, a read-only root and bounded resources.
 
 Before each image or Git push, hand exact commands to the operator. Only after a confirmed image push may the actual registry digest replace the blocking placeholder in `checker-image.txt`. Step 15 stays open until real PR, protection, download and verification acceptance. Installing older versions through management belongs to step 16; applying updates belongs to step 17. Core publication still requires completed release checks and explicit authorization.
 
@@ -710,7 +710,7 @@ mkdir -p storage/framework/testing
 cc -shared -fPIC -nostdlib -fno-stack-protector \
   -o storage/framework/testing/theme-update-rename-faults.so \
   tests/Fixtures/theme-update-rename-faults.c
-dex php artisan test --compact tests/Feature/Theming/ThemeUpdateRecoveryTest.php
+./dex php artisan test --compact tests/Feature/Theming/ThemeUpdateRecoveryTest.php
 ```
 
 The shared library is a generated local test artifact. Without it, these optional Linux cases are explicitly skipped; a skipped run is not fault-acceptance evidence. The ordinary recovery tests still run.
