@@ -14,15 +14,6 @@ Severity ratings apply only to confirmed findings. "Validation pending" means: t
 - `PUT /employees/{employee}` accepts `is_active:true` from the owner (`app/Http/Requests/EmployeeUpdateRequest.php:25`), even when the superadmin has locked the employee.
 - Approach: also check the owner's status in `EnsureAuthenticationVersion`; for the second half, a separate state "locked by the superadmin".
 
-## B19 — Login limits do not count atomically on the file cache
-
-**Severity:** validation pending (S02). **Status:** deferred on 2026-12-01.
-
-- `.env.production.example` sets `CACHE_STORE=file`. `FileStore::increment` reads and writes without a lock (`vendor/laravel/framework/src/Illuminate/Cache/FileStore.php:187-194`).
-- Concurrent requests can therefore get more TOTP or password attempts per minute through than configured.
-- Open: measurement on the production image. How many attempts get through depends on the number of workers.
-- Approach: use a cache store with an atomic counter for the limits (for example `database`).
-
 ## B20 — Headless Chromium runs without a sandbox in the application container
 
 **Severity:** validation pending (S03). **Status:** deferred on 2026-12-01.
