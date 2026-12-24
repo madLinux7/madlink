@@ -41,8 +41,10 @@ final class LinkImportController extends Controller
             $data = $scraper->scrape($request->input('url'), $request->boolean('scrape_thumbnails'));
 
             return $this->success($data);
-        } catch (InvalidArgumentException|RuntimeException $e) {
-            return $this->error($e->getMessage(), 422);
+        } catch (InvalidArgumentException|RuntimeException $exception) {
+            report($exception);
+
+            return $this->error('The profile could not be imported.', 422);
         }
     }
 

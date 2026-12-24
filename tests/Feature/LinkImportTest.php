@@ -8,9 +8,11 @@ use App\Models\Page;
 use App\Models\PageAccess;
 use App\Models\User;
 use App\Services\Scraper\HeadlessFetcher;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Override;
+use RuntimeException;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
@@ -99,6 +101,32 @@ class LinkImportTest extends TestCase
             ]);
 
         Http::assertNothingSent();
+    }
+
+    public function test_scrape_failure_hides_the_internal_error_and_reports_it(): void
+    {
+        Exceptions::fake();
+        Http::fake(['https://linktr.ee/*' => Http::response('', 403)]);
+        $headlessFetcher = $this->mock(HeadlessFetcher::class);
+        $headlessFetcher->shouldReceive('isAvailable')->andReturn(true);
+        $headlessFetcher->shouldReceive('fetch')->andThrow(new RuntimeException('Internal browser output'));
+
+        config(['scraper.enabled' => true]);
+
+        $this->actingAs($this->user)
+            ->postJson("/api/v1/pages/{$this->page->slug}/links/scrape", [
+                'url' => 'https://linktr.ee/someprofile',
+            ])
+            ->assertUnprocessable()
+            ->assertExactJson([
+                'data' => null,
+                'message' => 'The profile could not be imported.',
+                'errors' => null,
+            ]);
+
+        Exceptions::assertReported(
+            fn (RuntimeException $exception): bool => $exception->getMessage() === 'Internal browser output',
+        );
     }
 
     public function test_it_validates_scrape_platform(): void
