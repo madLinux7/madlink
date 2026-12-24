@@ -83,6 +83,35 @@ class AuthControllerTest extends TestCase
         ]);
     }
 
+    public function test_a_disabled_owner_locks_out_employees_until_the_owner_is_enabled_again(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $employee = User::factory()->employee($owner)->create([
+            'email' => 'test@example.com',
+            'password' => 'correct-password',
+        ]);
+        $token = $employee->createToken('test')->plainTextToken;
+
+        $this->attemptLogin('test@example.com', 'correct-password')->assertOk();
+        $this->dashboard()->getJson('/api/v1/me')->assertOk();
+
+        $owner->update(['is_active' => false]);
+
+        $this->dashboard()->getJson('/api/v1/me')->assertUnauthorized();
+        $this->assertGuest('web');
+        Sleep::fake();
+        $this->assertFailedLoginResponse($this->attemptLogin('test@example.com', 'correct-password'));
+        Auth::forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
+        $this->withoutToken();
+        $this->assertTrue($employee->fresh()?->is_active);
+
+        $owner->update(['is_active' => true]);
+        Auth::forgetGuards();
+
+        $this->attemptLogin('test@example.com', 'correct-password')->assertOk();
+    }
+
     public function test_login_rejects_a_wrong_password_with_the_shared_failure_response(): void
     {
         User::factory()->create(['email' => 'test@example.com', 'password' => 'correct-password']);

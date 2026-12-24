@@ -20,7 +20,7 @@ class EnsureAuthenticationVersion
         }
 
         if (! $request->hasSession()) {
-            abort_unless($user->is_active, 401, 'Authentication state is no longer valid.');
+            abort_unless($user->hasActiveAccount(), 401, 'Authentication state is no longer valid.');
 
             return $next($request);
         }
@@ -28,7 +28,7 @@ class EnsureAuthenticationVersion
         $lastActivityAt = $request->session()->get('authentication.last_activity_at');
         $inactivityLimit = now()->subMinutes(config('session.lifetime'));
 
-        if (is_int($lastActivityAt) && $lastActivityAt < $inactivityLimit->getTimestamp()) {
+        if (\is_int($lastActivityAt) && $lastActivityAt < $inactivityLimit->getTimestamp()) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -38,7 +38,7 @@ class EnsureAuthenticationVersion
 
         $sessionVersion = $request->session()->get('authentication_version');
 
-        if (! $user->is_active || $sessionVersion !== null && $sessionVersion !== $user->authentication_version) {
+        if (! $user->hasActiveAccount() || $sessionVersion !== null && $sessionVersion !== $user->authentication_version) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

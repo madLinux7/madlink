@@ -10,11 +10,13 @@ use App\Services\GlobalSettingsService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Password;
+use Override;
+use SensitiveParameter;
 
 class PasswordRecoveryNotification extends TransactionalMailNotification
 {
     public function __construct(
-        #[\SensitiveParameter]
+        #[SensitiveParameter]
         public readonly string $token,
     ) {
         $this->afterCommit();
@@ -24,18 +26,18 @@ class PasswordRecoveryNotification extends TransactionalMailNotification
     {
         $user = User::query()->find($notifiable->id);
 
-        return (
+        return
             $user !== null
-            && $user->is_active
+            && $user->hasActiveAccount()
             && Password::tokenExists($user, $this->token)
-            && app(GlobalSettingsService::class)->canDeliver(GlobalSetting::ForgotPassword)
-        );
+            && app(GlobalSettingsService::class)->canDeliver(GlobalSetting::ForgotPassword);
     }
 
-    #[\Override]
+    #[Override]
     protected function mailContent(object $notifiable): MailMessage
     {
-        $reset = new class($this->token) extends ResetPassword {
+        $reset = new class($this->token) extends ResetPassword
+        {
             public function url(object $user): string
             {
                 return $this->resetUrl($user);

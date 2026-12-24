@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Support\Timebox;
 use Illuminate\Validation\ValidationException;
+use SensitiveParameter;
 use Throwable;
 
 class PasswordRecoveryService
@@ -32,8 +33,8 @@ class PasswordRecoveryService
                     return;
                 }
                 try {
-                    $user = User::query()->where('email', $email)->where('is_active', true)->first();
-                    if ($user !== null) {
+                    $user = User::query()->where('email', $email)->first();
+                    if ($user?->hasActiveAccount()) {
                         $this->lock->run($user->id, fn () => Password::sendResetLink([
                             'email' => $email,
                             'is_active' => true,
@@ -51,8 +52,8 @@ class PasswordRecoveryService
     public function reset(array $credentials, Request $request): void
     {
         $this->requireFeature();
-        $user = User::query()->where('email', $credentials['email'])->where('is_active', true)->first();
-        if ($user === null) {
+        $user = User::query()->where('email', $credentials['email'])->first();
+        if ($user === null || ! $user->hasActiveAccount()) {
             $this->invalid();
         }
         $id = (string) Str::ulid();
@@ -60,7 +61,7 @@ class PasswordRecoveryService
             $this->requireFeature();
             $status = Password::reset([...$credentials, 'is_active' => true], function (
                 User $user,
-                #[\SensitiveParameter]
+                #[SensitiveParameter]
                 string $password,
             ): void {
                 $user->forceFill([

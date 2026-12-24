@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Override;
 use PragmaRX\Google2FA\Google2FA;
+use SensitiveParameter;
 use Tests\Concerns\EnablesMailFeatures;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
@@ -20,7 +22,7 @@ class PasswordRecoveryTest extends TestCase
 {
     use EnablesMailFeatures, RefreshDatabase;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,7 +34,7 @@ class PasswordRecoveryTest extends TestCase
             ->withHeader('X-CSRF-TOKEN', 'reset-test');
     }
 
-    private function payload(User $user, #[\SensitiveParameter] string $token): array
+    private function payload(User $user, #[SensitiveParameter] string $token): array
     {
         return [
             'email' => $user->email,
@@ -48,7 +50,8 @@ class PasswordRecoveryTest extends TestCase
             'two_factor_secret' => Crypt::encryptString('secret'),
             'two_factor_confirmed_at' => now(),
         ]);
-        $inactive = User::factory()->create(['is_active' => false]);
+        $inactive = User::factory()->owner()->create(['is_active' => false]);
+        $lockedOut = User::factory()->employee($inactive)->create();
         $known = $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk()->json();
         $this->assertSame(
             $known,
@@ -60,10 +63,15 @@ class PasswordRecoveryTest extends TestCase
         );
         $this->assertSame(
             $known,
+            $this->postJson('/api/v1/auth/forgot-password', ['email' => $lockedOut->email])->assertOk()->json(),
+        );
+        $this->assertSame(
+            $known,
             $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk()->json(),
         );
         Notification::assertSentToTimes($user, PasswordRecoveryNotification::class, 1);
         Notification::assertNotSentTo($inactive, PasswordRecoveryNotification::class);
+        Notification::assertNotSentTo($lockedOut, PasswordRecoveryNotification::class);
         $this->assertNotNull($user->fresh()?->two_factor_secret);
     }
 
@@ -125,7 +133,7 @@ class PasswordRecoveryTest extends TestCase
 
     public function test_expired_replaced_inactive_and_disabled_tokens_cannot_reset(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->owner()->create();
         $old = Password::createToken($user);
         $new = Password::createToken($user);
         $this->postJson('/api/v1/auth/reset-password', $this->payload($user, $old))->assertUnprocessable();
@@ -139,6 +147,9 @@ class PasswordRecoveryTest extends TestCase
         $this->withHeader('X-CSRF-TOKEN', session()->token());
         $this->postJson('/api/v1/auth/reset-password', $this->payload($user, $token))->assertUnprocessable();
         $this->assertTrue(Hash::check('password', $user->fresh()?->password));
+        $employee = User::factory()->employee($user)->create();
+        $token = Password::createToken($employee);
+        $this->postJson('/api/v1/auth/reset-password', $this->payload($employee, $token))->assertUnprocessable();
     }
 
     public function test_enrollment_expiry_and_old_version_rejected(): void

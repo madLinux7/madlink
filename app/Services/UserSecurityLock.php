@@ -20,7 +20,7 @@ class UserSecurityLock
                 ->update(['id' => DB::raw('id')]);
             $user = User::query()->findOrFail($id);
             abort_unless(
-                (! $requireActive || $user->is_active)
+                (! $requireActive || $user->hasActiveAccount())
                 && ($expectedVersion === null || $user->authentication_version === $expectedVersion),
                 401,
                 'Authentication state is no longer valid.',

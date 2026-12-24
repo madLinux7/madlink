@@ -42,6 +42,12 @@ A page access grant gives one employee of an account a separate access level (no
 
 A grant also says whether the employee may change the page's address. Account owners and superadmins need no grant. Read allows viewing an area; write also allows changing it. Media write lets an employee upload and delete media library files and place them in the page's media slots; viewing the library needs only media read.
 
+### Disabled account
+
+A disabled account owner cannot sign in, and neither can the employees of that account.
+
+The employees' own status stays unchanged, so enabling the owner again restores the previous state. Published pages stay public.
+
 ### Media slot
 
 A media slot is one position on a page where a media library file is displayed: the profile image, the background, the share image, or the thumbnail of one link.

@@ -68,7 +68,7 @@ final class AuthController extends Controller
             return $this->failedLogin();
         }
 
-        if (! $user->is_active) {
+        if (! $user->hasActiveAccount()) {
             $this->audit->record('login.failed', null, $user, ['reason' => 'inactive']);
 
             return $this->failedLogin();
@@ -123,7 +123,7 @@ final class AuthController extends Controller
 
         if (
             $user === null
-            || ! $user->is_active
+            || ! $user->hasActiveAccount()
             || $user->two_factor_confirmed_at === null
             || $request->session()->get('login.version') !== $user->authentication_version
         ) {

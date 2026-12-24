@@ -62,7 +62,7 @@ final class PasskeyController extends Controller
         ): JsonResponse {
             $passkey = $verify($request->credential(), $request->verificationOptions(), $user);
 
-            if (! $user->is_active) {
+            if (! $user->hasActiveAccount()) {
                 return $this->error('Unable to sign in with this account.', 422);
             }
 

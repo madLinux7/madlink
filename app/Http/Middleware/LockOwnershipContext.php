@@ -50,7 +50,7 @@ class LockOwnershipContext
 
         return $this->withLocks($ids, function () use ($request, $next, $actor, $bindings): Response {
             $fresh = User::query()->findOrFail($actor->id);
-            abort_unless($fresh->is_active && $fresh->authentication_version === $actor->authentication_version, 401);
+            abort_unless($fresh->hasActiveAccount() && $fresh->authentication_version === $actor->authentication_version, 401);
             abort_unless(
                 $fresh->accountOwnerId() === $actor->accountOwnerId(),
                 409,

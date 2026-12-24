@@ -158,6 +158,16 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         return \in_array($this->role, [AccountRole::Superadmin, AccountRole::Owner], true);
     }
 
+    /**
+     * Whether the account may sign in and act. A disabled owner locks out the
+     * employees too, while their own status stays unchanged for a later unlock.
+     */
+    public function hasActiveAccount(): bool
+    {
+        return $this->is_active
+            && ($this->isAccountOwner() || $this->accountOwner()->where('is_active', true)->exists());
+    }
+
     public function canInstallThemes(): bool
     {
         return $this->isSuperadmin() || $this->isAccountOwner() && ($this->globalPermissions?->theme_install ?? false);

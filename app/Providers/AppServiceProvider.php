@@ -84,7 +84,7 @@ class AppServiceProvider extends ServiceProvider
 
         Passkeys::usePasskeyModel(Passkey::class);
         Passkeys::authorizeLoginUsing(
-            static fn ($request, User $user): bool => $user->is_active,
+            static fn ($request, User $user): bool => $user->hasActiveAccount(),
         );
     }
 }
