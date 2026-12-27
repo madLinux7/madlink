@@ -34,6 +34,9 @@ frankenphp-worker.php
 .pnpm-store
 .pnpm-store/*
 
+# individual preferences for ce skills
+.compound-engineering/config.yaml
+
 # agents
 .claude/*
 .claude
