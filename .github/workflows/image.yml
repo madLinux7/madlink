@@ -20,7 +20,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
   image:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
