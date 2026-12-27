@@ -14,19 +14,27 @@ Inconspicuous but critical exploits are fixed and features nobody should miss in
 
 - ⭐ Imprint and privacy policy for the whole instance, at `/imprint` and `/data-privacy`. The sign-in pages and the About page link to them. A new permission controls who may assign and edit them.
 - ⭐ SVG uploads. Every SVG is sanitized on the server and can be up to 1 MiB. Link thumbnails and backgrounds stay SVG; profile and share images are converted to WebP.
+  - Roadmap: [Support SVG uploads](https://roadmap.madl.ink/posts/22)
 - ⭐ Upload by drag and drop: drop a file on the profile image, share image, background or thumbnail of the open link, or in the media dialog.
+  - Roadmap: [Drag-and-drop media upload](https://roadmap.madl.ink/posts/23)
 - A click on the profile image in the live preview opens its settings.
+  - Roadmap: [Click the avatar in the live preview to open its settings](https://roadmap.madl.ink/posts/21)
 - A notice in the legal settings that states who is responsible for legal texts and link destinations.
+  - Roadmap: [Tell page owners they are responsible for their links](https://roadmap.madl.ink/posts/30)
 
 ### Changed
 
 - Custom CSS of a link is limited to 2,000 characters, down from 10,000
 - `MADLINK_DOMAIN` is no longer needed. The bundled Caddy now takes the domain from `APP_URL`.
+  - Roadmap: [Derive MADLINK_DOMAIN from APP_URL](https://roadmap.madl.ink/posts/1)
 - Public pages load with less work on the server. Custom CSS is sanitized when it is saved instead of on every view, and simultaneous visits no longer wait for each other to read the theme.
 - The two-factor code is entered in six boxes, and a pasted code fills all of them. The sign-in page has a separate field for recovery codes.
+  - Roadmap: [Segmented code input for two-factor login](https://roadmap.madl.ink/posts/20)
 - Sign-in errors appear in the language of the dashboard. Before, several were always in English.
 - Custom CSS that the server rejects is marked at its field, and the live preview keeps the last working version.
+  - Roadmap: [Show custom CSS errors at the field instead of blocking the preview](https://roadmap.madl.ink/posts/13)
 - "Top referrers" no longer lists the instance's own addresses.
+  - Roadmap: [Exclude the instance's own hosts from top referrers](https://roadmap.madl.ink/posts/29)
 - The consent dialog for campaign parameters says that the page sets no cookies and that the choice is stored in the browser.
 - Without strict EU mode, the generated privacy policy names Art. 6(1)(f) GDPR as the legal basis for campaign statistics.
 - New logo and favicon.
