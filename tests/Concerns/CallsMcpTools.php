@@ -12,7 +12,9 @@ trait CallsMcpTools
     /** @param array<string, mixed> $params */
     protected function mcp(#[SensitiveParameter] string $token, string $method, array $params = [], string $origin = ''): TestResponse
     {
+        // Octane drops both after every request.
         $this->app['auth']->forgetGuards();
+        $this->app->forgetScopedInstances();
 
         return $this->withToken($token)->postJson($origin.'/api/mcp', [
             'jsonrpc' => '2.0',
