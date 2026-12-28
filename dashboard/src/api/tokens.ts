@@ -69,8 +69,9 @@ export async function createToken(
   return response.data.data
 }
 
-export async function updateToken(id: number, payload: TokenPayload): Promise<void> {
-  await client.put(`/api-tokens/${id}`, body(payload))
+export async function updateToken(id: number, payload: TokenPayload): Promise<ApiToken> {
+  const response = await client.put<ApiEnvelope<ApiToken>>(`/api-tokens/${id}`, body(payload))
+  return response.data.data
 }
 
 export async function revokeToken(id: number): Promise<void> {

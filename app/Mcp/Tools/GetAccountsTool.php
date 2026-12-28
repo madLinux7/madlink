@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Override;
 
 #[Name('get_accounts')]
-#[Description('Lists all accounts and users of the instance and the invitations of account owners. With id it returns one account with permissions, page access, version, limits and what blocks its deletion.')]
+#[Description('Lists all accounts and users of the instance and all invitations. With id it returns one account with permissions, page access, version, limits and what blocks its deletion.')]
 #[IsReadOnly]
 #[IsOpenWorld(false)]
 final class GetAccountsTool extends MadlinkTool
@@ -59,10 +59,7 @@ final class GetAccountsTool extends MadlinkTool
                 \array_slice($accounts, (($input['page_number'] ?? 1) - 1) * self::PER_PAGE, self::PER_PAGE),
             ),
             'pagination' => ['total' => \count($accounts), 'per_page' => self::PER_PAGE],
-            'owner_invitations' => array_values(array_filter(
-                $this->rest('GET', 'invitations'),
-                static fn (array $invitation): bool => $invitation['role'] === AccountRole::Owner->value,
-            )),
+            'invitations' => $this->rest('GET', 'invitations'),
         ];
     }
 

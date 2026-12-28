@@ -7,7 +7,6 @@ namespace App\Mcp\Tools;
 use App\Enums\LegalType;
 use App\Mcp\ToolRight;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
@@ -21,13 +20,13 @@ use Override;
 final class SaveLegalTextTool extends MadlinkTool
 {
     private const array IMPRINT_TEXTS = [
-        'company' => 255, 'contact_persons' => 2000, 'address' => 500, 'email' => 255, 'phone' => 50, 'vat_id' => 50,
-        'legal_form' => 2000, 'representative' => 2000,
-        'register_type' => 2000, 'register_court' => 2000, 'register_number' => 2000,
-        'supervisory_authority' => 2000, 'professional_chamber' => 2000, 'professional_title' => 2000,
-        'professional_country' => 2000, 'professional_rules' => 2000, 'professional_rules_url' => 2000,
-        'additional_info' => 5000,
-        'dispute_resolution_name' => 255, 'dispute_resolution_address' => 500, 'dispute_resolution_url' => 500,
+        'company', 'contact_persons', 'address', 'email', 'phone', 'vat_id',
+        'legal_form', 'representative',
+        'register_type', 'register_court', 'register_number',
+        'supervisory_authority', 'professional_chamber', 'professional_title',
+        'professional_country', 'professional_rules', 'professional_rules_url',
+        'additional_info',
+        'dispute_resolution_name', 'dispute_resolution_address', 'dispute_resolution_url',
     ];
 
     #[Override]
@@ -36,19 +35,19 @@ final class SaveLegalTextTool extends MadlinkTool
         return [
             'id' => $schema->string()->description('Changes this text. Values you leave out stay'),
             'type' => $schema->string()->enum(LegalType::class)->description('Required for a new text and fixed afterwards'),
-            'name' => $schema->string()->max(255)->description('Internal name. Required for a new text'),
-            'external_url' => $schema->string()->max(2048)->nullable(),
-            'content_markdown' => $schema->string()->max(50000)->nullable(),
+            'name' => $schema->string()->description('Internal name. Required for a new text'),
+            'external_url' => $schema->string()->nullable(),
+            'content_markdown' => $schema->string()->nullable(),
             'privacy_config' => $schema->object([
-                'company' => $schema->string()->max(255)->nullable(),
-                'address' => $schema->string()->max(500)->nullable(),
-                'email' => $schema->string()->max(255)->nullable(),
+                'company' => $schema->string()->nullable(),
+                'address' => $schema->string()->nullable(),
+                'email' => $schema->string()->nullable(),
                 'dsb_status' => $schema->string()->enum(['appointed', 'not_appointed'])->description('Data protection officer'),
-                'dsb_contact' => $schema->string()->max(2000)->nullable(),
-                'additional_processing' => $schema->string()->max(10000)->nullable(),
+                'dsb_contact' => $schema->string()->nullable(),
+                'additional_processing' => $schema->string()->nullable(),
             ])->withoutAdditionalProperties()->nullable(),
             'operator_type' => $schema->string()->enum(['natural_person', 'legal_entity']),
-            ...array_map(static fn (int $length): Type => $schema->string()->max($length)->nullable(), self::IMPRINT_TEXTS),
+            ...array_fill_keys(self::IMPRINT_TEXTS, $schema->string()->nullable()),
             ...array_fill_keys(['register_required', 'supervision_required', 'regulated_profession'], $schema->boolean()->nullable()),
             'dispute_resolution_participating' => $schema->boolean()->description('true needs the other three dispute_resolution values'),
         ];
@@ -88,7 +87,11 @@ final class SaveLegalTextTool extends MadlinkTool
         $content = isset($changes['external_url'])
             ? ['privacy_config' => null, 'content_markdown' => null]
             : array_intersect_key($text, ['privacy_config' => 0, 'content_markdown' => 0]);
-        $switchesToContent = isset($changes['privacy_config']) || isset($changes['content_markdown']);
+        // An imprint with a web address would keep pointing there and hide the new details.
+        $switchesToContent = array_filter(
+            array_diff_key($changes, ['type' => 0, 'name' => 0]),
+            static fn (mixed $value): bool => $value !== null,
+        ) !== [];
         if (isset($changes['privacy_config'])) {
             $changes['privacy_config'] = [...($text['privacy_config'] ?? []), ...$changes['privacy_config']];
         }

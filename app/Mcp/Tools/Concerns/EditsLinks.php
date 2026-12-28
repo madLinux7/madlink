@@ -16,8 +16,8 @@ trait EditsLinks
     private function linkFields(JsonSchema $schema): array
     {
         return [
-            'title' => $schema->string()->max(255),
-            'url' => $schema->string()->max(2048),
+            'title' => $schema->string(),
+            'url' => $schema->string(),
             'is_visible' => $schema->boolean(),
             'is_top' => $schema->boolean()->description('Highlights the link'),
             'hide_title' => $schema->boolean(),
@@ -27,7 +27,7 @@ trait EditsLinks
             'thumbnail_type' => $schema->string()->enum(Link::THUMBNAIL_TYPES),
             'schedule_start' => $schema->string()->format('date-time')->nullable()->description('Shown from this time on'),
             'schedule_end' => $schema->string()->format('date-time')->nullable(),
-            'custom_css' => $schema->string()->max(2000)->nullable()->description('CSS declarations for this link'),
+            'custom_css' => $schema->string()->nullable()->description('CSS declarations for this link'),
         ];
     }
 

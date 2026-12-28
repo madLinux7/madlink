@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Override;
 
 #[Name('update_employee')]
-#[Description('Enables or disables an employee and changes the access to the pages you send. The access to all other pages stays. An employee without any access is disabled.')]
+#[Description('Enables or disables an employee and changes the access to the pages you send. The access to all other pages stays. An employee without any access is disabled. Rights the person holds beyond this token stay as they are, so compare the result with what you asked for.')]
 #[IsDestructive(false)]
 #[IsOpenWorld(false)]
 final class UpdateEmployeeTool extends MadlinkTool

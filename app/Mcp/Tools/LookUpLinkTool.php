@@ -23,7 +23,7 @@ final class LookUpLinkTool extends MadlinkTool
     {
         return [
             'page' => $this->pageSchema($schema),
-            'url' => $schema->string()->max(2048)->required(),
+            'url' => $schema->string()->required(),
         ];
     }
 

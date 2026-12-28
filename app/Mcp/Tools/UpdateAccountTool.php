@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Override;
 
 #[Name('update_account')]
-#[Description('Changes name, state, permissions, page access and limits of an account. Only the values you send change. Email address and password cannot be changed here.')]
+#[Description('Changes name, state, permissions, page access and limits of an account. Only the values you send change. Email address and password cannot be changed here. Rights the person holds beyond this token stay as they are, so compare the result with what you asked for.')]
 #[IsDestructive(false)]
 #[IsOpenWorld(false)]
 final class UpdateAccountTool extends MadlinkTool
@@ -31,7 +31,7 @@ final class UpdateAccountTool extends MadlinkTool
         return [
             'id' => $schema->string()->required(),
             'account_version' => $schema->integer()->description('From get_accounts with id')->required(),
-            'name' => $schema->string()->max(255),
+            'name' => $schema->string(),
             'is_active' => $schema->boolean(),
             'permissions' => $schema->object([
                 'legal_texts' => $schema->object(array_fill_keys(['create', 'edit', 'delete'], $schema->boolean()))
@@ -65,7 +65,7 @@ final class UpdateAccountTool extends MadlinkTool
         }
 
         $basics = array_intersect_key($input, ['name' => 0, 'is_active' => 0]);
-        // Permissions come first: only that save compares the version, and enabling can depend on a right granted here.
+        // Permissions come first, because enabling can depend on a right granted here.
         $steps = array_filter([
             'permissions' => isset($input['permissions']) || isset($input['page_access']) ? ['permissions', $this->rights($account, $input)] : null,
             'name and state' => $basics === [] ? null : ['', $basics],
@@ -76,6 +76,9 @@ final class UpdateAccountTool extends MadlinkTool
         }
         $saved = [];
         foreach ($steps as $name => [$step, $data]) {
+            if ($step === '') {
+                $data['account_version'] = $saved['permissions']['account_version'] ?? $input['account_version'];
+            }
             try {
                 $result = $this->rest('PUT', rtrim($path.'/'.$step, '/'), $data);
             } catch (ToolRefusal $refusal) {

@@ -29,7 +29,7 @@ final class SetPageImageTool extends MadlinkTool
             'slot' => $schema->string()->enum(PageImageSlot::class)->description('og-image is the share image')->required(),
             'link_id' => $schema->string()->description('Only for link-thumbnail, and required there'),
             'media_id' => $schema->string()->description('File from list_media'),
-            'url' => $schema->string()->max(2048)->description('Web address of the image'),
+            'url' => $schema->string()->description('Web address of the image'),
             'remove' => $schema->boolean()->description('true empties the place'),
         ];
     }

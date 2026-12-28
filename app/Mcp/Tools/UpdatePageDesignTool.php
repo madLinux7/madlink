@@ -32,7 +32,7 @@ final class UpdatePageDesignTool extends MadlinkTool
             'reset_to_theme_defaults' => $schema->boolean()
                 ->description('First sets everything to the standard look of the theme, then applies the other values'),
             'theme_config' => $this->configSchema($schema),
-            'custom_css' => $schema->string()->max(10000)->nullable()->description('Stylesheet for the page'),
+            'custom_css' => $schema->string()->nullable()->description('Stylesheet for the page'),
         ];
     }
 
@@ -54,7 +54,7 @@ final class UpdatePageDesignTool extends MadlinkTool
     {
         $font = fn (): Type => $schema->object([
             'family' => $schema->string()->enum(FontService::keys()),
-            'weight' => $schema->integer()->min(100)->max(900)->multipleOf(100),
+            'weight' => $schema->integer(),
         ])->withoutAdditionalProperties();
         $color = fn (string $switch): Type => $schema->string()->nullable()->description("CSS color, needs {$switch}");
         $switch = fn (): Type => $schema->boolean();
@@ -77,9 +77,9 @@ final class UpdatePageDesignTool extends MadlinkTool
                 'form' => $schema->string()->enum(DesignConfigRules::LINK_BUTTON_FORMS),
                 'type' => $schema->string()->enum(DesignConfigRules::LINK_BUTTON_TYPES),
                 'gap_x_custom' => $switch(),
-                'gap_x' => $schema->integer()->min(0)->max(228)->description('Needs gap_x_custom'),
+                'gap_x' => $schema->integer()->description('Needs gap_x_custom'),
                 'gap_y_custom' => $switch(),
-                'gap_y' => $schema->integer()->min(8)->max(72)->description('Needs gap_y_custom'),
+                'gap_y' => $schema->integer()->description('Needs gap_y_custom'),
                 'shadow_custom' => $switch(),
                 'shadow_type' => $schema->string()->enum(DesignConfigRules::SHADOW_TYPES)->description('Needs shadow_custom'),
                 'shadow_color_custom' => $switch(),

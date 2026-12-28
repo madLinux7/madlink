@@ -22,8 +22,8 @@ final class ListThemesTool extends MadlinkTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'search' => $schema->string()->max(160),
-            'tag' => $schema->string()->max(96),
+            'search' => $schema->string(),
+            'tag' => $schema->string(),
             'origin' => $schema->string()->enum(['official', 'community']),
             'installed' => $schema->boolean(),
         ];

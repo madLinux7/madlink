@@ -13,10 +13,12 @@ use App\Models\Page;
 use App\Models\User;
 use App\Services\MediaLimitsService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\Concerns\IssuesApiTokens;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
@@ -172,6 +174,7 @@ class PageImageTest extends TestCase
 
     public function test_svg_and_private_addresses_from_the_web_are_refused(): void
     {
+        Exceptions::fake();
         Http::fake(['https://8.8.8.8/logo.svg' => Http::response((string) file_get_contents(base_path('tests/Fixtures/svg/figma.svg')))]);
 
         $this
@@ -182,6 +185,7 @@ class PageImageTest extends TestCase
             ->place(PageImageSlot::Background, ['url' => 'http://127.0.0.1/image.png'])
             ->assertUnprocessable()
             ->assertJsonValidationErrorFor('url');
+        Exceptions::assertReported(RuntimeException::class);
 
         $this->assertSame([], Storage::disk('local')->allFiles());
         $this->assertDatabaseEmpty('temporary_assets');
@@ -220,6 +224,8 @@ class PageImageTest extends TestCase
             $this->place($slot, ['media_id' => $library->id])->assertForbidden();
         }
         $this->assertSame($library->path, $other->fresh()?->thumbnail_path);
+        $this->deleteJson("/api/v1/pages/{$this->page->slug}/images/background", ['revisions' => $this->page->fresh()?->revisions()])->assertOk();
+        $this->assertNull($this->pathIn(PageImageSlot::Background));
         $this->getJson("/api/v1/pages/{$this->page->slug}/media")->assertForbidden();
 
         $this

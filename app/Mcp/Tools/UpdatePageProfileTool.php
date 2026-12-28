@@ -25,14 +25,14 @@ final class UpdatePageProfileTool extends MadlinkTool
         return [
             'page' => $this->pageSchema($schema),
             'revisions' => $this->revisionsSchema($schema),
-            'title' => $schema->string()->max(255),
-            'bio' => $schema->string()->max(2000)->nullable(),
+            'title' => $schema->string(),
+            'bio' => $schema->string()->nullable(),
             'social_links' => $schema->array()->description('Replaces the whole ordered list')->items($schema->object([
                 'platform' => $schema->string()->enum(SocialLinkUrl::PLATFORMS)->required(),
                 'url' => $schema->string()->required(),
             ])->withoutAdditionalProperties()),
-            'seo_title' => $schema->string()->max(255)->nullable(),
-            'seo_description' => $schema->string()->max(500)->nullable(),
+            'seo_title' => $schema->string()->nullable(),
+            'seo_description' => $schema->string()->nullable(),
         ];
     }
 

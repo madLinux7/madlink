@@ -15,24 +15,26 @@ const otherCount = computed(() => props.legal?.other_assigned_pages_count ?? 0)
 </script>
 
 <template>
-  <div
-    v-if="pages.length || otherCount"
-    class="legal-assigned-pages"
-  >
-    <p>{{ title }}</p>
-    <ol
-      v-if="pages.length"
-      class="numbered-list"
+  <Transition name="collapse">
+    <div
+      v-if="pages.length || otherCount"
+      class="legal-assigned-pages"
     >
-      <li
-        v-for="page in pages"
-        :key="page.id"
+      <p>{{ title }}</p>
+      <ol
+        v-if="pages.length"
+        class="numbered-list"
       >
-        /{{ page.slug }}
-      </li>
-    </ol>
-    <p v-if="otherCount">{{ t('legal.other_assigned_pages', { count: otherCount }) }}</p>
-  </div>
+        <li
+          v-for="page in pages"
+          :key="page.id"
+        >
+          /{{ page.slug }}
+        </li>
+      </ol>
+      <p v-if="otherCount">{{ t('legal.other_assigned_pages', { count: otherCount }) }}</p>
+    </div>
+  </Transition>
 </template>
 
 <style scoped>

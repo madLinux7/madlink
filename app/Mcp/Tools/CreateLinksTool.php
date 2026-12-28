@@ -29,8 +29,8 @@ final class CreateLinksTool extends MadlinkTool
             'revisions' => $this->revisionsSchema($schema),
             'links' => $schema->array()->min(1)->required()->items($schema->object([
                 ...$this->linkFields($schema),
-                'title' => $schema->string()->max(255)->required(),
-                'url' => $schema->string()->max(2048)->required(),
+                'title' => $schema->string()->required(),
+                'url' => $schema->string()->required(),
             ])->withoutAdditionalProperties()),
         ];
     }

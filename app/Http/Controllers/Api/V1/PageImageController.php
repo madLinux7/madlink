@@ -42,6 +42,8 @@ final class PageImageController extends Controller
         } catch (RuntimeException $exception) {
             // Only the download of a web address fails for reasons the client can act on.
             throw_unless(\is_string($image), $exception);
+            // The same exception type also stands for a full disk, which only the log can show.
+            report($exception);
 
             return $this->error($exception->getMessage(), 422, ['url' => [$exception->getMessage()]]);
         }

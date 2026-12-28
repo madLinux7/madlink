@@ -5,7 +5,12 @@ import { SquarePen } from '@lucide/vue'
 import type { ApiToken } from '@/api/tokens'
 import { formatLocalDateTime } from '@/utils/formatDateTime'
 
-defineProps<{ tokens: ApiToken[]; editingId: number | null; busy: boolean }>()
+defineProps<{
+  tokens: ApiToken[]
+  editingId: number | null
+  revokingId: number | null
+  busy: boolean
+}>()
 const emit = defineEmits<{ edit: [token: ApiToken]; revoke: [token: ApiToken] }>()
 const { t } = useI18n()
 
@@ -90,6 +95,8 @@ function source(mirrored: boolean): string {
           :title="t('api_tokens.revoke')"
           :aria-label="t('api_tokens.revoke_named', { name: token.name })"
           aria-haspopup="dialog"
+          :aria-expanded="revokingId === token.id"
+          :aria-controls="revokingId === token.id ? 'api-token-revoke-dialog' : undefined"
           @click="emit('revoke', token)"
         >
           <PhTrash

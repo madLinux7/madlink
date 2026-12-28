@@ -75,6 +75,37 @@ final class LegalToolsTest extends TestCase
         $this->assertNull(Legal::query()->findOrFail($terms)->external_url);
     }
 
+    public function test_imprint_details_replace_a_web_address(): void
+    {
+        $imprint = Legal::create(['type' => 'imprint', 'name' => 'Imprint', 'external_url' => 'https://example.com/imprint']);
+
+        $this->toolResult($this->token, 'save_legal_text', ['id' => $imprint->id, 'name' => 'Renamed']);
+        $this->assertSame('https://example.com/imprint', $imprint->fresh()?->external_url);
+        $this->toolResult($this->token, 'save_legal_text', ['id' => $imprint->id, 'company' => 'Example Ltd']);
+        $this->assertSame([null, 'Example Ltd'], [$imprint->fresh()?->external_url, $imprint->fresh()?->company]);
+    }
+
+    public function test_empty_list_takes_all_texts_off_a_page(): void
+    {
+        $this->page->legals()->attach(Legal::create(['type' => 'imprint', 'name' => 'Imprint']));
+
+        $call = ['page' => $this->page->slug, 'revisions' => ['legal' => 0]];
+        $this->assertStringContainsString('legal text ids', $this->toolRefusal($this->token, 'assign_page_legal_texts', $call));
+        $this->assertSame(1, $this->page->legals()->count());
+        $this->toolResult($this->token, 'assign_page_legal_texts', [...$call, 'legal_text_ids' => []]);
+        $this->assertSame(0, $this->page->legals()->count());
+    }
+
+    public function test_text_on_a_page_outside_the_token_is_not_deleted(): void
+    {
+        $legal = Legal::create(['type' => 'imprint', 'name' => 'Imprint']);
+        $this->page->legals()->attach($legal);
+        $token = $this->plainToken($this->tokenFor($this->superadmin, TokenAbility::LegalDelete, TokenAbility::ManageInstance)->adjustedGlobally()->withoutPages());
+
+        $this->assertStringContainsString('1 pages this token does not reach', $this->toolRefusal($token, 'delete_legal_text', ['id' => $legal->id]));
+        $this->assertModelExists($legal);
+    }
+
     public function test_assigned_text_needs_manage_instance_and_exactly_its_pages(): void
     {
         $legal = Legal::create(['type' => 'imprint', 'name' => 'Imprint']);
@@ -111,7 +142,13 @@ final class LegalToolsTest extends TestCase
         $stored = $this->toolResult($this->token, 'get_legal_infrastructure');
         $this->assertSame(2, $stored['revision']);
         $this->assertSame('Host Ltd', $stored['categories']['hosting']['services'][0]['provider']);
-        $this->assertSame(6, LegalInfrastructure::query()->get()->filter(static fn (LegalInfrastructure $category): bool => $category->config === ['status' => 'not_used', 'services' => []])->count());
+
+        $this->toolResult($this->token, 'update_legal_infrastructure', ['revision' => 2, 'categories' => ['hosting' => ['status' => 'not_used']]]);
+        $hosting = $this->toolResult($this->token, 'get_legal_infrastructure')['categories']['hosting'];
+        $this->assertSame(['not_used', 'Host Ltd'], [$hosting['status'], $hosting['services'][0]['provider']]);
+        $this->toolResult($this->token, 'update_legal_infrastructure', ['revision' => 3, 'categories' => ['hosting' => ['status' => 'not_used', 'services' => []]]]);
+        $this->assertSame([], $this->toolResult($this->token, 'get_legal_infrastructure')['categories']['hosting']['services']);
+        $this->assertSame(7, LegalInfrastructure::query()->get()->filter(static fn (LegalInfrastructure $category): bool => $category->config === ['status' => 'not_used', 'services' => []])->count());
     }
 
     public function test_tools_without_their_right_are_missing(): void

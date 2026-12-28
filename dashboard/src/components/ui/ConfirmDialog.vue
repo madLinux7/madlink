@@ -11,6 +11,7 @@ import DialogCloseButton from '@/components/ui/DialogCloseButton.vue'
 import { useI18n } from 'vue-i18n'
 
 defineProps<{
+  id?: string
   open: boolean
   title: string
   description?: string
@@ -56,6 +57,7 @@ function handleConfirm() {
         :style="layer ? { zIndex: layer } : undefined"
       />
       <DialogContent
+        :id="id"
         class="dialog-content confirm-dialog"
         :style="layer ? { zIndex: layer + 1 } : undefined"
         @close-auto-focus="emit('closeAutoFocus', $event)"

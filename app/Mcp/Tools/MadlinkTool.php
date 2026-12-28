@@ -59,12 +59,19 @@ abstract class MadlinkTool extends Tool
     private function input(Request $request): array
     {
         $input = $request->all();
-        $schema = (new JsonSchemaTypeFactory)->object($this->schema(...));
-        $unknown = $this->unknownNames($input, $schema->toArray());
+        $schema = (new JsonSchemaTypeFactory)->object($this->schema(...))->toArray();
+        $unknown = $this->unknownNames($input, $schema);
         if ($unknown !== []) {
             throw new ToolRefusal('This tool has no argument named '.implode(', ', $unknown).'.');
         }
-        $errors = Validator::make($input, ValidationRules::for($schema))->errors()->all();
+        $rules = ValidationRules::for($schema);
+        foreach ($schema['required'] ?? [] as $name) {
+            // `required` refuses the empty list that clears a value.
+            if ($schema['properties'][$name]['type'] === 'array') {
+                $rules[$name] = ['present', ...array_diff($rules[$name], ['required'])];
+            }
+        }
+        $errors = Validator::make($input, $rules)->errors()->all();
         if ($errors !== []) {
             throw new ToolRefusal(implode("\n", $errors));
         }

@@ -106,6 +106,17 @@ final class InstanceToolsTest extends TestCase
         $this->assertFalse($this->owner->globalPermissions()->sole()->infrastructure_edit);
     }
 
+    public function test_account_disabled_after_the_read_is_not_enabled_again(): void
+    {
+        $url = '/api/v1/accounts/'.$this->owner->id;
+        $version = $this->owner->fresh()?->authentication_version;
+        $this->usingToken($this->token);
+
+        $this->putJson($url, ['is_active' => false, 'account_version' => $version])->assertOk();
+        $this->putJson($url, ['is_active' => true, 'account_version' => $version])->assertConflict();
+        $this->assertFalse($this->owner->fresh()?->is_active);
+    }
+
     public function test_first_right_and_enabling_work_in_one_call_with_a_usable_version(): void
     {
         $page = Page::factory()->create(['owner_user_id' => $this->owner->id]);
@@ -189,14 +200,19 @@ final class InstanceToolsTest extends TestCase
         $this->assertStringContainsString('between 200 and 16383', $this->toolRefusal($this->token, 'update_instance_settings', ['limits' => ['max_image_dimension' => 5]]));
     }
 
-    public function test_account_owner_is_invited_and_the_event_is_in_the_log(): void
+    public function test_invitations_of_all_accounts_are_listed_and_the_event_is_in_the_log(): void
     {
         Notification::fake();
         $this->enableMailFeatures();
 
         $this->toolResult($this->token, 'send_invitation', ['email' => 'owner@example.com', 'locale' => 'de', 'role' => 'owner']);
+        $page = Page::factory()->create(['owner_user_id' => $this->owner->id]);
+        $both = $this->plainToken($this->tokenFor($this->superadmin, TokenAbility::ManageInstance, TokenAbility::ManageEmployees));
+        $this->toolResult($both, 'send_invitation', ['email' => 'employee@example.com', 'locale' => 'de', 'role' => 'employee', 'account_owner_id' => $this->owner->id, 'page_access' => [['page_id' => $page->id, 'links' => 'read']]]);
 
-        $this->assertSame(['owner@example.com'], array_column($this->toolResult($this->token, 'get_accounts')['owner_invitations'], 'email'));
+        $listed = array_column($this->toolResult($this->token, 'get_accounts')['invitations'], 'account_owner_id', 'email');
+        $this->assertEqualsCanonicalizing(['owner@example.com', 'employee@example.com'], array_keys($listed));
+        $this->assertSame($this->owner->id, $listed['employee@example.com']);
         $this->assertContains('invitation.created', array_column($this->toolResult($this->token, 'get_security_audit_log')['items'], 'event'));
     }
 

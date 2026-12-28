@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Mcp\ToolRefusal;
 use App\Mcp\ToolRight;
 use App\Mcp\Tools\Concerns\NamesAffectedPages;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -41,6 +42,9 @@ final class DeleteLegalTextTool extends MadlinkTool
     {
         $path = 'legals/'.rawurlencode($input['id']);
         $text = $this->rest('GET', $path);
+        if ($text['other_assigned_pages_count'] > 0) {
+            throw new ToolRefusal("Nothing was deleted. The text is also used on {$text['other_assigned_pages_count']} pages this token does not reach. Delete it in the dashboard, or with a token that reaches them and holds the right \"Manage instance\".");
+        }
         $named = $input['affected_page_ids'] ?? [];
         $this->assertPagesNamed($text['assigned_pages'], $named, 'The text is assigned to pages. Deleting it there needs the right "Manage instance"');
         $this->rest('DELETE', $path, $named === [] ? [] : ['force' => true, 'affected_page_ids' => $named]);

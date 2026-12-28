@@ -49,6 +49,7 @@ class AccountUpdateRequest extends FormRequest
             'role' => ['missing'],
             'account_owner_id' => ['missing'],
 
+            'account_version' => ['sometimes', 'integer', 'min:1'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => [
                 'sometimes',

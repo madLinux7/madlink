@@ -260,13 +260,18 @@ function navigateSettings(name: string): void {
           </button>
           <button
             class="side-nav__item"
+            type="button"
             :class="{ 'side-nav__item--active': props.section === 'api-tokens' }"
+            :aria-current="props.section === 'api-tokens' ? 'page' : undefined"
             :title="t('api_tokens.title')"
             :aria-label="t('api_tokens.title')"
             @click="navigateSettings('settings-api-tokens')"
           >
             <div class="side-nav__item__content">
-              <PhKey :size="20" />
+              <PhKey
+                :size="20"
+                aria-hidden="true"
+              />
               <span class="side-nav__item__label">{{ t('api_tokens.title') }}</span>
             </div>
           </button>

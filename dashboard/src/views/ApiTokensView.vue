@@ -108,7 +108,8 @@ async function submit(payload: api.TokenPayload, expiresAt: string | null): Prom
   const saved = await run(
     async () => {
       if (token) {
-        await api.updateToken(token.id, payload)
+        const updated = await api.updateToken(token.id, payload)
+        tokens.value = tokens.value.map((item) => (item.id === updated.id ? updated : item))
         dialogOpen.value = false
       } else {
         plainTextToken.value = (await api.createToken(payload, expiresAt)).plain_text_token
@@ -213,6 +214,7 @@ onMounted(load)
               key="list"
               :tokens="tokens"
               :editing-id="dialogOpen ? (editing?.id ?? null) : null"
+              :revoking-id="revoking?.id ?? null"
               :busy="busy"
               @edit="openDialog"
               @revoke="askToRevoke"
@@ -293,6 +295,7 @@ onMounted(load)
       @close-auto-focus="returnFocus"
     />
     <ConfirmDialog
+      id="api-token-revoke-dialog"
       :open="revoking !== null"
       :title="t('api_tokens.revoke_title')"
       :description="t('api_tokens.revoke_help', { name: revoking?.name })"

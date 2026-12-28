@@ -26,7 +26,7 @@ final class SendInvitationTool extends MadlinkTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'email' => $schema->string()->max(255)->required(),
+            'email' => $schema->string()->required(),
             'locale' => $schema->string()->enum(['de', 'en'])->description('Language of the email')->required(),
             'role' => $schema->string()->enum([AccountRole::Employee, AccountRole::Owner])->description('owner creates an own account and needs the right "Manage instance"')->required(),
             'account_owner_id' => $schema->string()->description('Account the employee joins. Default: the own account'),

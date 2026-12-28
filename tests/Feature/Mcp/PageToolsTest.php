@@ -104,6 +104,17 @@ final class PageToolsTest extends TestCase
         $this->assertSame($ignoreTime($before), $ignoreTime($page->links()->orderBy('sort_order')->get()->toArray()));
     }
 
+    public function test_empty_list_removes_all_support_links(): void
+    {
+        $page = Page::factory()->create(['owner_user_id' => $this->owner->id]);
+        $call = ['page' => $page->slug, 'support_links' => [['platform' => 'kofi', 'url' => 'https://ko-fi.com/band']]];
+        $saved = $this->toolResult($this->token, 'set_support_links', [...$call, 'revisions' => ['support' => 0]]);
+        $this->assertCount(1, $page->fresh()?->support_links ?? []);
+
+        $this->toolResult($this->token, 'set_support_links', [...$call, 'revisions' => $saved['revisions'], 'support_links' => []]);
+        $this->assertSame([], $page->fresh()?->support_links ?? []);
+    }
+
     public function test_links_are_deleted_by_id_and_an_incomplete_order_is_refused(): void
     {
         [$page, $links] = $this->pageWithLinks(3);

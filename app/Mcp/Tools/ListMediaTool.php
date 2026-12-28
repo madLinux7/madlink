@@ -24,7 +24,7 @@ final class ListMediaTool extends MadlinkTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'search' => $schema->string()->max(255)->description('Part of the file name'),
+            'search' => $schema->string()->description('Part of the file name'),
             'category' => $schema->string()->enum(['all', ...array_column(MediaCategory::cases(), 'value')])->description('Where the files are used. Not together with page'),
             'page' => $schema->string()->description('Address (slug) of a page of another account, to list the library of that account'),
             'page_number' => $schema->integer()->min(1),

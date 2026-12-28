@@ -92,7 +92,8 @@ class AccountService
     public function update(User $actor, User $account, array $data, Request $request): User
     {
         return DB::transaction(function () use ($actor, $account, $data, $request): User {
-            $changes = Arr::except($data, ['password_confirmation']);
+            $this->assertCurrentVersion($account, $data);
+            $changes = Arr::except($data, ['password_confirmation', 'account_version']);
             $account->fill($changes)->save();
             $this->ensureEnabledAccountHasCapability($account);
             $this->assertActorMayEnable($actor, $account);
@@ -125,11 +126,7 @@ class AccountService
     {
         return $this->quotas->transactionForUsers([$account->id], function () use ($actor, $account, $data): User {
             $account = User::query()->findOrFail($account->id);
-            abort_if(
-                isset($data['account_version']) && (int) $data['account_version'] !== $account->authentication_version,
-                409,
-                'Account information changed. Reload the page before saving permissions.',
-            );
+            $this->assertCurrentVersion($account, $data);
             $this->ensurePageGrantsBelongToAccount($account, $data['page_access']);
             $permissions = [];
             if (isset($data['legal'])) {
@@ -283,6 +280,16 @@ class AccountService
             collect(PageAccess::AREAS)
                 ->every(fn (string $scope): bool => ($access[$scope] ?? 'none') === PageAccessLevel::None->value)
             && ! ($access['can_change_slug'] ?? false);
+    }
+
+    /** @param array<string, mixed> $data */
+    private function assertCurrentVersion(User $account, array $data): void
+    {
+        abort_if(
+            isset($data['account_version']) && (int) $data['account_version'] !== $account->authentication_version,
+            409,
+            'Account information changed. Reload the page before saving.',
+        );
     }
 
     /**
