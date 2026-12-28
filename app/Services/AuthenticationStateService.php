@@ -10,7 +10,11 @@ use Illuminate\Support\Facades\DB;
 
 class AuthenticationStateService
 {
-    public function rotate(User $user, ?Request $currentRequest = null): void
+    /**
+     * Ends every other session and raises the version that permission saves compare.
+     * API tokens survive only a change that touches neither sign-in data nor the user's active state.
+     */
+    public function rotate(User $user, ?Request $currentRequest = null, bool $keepTokens = false): void
     {
         $currentSessionId = $currentRequest?->hasSession()
             ? $currentRequest->session()->getId()
@@ -20,7 +24,9 @@ class AuthenticationStateService
             'authentication_version' => $user->authentication_version + 1,
         ])->save();
 
-        $user->tokens()->delete();
+        if (! $keepTokens) {
+            $user->tokens()->delete();
+        }
 
         $sessions = DB::table(config('session.table', 'sessions'))
             ->where('user_id', $user->id);

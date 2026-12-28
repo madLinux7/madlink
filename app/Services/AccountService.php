@@ -23,6 +23,7 @@ class AccountService
         private readonly AccountQuotaService $quotas,
         private readonly AuthenticationStateService $authenticationState,
         private readonly SecurityAuditService $audit,
+        private readonly ApiTokenService $tokens,
     ) {}
 
     /**
@@ -97,6 +98,7 @@ class AccountService
             $this->authenticationState->rotate(
                 $account,
                 $actor->is($account) ? $request : null,
+                keepTokens: ! $account->wasChanged(['email', 'password']) && ! $this->wasDisabled($account),
             );
 
             $this->audit->record('account.updated', $actor, $account, [
@@ -184,13 +186,16 @@ class AccountService
             }
 
             $account->pageAccesses()->whereNotIn('page_id', $pageIds)->delete();
+            $this->tokens->removeLostPages($account);
+            $disabled = false;
             if (\array_key_exists('is_active', $data)) {
                 $account->update(['is_active' => $data['is_active']]);
                 $this->ensureEnabledAccountHasCapability($account);
+                $disabled = $this->wasDisabled($account);
             } else {
                 $this->deactivateWhenNoEffectiveCapability($account);
             }
-            $this->authenticationState->rotate($account);
+            $this->authenticationState->rotate($account, keepTokens: ! $disabled);
             $this->audit->record('account.permissions_updated', $actor, $account, [
                 'is_active' => $account->is_active,
             ]);
@@ -248,6 +253,12 @@ class AccountService
         if ($account->is_active && ! $account->hasAnyEffectiveCapability()) {
             $account->update(['is_active' => false]);
         }
+    }
+
+    /** Whether the last save switched the user off. */
+    private function wasDisabled(User $account): bool
+    {
+        return $account->wasChanged('is_active') && ! $account->is_active;
     }
 
     /**

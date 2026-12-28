@@ -21,6 +21,7 @@ class OwnershipTransferService
         private readonly AuthenticationStateService $authenticationState,
         private readonly SecurityAuditService $audit,
         private readonly AccountService $accounts,
+        private readonly ApiTokenService $tokens,
     ) {}
 
     /** @return array<string, mixed> */
@@ -77,6 +78,7 @@ class OwnershipTransferService
             }
             $page->owner_user_id = $targetId;
             $page->save();
+            $this->tokens->removeTransferredPage($page);
             $this->audit->record('page.owner_changed', $actor, null, [
                 'page_id' => $page->id,
                 'source_owner_id' => $state['source']['id'],

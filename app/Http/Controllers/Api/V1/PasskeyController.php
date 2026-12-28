@@ -141,7 +141,7 @@ final class PasskeyController extends Controller
         $this->requireStatefulSession($request);
         $user = $request->user();
         $passkey->update(['name' => $request->validated('name')]);
-        $this->authenticationState->rotate($user, $request);
+        $this->authenticationState->rotate($user, $request, keepTokens: true);
         $this->audit->record('passkey.renamed', $user, $user, ['passkey_id' => $passkey->id]);
 
         return $this->success($passkey->only(['id', 'name', 'created_at', 'last_used_at']));

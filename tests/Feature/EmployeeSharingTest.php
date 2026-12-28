@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Link;
 use App\Models\Page;
 use App\Models\User;
+use App\Services\MediaCatalogService;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -117,7 +118,7 @@ class EmployeeSharingTest extends TestCase
         $this->assertTrue($employee->fresh()?->globalPermissions?->legal_edit);
         $this->assertSame(0, $employee->pageAccesses()->count());
         $this->app['auth']->forgetGuards();
-        $this->withToken($token)->getJson("/api/v1/pages/{$page->slug}")->assertUnauthorized();
+        $this->withToken($token)->getJson("/api/v1/pages/{$page->slug}")->assertForbidden();
     }
 
     public function test_combined_save_rolls_back_grants_and_status_when_activation_is_invalid(): void
@@ -193,7 +194,7 @@ class EmployeeSharingTest extends TestCase
         $employee = User::factory()->employee($owner)->create();
         Storage::fake('local');
         Storage::disk('local')->put('backgrounds/shared.png', 'shared-media');
-        app(\App\Services\MediaCatalogService::class)->register($owner->id, 'local', 'backgrounds/shared.png');
+        app(MediaCatalogService::class)->register($owner->id, 'local', 'backgrounds/shared.png');
         $page = Page::factory()->create(['owner_user_id' => $owner->id, 'background_path' => 'backgrounds/shared.png']);
         $secondPage = Page::factory()->create([
             'owner_user_id' => $owner->id,

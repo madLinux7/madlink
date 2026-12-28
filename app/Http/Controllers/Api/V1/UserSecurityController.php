@@ -43,7 +43,7 @@ final class UserSecurityController extends Controller
     {
         $user = $request->user();
         $user->update($request->safe()->only(['name', 'email']));
-        $this->authenticationState->rotate($user, $request);
+        $this->authenticationState->rotate($user, $request, keepTokens: ! $user->wasChanged('email'));
         $this->audit->record('identity.updated', $user, $user, ['fields' => ['name', 'email']]);
 
         return $this->success(new UserResource($user->fresh()), 'Identity updated.');

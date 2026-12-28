@@ -12,6 +12,7 @@ use App\Models\Page;
 use App\Models\PageAccess;
 use App\Models\User;
 use App\Services\AccountService;
+use App\Services\ApiTokenService;
 use App\Services\AuthenticationStateService;
 use App\Services\SecurityAuditService;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ final class PageAccessController extends Controller
         private readonly AccountService $accounts,
         private readonly AuthenticationStateService $authenticationState,
         private readonly SecurityAuditService $audit,
+        private readonly ApiTokenService $tokens,
     ) {}
 
     public function update(
@@ -39,6 +41,7 @@ final class PageAccessController extends Controller
 
             if ($this->accounts->accessIsEmpty($attributes)) {
                 $account->pageAccesses()->whereBelongsTo($page)->delete();
+                $this->tokens->removeLostPages($account);
                 $this->accounts->deactivateWhenNoEffectiveCapability($account);
 
                 return null;
@@ -53,7 +56,7 @@ final class PageAccessController extends Controller
             return $access;
         });
 
-        $this->authenticationState->rotate($account);
+        $this->authenticationState->rotate($account, keepTokens: true);
 
         $this->audit->record('page_access.updated', $request->user(), $account, [
             'page_id' => $page->id,
