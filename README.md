@@ -35,8 +35,8 @@ Known limits of this release:
 - **Installation:** Docker Compose on a Linux server is the only supported way
   to install. The image comes prebuilt from `ghcr.io/madlinux7/madLink` for
   amd64 and arm64.
-- **API:** The REST API is used with the dashboard's session sign-in. This
-  release cannot issue API tokens and has no API reference.
+- **API:** The REST API has no reference yet. Until there is one, it can change
+  with every release.
 - **Themes:** A theme is application code and runs without a sandbox. Read
   [Themes](#themes) before you install one.
 - **Legal texts:** The generated imprint and privacy policy are drafting aids,
@@ -65,7 +65,9 @@ Known limits of this release:
   details ([see legal duties disclaimer below](#privacy))
 - 🌐 **Languages:** Dashboard and public pages in English and German.
 - 🔌 **REST API:** The dashboard is one client of the REST API under `/api/v1`,
-  which covers every feature.
+  which covers every feature. API tokens open it to your own scripts.
+- 🤖 **AI assistants:** A built-in MCP server lets assistants such as Claude Code
+  work on your pages ([connect an assistant](#connect-an-ai-assistant)).
 - 📥 **Link import:** Optional import of existing links from Linktree and Beacons
   profiles (experimental; you must explicitly pull the _latest-scraper_ image).
 
@@ -203,6 +205,38 @@ docker compose pull && docker compose up -d
 
 In a clone of the repository, run `git pull && docker compose up -d --build`
 instead. The container applies new database migrations when it starts.
+
+## Connect an AI assistant
+
+Every madLink instance has an MCP server at `https://<your-domain>/api/mcp`. If
+the dashboard has its own domain, the address uses that domain. An assistant
+signs in with an API token:
+
+1. Open **Settings → API tokens** in the dashboard and choose **New token**.
+2. Set a name, how long the token is valid and what it may do. A token never
+   does more than your account may do. Deleting pages, managing employees and
+   managing the instance stay off until you tick them.
+3. Copy the token. madLink shows it only once, together with the finished
+   command for Claude Code and a JSON configuration for other assistants.
+
+The command for Claude Code looks like this:
+
+```bash
+claude mcp add --transport http --scope user madlink https://<your-domain>/api/mcp --header "Authorization: Bearer <your-token>"
+```
+
+The same token works for the REST API under `/api/v1`, with the same rights.
+
+Before you give an assistant access:
+
+- **An assistant can be misled by text it reads.** Statistics contain values
+  that visitors choose, such as campaign parameters and referring hosts, and
+  link titles come from other websites. madLink marks such text as untrusted,
+  but it cannot make an assistant ignore instructions hidden in it. Give a token
+  only the rights the task needs, and confirm deletions yourself.
+- **The REST API can change with every release** until an API reference is
+  published. Check your scripts after an upgrade. The assistant loads the
+  current list of actions when it connects.
 
 ## Backup & Restore
 
