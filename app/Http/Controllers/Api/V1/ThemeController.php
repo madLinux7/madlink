@@ -126,7 +126,7 @@ final class ThemeController extends Controller
 
     public function diagnostics(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->isSuperadmin(), 403);
+        abort_unless($request->user()?->administersInstance(), 403);
 
         return $this->success(ThemeDiagnosticResource::collection(array_values($this->themeRegistry->withFaulty())));
     }

@@ -11,7 +11,7 @@ class OwnershipTransferRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isSuperadmin() ?? false;
+        return $this->user()?->administersInstance() ?? false;
     }
 
     public function rules(): array

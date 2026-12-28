@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Page;
+use App\Models\User;
 use App\Services\LegalInfrastructureState;
 use App\Services\Scraper\HeadlessFetcher;
 use Illuminate\Http\Request;
@@ -38,10 +39,10 @@ class UserResource extends JsonResource
             ],
             'navigation' => [
                 'pages' => $this->isAccountOwner() || $this->visiblePages()->exists(),
-                'legal' => $this->isSuperadmin() || collect($this->effectiveGlobalLegalCapabilities())->contains(true),
+                'legal' => collect($this->effectiveGlobalLegalCapabilities())->contains(true),
                 'infrastructure' => app(LegalInfrastructureState::class)->forRequest($request)->enabled && collect($this->effectiveGlobalInfrastructureCapabilities())->contains(true),
-                'account_management' => $this->isSuperadmin(),
-                'sharing' => $this->isAccountOwner(),
+                'account_management' => $this->administersInstance(),
+                'sharing' => $this->can('manageEmployees', User::class),
             ],
             'link_import_available' => app(HeadlessFetcher::class)->isAvailable(),
             'created_at' => $this->created_at?->toIso8601String(),

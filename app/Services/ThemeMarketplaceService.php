@@ -21,6 +21,7 @@ use App\Theming\ValidThemeScope;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
+use Throwable;
 
 final readonly class ThemeMarketplaceService
 {
@@ -41,8 +42,8 @@ final readonly class ThemeMarketplaceService
             $installed = array_filter(
                 $this->registry->withFaulty(),
                 static fn (string|int $slug): bool => (
-                    is_string($slug)
-                    && strlen($slug) <= 64
+                    \is_string($slug)
+                    && \strlen($slug) <= 64
                     && preg_match(ThemeValidator::SLUG_PATTERN, $slug) === 1
                 ),
                 ARRAY_FILTER_USE_KEY,
@@ -83,7 +84,7 @@ final readonly class ThemeMarketplaceService
                     $term !== ''
                     && ! str_contains($searchable, $term)
                     || $tag !== null
-                    && ! in_array($tag, array_column($card['tags'], 'id'), true)
+                    && ! \in_array($tag, array_column($card['tags'], 'id'), true)
                     || $detail['origin'] !== 'local'
                     && isset($filters['catalog_origin'])
                     && $detail['origin'] !== $filters['catalog_origin']
@@ -159,15 +160,14 @@ final readonly class ThemeMarketplaceService
             'theme_version' => $entry['theme_version'],
             'repository_url' => $entry['repository_url'],
             'commit' => $entry['commit'],
-            'metadata_available' => is_array($entry['metadata'] ?? null),
+            'metadata_available' => \is_array($entry['metadata'] ?? null),
             'license' => $entry['metadata']['license'] ?? null,
             'author' => $entry['metadata']['author'] ?? null,
             'madlink_min_version' => $entry['metadata']['madlink_min_version'] ?? null,
             'compatible' => ThemeCatalog::compatible($entry),
             'preview_gradient' => $entry['metadata']['preview_gradient'] ?? null,
             'preview_image_url' => $entry['metadata']['preview_image_url'] ?? null,
-            'can_install' =>
-                $canInstall && $fresh && is_array($entry['files'] ?? null) && ThemeCatalog::compatible($entry),
+            'can_install' => $canInstall && $fresh && \is_array($entry['files'] ?? null) && ThemeCatalog::compatible($entry),
         ], $entries);
         $installedResource = $installed !== null ? new ThemeResource($installed)->resolve() : null;
         $origin = $installedResource['origin'] ?? $entries[0]['origin'] ?? 'local';
@@ -182,8 +182,7 @@ final readonly class ThemeMarketplaceService
             'versions' => $versions,
             'actions' => [
                 'install' => $canInstall,
-                'uninstall' =>
-                    $actor->canUninstallThemes() && $installed !== null && ! isset(CoreThemes::REPOSITORIES[$slug]),
+                'uninstall' => $actor->canUninstallThemes() && $installed !== null && ! isset(CoreThemes::REPOSITORIES[$slug]),
             ],
             'usage' => $usage,
             'card' => $this->card($installed, $entries[0] ?? null, $locale),
@@ -284,21 +283,23 @@ final readonly class ThemeMarketplaceService
             return [];
         }
         $usage = array_fill_keys($slugs, ['pages' => [], 'foreign_usage' => false]);
-        $query = Page::withoutGlobalScope(ValidThemeScope::class)->whereIn('theme', $slugs);
-        $visible = (clone $query)->when(! $actor->isSuperadmin(), fn ($query) => $query->where(
-            'owner_user_id',
-            $actor->id,
-        ))->get(['id', 'title', 'slug', 'theme']);
+        $visible = $actor->visiblePages()->whereIn('theme', $slugs)->get(['id', 'title', 'slug', 'theme']);
         foreach ($visible as $page) {
             $attributes = $page->toArray();
             unset($attributes['theme']);
             $usage[$page->theme]['pages'][] = $attributes;
         }
-        if (! $actor->isSuperadmin()) {
-            $foreignThemes = (clone $query)->where('owner_user_id', '!=', $actor->id)->distinct()->pluck('theme');
-            foreach ($foreignThemes as $slug) {
-                $usage[$slug]['foreign_usage'] = true;
-            }
+        if ($actor->administersInstance() && ! $actor->isLimitedToTokenPages()) {
+            return $usage;
+        }
+
+        $foreignThemes = Page::withoutGlobalScope(ValidThemeScope::class)
+            ->whereIn('theme', $slugs)
+            ->whereNotIn('id', $actor->visiblePages()->select('id'))
+            ->distinct()
+            ->pluck('theme');
+        foreach ($foreignThemes as $slug) {
+            $usage[$slug]['foreign_usage'] = true;
         }
 
         return $usage;
@@ -336,7 +337,7 @@ final readonly class ThemeMarketplaceService
                     throw new RuntimeException('Cannot remove installation metadata.');
                 }
                 $this->storage->signal();
-            } catch (\Throwable $exception) {
+            } catch (Throwable $exception) {
                 rename($trash, $target);
                 if ($previous !== null) {
                     file_put_contents($metadata, $previous);
@@ -349,6 +350,6 @@ final readonly class ThemeMarketplaceService
 
     private function slug(string $slug): void
     {
-        abort_unless(strlen($slug) <= 64 && preg_match(ThemeValidator::SLUG_PATTERN, $slug) === 1, 404);
+        abort_unless(\strlen($slug) <= 64 && preg_match(ThemeValidator::SLUG_PATTERN, $slug) === 1, 404);
     }
 }

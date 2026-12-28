@@ -17,7 +17,7 @@ class GlobalSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isSuperadmin() === true;
+        return $this->user()?->administersInstance() === true;
     }
 
     public function after(): array
@@ -36,7 +36,7 @@ class GlobalSettingsRequest extends FormRequest
         foreach ($validator->errors()->messages() as $field => $messages) {
             $code = match ($field) {
                 'limits.max_image_dimension' => ApiErrorCode::InvalidImageDimension,
-                'limits.max_media_size' => in_array(ApiErrorCode::MediaTransportLimit->value, $messages, true)
+                'limits.max_media_size' => \in_array(ApiErrorCode::MediaTransportLimit->value, $messages, true)
                     ? ApiErrorCode::MediaTransportLimit : ApiErrorCode::InvalidMediaSize,
                 default => ApiErrorCode::InvalidSettings,
             };
@@ -61,7 +61,7 @@ class GlobalSettingsRequest extends FormRequest
             'limits.max_media_size' => [
                 'sometimes', 'required', 'integer:strict', 'min:1',
                 function (string $attribute, mixed $value, Closure $fail) use ($limits): void {
-                    if (is_int($value) && $value > $limits->transportMaximum()) {
+                    if (\is_int($value) && $value > $limits->transportMaximum()) {
                         $fail(ApiErrorCode::MediaTransportLimit->value);
                     }
                 },
@@ -72,7 +72,7 @@ class GlobalSettingsRequest extends FormRequest
             $rules[$setting->value] = [
                 $hasFeatures || ! $this->has('limits') ? 'required' : 'sometimes',
                 function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! is_bool($value)) {
+                    if (! \is_bool($value)) {
                         $fail('The value must be a boolean.');
                     }
                 },

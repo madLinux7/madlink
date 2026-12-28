@@ -18,7 +18,7 @@ class MediaDeletionService
     ) {}
 
     /** @param array<int, string> $ids
-     *  @return array<string, mixed>
+     * @return array<string, mixed>
      */
     public function preview(Page|User $page, User $user, array $ids): array
     {
@@ -26,7 +26,7 @@ class MediaDeletionService
     }
 
     /** @param array<int, string> $ids
-     *  @return array{pending: array<int, string>}
+     * @return array{pending: array<int, string>}
      */
     public function delete(Page|User $page, User $user, array $ids, string $confirmation): array
     {
@@ -115,7 +115,7 @@ class MediaDeletionService
                 ->all();
             $snapshot = $this->snapshot($user, $user, $ids);
             $snapshot['confirmation'] = $this->unusedConfirmation($snapshot['confirmation']);
-            $snapshot['count'] = count($snapshot['items']);
+            $snapshot['count'] = \count($snapshot['items']);
             $snapshot['total_bytes'] = array_sum(array_column($snapshot['items'], 'bytes'));
 
             return $snapshot;
@@ -169,7 +169,7 @@ class MediaDeletionService
     }
 
     /** @param array<int, string> $ids
-     *  @return array<string, mixed>
+     * @return array<string, mixed>
      */
     private function snapshot(Page|User $page, User $user, array $ids): array
     {
@@ -181,16 +181,15 @@ class MediaDeletionService
             ->withExists(['reservations as draft_reserved' => fn ($query) => $query->where('expires_at', '>', now())])
             ->orderBy('id')
             ->get();
-        abort_unless($media->count() === count($ids), 404);
+        abort_unless($media->count() === \count($ids), 404);
         $affectedPages = Page::withoutGlobalScopes()
             ->whereIn('id', $media->flatMap(fn (Media $file) => $file->usages->pluck('page_id'))->unique())
             ->orderBy('id')
             ->get()
             ->keyBy('id');
-        $writeUnused =
-            $user->isSuperadmin()
-            || $user->accountOwnerId() === $this->ownerId($page)
-            && app(AccountMediaService::class)->canWriteUnused($user);
+        $writeUnused = $user->accountOwnerId() === $this->ownerId($page)
+            ? app(AccountMediaService::class)->canWriteUnused($user)
+            : $user->administersInstance();
         $authorized = [];
         $items = [];
         foreach ($media as $file) {

@@ -56,11 +56,11 @@ final class PageController extends Controller
 
         $page = app(ThemeRegistry::class)->lockedAfterRescan(fn (): Page => $this->quotas->transaction($request
             ->user()
-            ->accountOwnerId(), function (User $owner) use ($validated): Page {
+            ->accountOwnerId(), function (User $owner) use ($request, $validated): Page {
                 $theme = app(ThemeRegistry::class)->requireAvailable($validated['theme'] ?? 'aviditas');
                 $this->quotas->assertGrowth($owner, QuotaType::Pages, 1);
 
-                return Page::create([
+                $page = Page::create([
                     'owner_user_id' => $owner->id,
                     'slug' => $validated['slug'],
                     'title' => $validated['slug'],
@@ -68,6 +68,9 @@ final class PageController extends Controller
                     'theme' => $theme->slug,
                     'theme_config' => DesignConfigDefaults::standard($theme),
                 ]);
+                $request->user()->apiToken()?->addCreatedPage($page);
+
+                return $page;
             }));
 
         return $this->created(new PageResource($page->fresh()));

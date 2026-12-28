@@ -78,7 +78,7 @@ final class LegalController extends Controller
             sort($pageIds);
             sort($confirmedIds);
 
-            if (! $request->user()->isSuperadmin() || ! $request->boolean('force') || $pageIds !== $confirmedIds) {
+            if (! $request->user()->administersInstance() || ! $request->boolean('force') || $pageIds !== $confirmedIds) {
                 return $this->error(
                     'The legal configuration is assigned. Confirm every affected page before force deletion.',
                     422,

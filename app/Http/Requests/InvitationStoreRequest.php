@@ -4,25 +4,29 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use App\Services\EmailAddress;
+use Override;
 
 class InvitationStoreRequest extends AccountStoreRequest
 {
-    #[\Override]
+    #[Override]
     public function authorize(): bool
     {
-        return $this->user()?->isAccountOwner() ?? false;
+        $user = $this->user();
+
+        return $user !== null && ($user->administersInstance() || $user->can('manageEmployees', User::class));
     }
 
-    #[\Override]
+    #[Override]
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('email'))) {
+        if (\is_string($this->input('email'))) {
             $this->merge(['email' => EmailAddress::normalize($this->input('email'))]);
         }
     }
 
-    #[\Override]
+    #[Override]
     public function rules(): array
     {
         $rules = parent::rules();

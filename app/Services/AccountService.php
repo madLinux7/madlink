@@ -138,7 +138,7 @@ class AccountService
             }
 
             if (\array_key_exists('infrastructure', $data)) {
-                abort_unless($actor->isSuperadmin(), 403);
+                abort_unless($actor->administersInstance(), 403);
                 if (\array_key_exists('edit', $data['infrastructure'])) {
                     $permissions['infrastructure_edit'] = $data['infrastructure']['edit'];
                 }
@@ -147,7 +147,7 @@ class AccountService
             $permissions = $this->withInstanceWideLegalsPermission($actor, $account, $data, $permissions);
 
             if (\array_key_exists('themes', $data)) {
-                abort_unless($actor->isSuperadmin() && $account->role === AccountRole::Owner, 403);
+                abort_unless($actor->administersInstance() && $account->role === AccountRole::Owner, 403);
                 foreach (['install', 'uninstall'] as $capability) {
                     if (! \array_key_exists($capability, $data['themes'])) {
                         continue;
@@ -285,7 +285,7 @@ class AccountService
     private function withInstanceWideLegalsPermission(User $actor, User $account, array $data, array $permissions): array
     {
         if (\array_key_exists('instance_wide_legals', $data)) {
-            abort_unless($actor->isSuperadmin(), 403);
+            abort_unless($actor->administersInstance(), 403);
             if (\array_key_exists('edit', $data['instance_wide_legals'])) {
                 $permissions['instance_wide_legals_edit'] = $data['instance_wide_legals']['edit'];
             }

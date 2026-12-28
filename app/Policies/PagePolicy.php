@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\TokenAbility;
 use App\Models\Page;
 use App\Models\User;
 
 class PagePolicy
 {
-    public function before(User $user): ?bool
-    {
-        return $user->isSuperadmin() ? true : null;
-    }
-
     public function viewAny(User $user): bool
     {
         return $user->isAccountOwner() || $user->visiblePages()->exists();
@@ -21,19 +17,19 @@ class PagePolicy
 
     public function view(User $user, Page $page): bool
     {
-        return
-            $user->ownsPage($page)
-            || $user->belongsToPageAccount($page) && $user->pageAccesses()->whereBelongsTo($page)->exists();
+        return $user->pageGrants([$page])->isNotEmpty();
     }
 
     public function create(User $user): bool
     {
-        return $user->isAccountOwner();
+        return $user->isAccountOwner() && $user->tokenAllows(TokenAbility::CreatePages);
     }
 
     public function delete(User $user, Page $page): bool
     {
-        return $user->ownsPage($page);
+        return $user->isAccountOwner()
+            && $user->tokenAllows(TokenAbility::DeletePages)
+            && $this->view($user, $page);
     }
 
     public function readProfile(User $user, Page $page): bool
@@ -86,6 +82,12 @@ class PagePolicy
         return $user->hasPageCapability($page, 'media', true);
     }
 
+    /** Putting an image on the page. A token can hold this without access to the media library. */
+    public function placeImages(User $user, Page $page): bool
+    {
+        return $user->canPlaceImages($page);
+    }
+
     public function readAnalytics(User $user, Page $page): bool
     {
         return $user->hasPageCapability($page, 'analytics');
@@ -103,14 +105,7 @@ class PagePolicy
 
     public function changeSlug(User $user, Page $page): bool
     {
-        return
-            $user->ownsPage($page)
-            || $user->belongsToPageAccount($page)
-            && $user
-                ->pageAccesses()
-                ->whereBelongsTo($page)
-                ->where('can_change_slug', true)
-                ->exists();
+        return $user->pageGrants([$page])->get($page->id)?->can_change_slug ?? false;
     }
 
     public function editAssignedLegal(User $user, Page $page): bool

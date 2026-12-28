@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Override;
 
 #[Fillable([
     'user_id',
@@ -25,11 +26,14 @@ class PageAccess extends Pivot
 {
     use HasUlids;
 
+    /** The columns that hold a PageAccessLevel. */
+    public const array AREAS = ['profile', 'design', 'links', 'support', 'analytics', 'media'];
+
     protected $attributes = ['media' => 'none'];
 
     protected $table = 'page_user_permissions';
 
-    #[\Override]
+    #[Override]
     protected function casts(): array
     {
         return [
@@ -41,6 +45,16 @@ class PageAccess extends Pivot
             'media' => PageAccessLevel::class,
             'can_change_slug' => 'boolean',
         ];
+    }
+
+    /** What an account owner may do on the page. Not stored. */
+    public static function full(Page $page): self
+    {
+        return new self([
+            'page_id' => $page->id,
+            ...array_fill_keys(self::AREAS, PageAccessLevel::Write),
+            'can_change_slug' => true,
+        ]);
     }
 
     public function user(): BelongsTo
@@ -55,14 +69,13 @@ class PageAccess extends Pivot
 
     public function hasEffectiveCapability(): bool
     {
-        return (
+        return
             $this->profile->allowsRead()
             || $this->design->allowsRead()
             || $this->links->allowsRead()
             || $this->support->allowsRead()
             || $this->analytics->allowsRead()
             || $this->media->allowsRead()
-            || $this->can_change_slug
-        );
+            || $this->can_change_slug;
     }
 }

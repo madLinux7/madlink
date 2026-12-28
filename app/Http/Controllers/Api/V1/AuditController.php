@@ -17,7 +17,7 @@ final class AuditController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        abort_unless($request->user()->isSuperadmin(), 403);
+        abort_unless($request->user()->administersInstance(), 403);
 
         $audits = SecurityAudit::query()
             ->with(['actor', 'target'])

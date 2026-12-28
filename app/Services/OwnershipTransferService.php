@@ -26,7 +26,7 @@ class OwnershipTransferService
     /** @return array<string, mixed> */
     public function preview(User $actor, Page $page, string $targetId): array
     {
-        abort_unless($actor->isSuperadmin(), 403);
+        abort_unless($actor->administersInstance(), 403);
 
         return $this->quotas->transactionForUsers([$page->owner_user_id, $targetId], fn (): array => $this->snapshot(
             $page,
@@ -37,7 +37,7 @@ class OwnershipTransferService
     /** @return array<string, mixed> */
     public function transfer(User $actor, Page $page, string $targetId, string $confirmation): array
     {
-        abort_unless($actor->isSuperadmin(), 403);
+        abort_unless($actor->administersInstance(), 403);
 
         return $this->quotas->transactionForUsers([$page->owner_user_id, $targetId], function () use (
             $actor,
@@ -89,7 +89,7 @@ class OwnershipTransferService
 
     public function moveEmployee(User $actor, User $employee, string $targetId): User
     {
-        abort_unless($actor->isSuperadmin(), 403);
+        abort_unless($actor->administersInstance(), 403);
 
         return $this->quotas->transactionForUsers([
             $employee->id,

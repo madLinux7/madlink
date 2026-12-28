@@ -17,6 +17,7 @@ use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
+use SensitiveParameter;
 
 class InvitationService
 {
@@ -29,15 +30,21 @@ class InvitationService
     public function authorize(User $actor, ?Invitation $invitation = null): void
     {
         abort_unless(
-            $actor->isSuperadmin()
-            || $actor->isAccountOwner()
-            && (
-                $invitation === null
-                || $invitation->role === AccountRole::Employee
-                && $invitation->account_owner_id === $actor->id
-            ),
+            $invitation === null
+                ? $actor->administersInstance() || $actor->can('manageEmployees', User::class)
+                : $this->mayInvite($actor, $invitation->role, $invitation->account_owner_id),
             403,
         );
+    }
+
+    private function mayInvite(User $actor, AccountRole $role, ?string $accountOwnerId): bool
+    {
+        if ($role !== AccountRole::Employee) {
+            return $actor->administersInstance();
+        }
+
+        return $actor->can('manageEmployees', User::class)
+            && ($accountOwnerId === $actor->id || $actor->administersInstance());
     }
 
     /** @param array<string, mixed> $data */
@@ -45,10 +52,7 @@ class InvitationService
     {
         $this->authorize($actor);
         $this->requireMailFeature();
-        abort_unless(
-            $actor->isSuperadmin() || $data['role'] === 'employee' && $data['account_owner_id'] === $actor->id,
-            403,
-        );
+        abort_unless($this->mayInvite($actor, AccountRole::from($data['role']), $data['account_owner_id'] ?? null), 403);
 
         return $this->transaction($data['account_owner_id'] ?? $actor->id, function (User $owner) use (
             $actor,
@@ -139,7 +143,7 @@ class InvitationService
         });
     }
 
-    public function inspect(#[\SensitiveParameter] string $token): Invitation
+    public function inspect(#[SensitiveParameter] string $token): Invitation
     {
         $invitation = Invitation::query()->pending()->where('token_hash', hash('sha256', $token))->first();
         if ($invitation === null) {
@@ -150,7 +154,7 @@ class InvitationService
     }
 
     /** @param array{name: string, password: string} $data */
-    public function accept(#[\SensitiveParameter] string $token, array $data): User
+    public function accept(#[SensitiveParameter] string $token, array $data): User
     {
         $invitation = $this->inspect($token);
         $mutex = $invitation->account_owner_id ?? $invitation->invited_by;
@@ -262,7 +266,7 @@ class InvitationService
         }
     }
 
-    private function send(Invitation $invitation, #[\SensitiveParameter] string $token): void
+    private function send(Invitation $invitation, #[SensitiveParameter] string $token): void
     {
         Notification::route('mail', $invitation->email)->notify(new InvitationNotification(
             $invitation->id,

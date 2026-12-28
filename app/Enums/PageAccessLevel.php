@@ -19,4 +19,14 @@ enum PageAccessLevel: string
     {
         return $this === self::Write;
     }
+
+    /** The lower of the two levels. */
+    public function limitedTo(self $limit): self
+    {
+        return match (true) {
+            $this->allowsWrite() => $limit,
+            $limit->allowsWrite() => $this,
+            default => $this === $limit ? $this : self::None,
+        };
+    }
 }

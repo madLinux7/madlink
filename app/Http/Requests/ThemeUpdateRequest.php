@@ -10,7 +10,7 @@ final class ThemeUpdateRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->is_active === true && $this->user()?->isSuperadmin();
+        return $this->user()?->is_active === true && $this->user()?->administersInstance();
     }
 
     public function rules(): array

@@ -10,35 +10,38 @@ use App\Http\Resources\AccountMediaResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\PageAccess;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use PDO;
 
 class AccountMediaService
 {
     public function canRead(User $user): bool
     {
-        return $user->isAccountOwner()
-        || $user
-            ->pageAccesses()
-            ->whereIn('media', ['read', 'write'])
-            ->whereIn('page_id', $this->pages($user)->select('id'))
-            ->exists();
+        return $this->ownsWholeLibrary($user)
+            || $this->ownAccountGrants($user)->contains(fn (PageAccess $grant): bool => $grant->media->allowsRead());
     }
 
     public function canWriteUnused(User $user): bool
     {
-        return $user->isAccountOwner()
-        || $user
-            ->pageAccesses()
-            ->where('media', 'write')
-            ->whereIn('page_id', $this->pages($user)->select('id'))
-            ->exists();
+        return $this->ownsWholeLibrary($user)
+            || $this->ownAccountGrants($user)->contains(fn (PageAccess $grant): bool => $grant->media->allowsWrite());
     }
 
-    public function pages(User $user): Builder
+    /** Account owners reach the library without any page. An adjusted token needs media access on one of its pages. */
+    private function ownsWholeLibrary(User $user): bool
     {
-        return Page::withoutGlobalScopes()->where('owner_user_id', $user->accountOwnerId());
+        return $user->isAccountOwner() && ! $user->isLimitedToTokenPages();
+    }
+
+    /** @return Collection<string, PageAccess> */
+    private function ownAccountGrants(User $user): Collection
+    {
+        return $user->pageGrants(
+            $user->visiblePages()->where('owner_user_id', $user->accountOwnerId())->get(['id', 'owner_user_id']),
+        );
     }
 
     public function query(User $user): Builder
@@ -205,7 +208,7 @@ class AccountMediaService
             ->whereIn('id', $pageIds)
             ->get()
             ->keyBy('id');
-        $grants = $user->pageAccesses()->whereIn('page_id', $pageIds)->get()->keyBy('page_id');
+        $grants = $user->pageGrants($pages);
         $writeUnused = $this->canWriteUnused($user);
         foreach ($media as $file) {
             $canDelete = $file->usages->isEmpty() ? $writeUnused : true;
@@ -213,15 +216,11 @@ class AccountMediaService
             foreach ($file->usages as $usage) {
                 $page = $pages->get($usage->page_id);
                 $grant = $grants->get($usage->page_id);
-                $owner = $user->isSuperadmin() || $page !== null && $user->ownsPage($page);
-                $canDelete = $canDelete && $page !== null && ($owner || $grant?->media->allowsWrite());
+                $canDelete = $canDelete && $grant?->media->allowsWrite();
                 if (
                     $page === null
-                    || ! $owner
-                    && (
-                        $grant === null
-                        || ! collect(['profile', 'design', 'links', 'support', 'analytics', 'media'])->contains(fn (string $scope): bool => $grant->{$scope}->allowsRead())
-                    )
+                    || $grant === null
+                    || ! collect(PageAccess::AREAS)->contains(fn (string $scope): bool => $grant->{$scope}->allowsRead())
                 ) {
                     continue;
                 }
@@ -232,7 +231,7 @@ class AccountMediaService
                 };
                 $editor = null;
                 foreach (array_unique([$section, 'profile', 'links', 'design', 'support', 'analytics']) as $candidate) {
-                    if (! ($owner || $grant->{$candidate}->allowsRead())) {
+                    if (! $grant->{$candidate}->allowsRead()) {
                         continue;
                     }
 

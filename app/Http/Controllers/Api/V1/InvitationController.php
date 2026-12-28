@@ -29,7 +29,7 @@ final class InvitationController extends Controller
     {
         $this->invitations->authorize($request->user());
         $query = Invitation::query()->latest();
-        if (! $request->user()->isSuperadmin()) {
+        if (! $request->user()->administersInstance()) {
             $query->where('account_owner_id', $request->user()->id)->where('role', 'employee');
         }
 

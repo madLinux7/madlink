@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\AccountRole;
 use App\Enums\PageAccessLevel;
+use App\Enums\TokenAbility;
 use App\Notifications\PasswordRecoveryNotification;
 use App\Services\EmailAddress;
 use App\Theming\ValidThemeScope;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
@@ -156,9 +158,27 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         return $token instanceof ApiToken && $token->exists ? $token : null;
     }
 
+    /** Whether the API token leaves this right to the account. Always true for a dashboard session. */
+    public function tokenAllows(TokenAbility $ability): bool
+    {
+        return $this->apiToken()?->allows($ability) ?? true;
+    }
+
+    /** Whether an adjusted API token narrows the account down to the pages selected on it. */
+    public function isLimitedToTokenPages(): bool
+    {
+        return $this->apiToken()?->mirrors_page_access === false;
+    }
+
     public function isSuperadmin(): bool
     {
         return $this->role === AccountRole::Superadmin;
+    }
+
+    /** Whether this request may act on other accounts and on instance functions. */
+    public function administersInstance(): bool
+    {
+        return $this->isSuperadmin() && $this->tokenAllows(TokenAbility::ManageInstance);
     }
 
     public function isAccountOwner(): bool
@@ -178,12 +198,14 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 
     public function canInstallThemes(): bool
     {
-        return $this->isSuperadmin() || $this->isAccountOwner() && ($this->globalPermissions?->theme_install ?? false);
+        return ($this->isSuperadmin() || $this->isAccountOwner() && ($this->globalPermissions?->theme_install ?? false))
+            && $this->tokenAllows(TokenAbility::ThemeInstall);
     }
 
     public function canUninstallThemes(): bool
     {
-        return $this->isSuperadmin() || $this->isAccountOwner() && ($this->globalPermissions?->theme_uninstall ?? false);
+        return ($this->isSuperadmin() || $this->isAccountOwner() && ($this->globalPermissions?->theme_uninstall ?? false))
+            && $this->tokenAllows(TokenAbility::ThemeUninstall);
     }
 
     /** @return array{install: bool, uninstall: bool} */
@@ -218,13 +240,14 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
     public function visiblePages(): Builder
     {
         $query = Page::withoutGlobalScope(ValidThemeScope::class);
-        if ($this->isSuperadmin()) {
-            return $query;
+        if (! $this->administersInstance()) {
+            $query->where('owner_user_id', $this->accountOwnerId());
         }
-
-        $query->where('owner_user_id', $this->accountOwnerId());
         if (! $this->isAccountOwner()) {
             $query->whereHas('accessGrants', fn (Builder $grants) => $grants->where('user_id', $this->id));
+        }
+        if ($this->isLimitedToTokenPages()) {
+            $query->whereIn($query->qualifyColumn('id'), $this->apiToken()->pageAccesses()->select('page_id'));
         }
 
         return $query;
@@ -283,18 +306,20 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
      */
     public function effectiveGlobalLegalCapabilities(): array
     {
-        if ($this->isSuperadmin()) {
-            return ['create' => true, 'edit' => true, 'delete' => true];
-        }
-
         $permissions = $this->globalPermissions;
-        $delete = $permissions?->legal_delete ?? false;
-        $create = $permissions?->legal_create || $delete;
+        $superadmin = $this->isSuperadmin();
+        $delete = $superadmin || $permissions?->legal_delete;
+        $create = $delete || $permissions?->legal_create;
+        $edit = $create || $permissions?->legal_edit;
+
+        $tokenDelete = $this->tokenAllows(TokenAbility::LegalDelete);
+        $tokenCreate = $tokenDelete || $this->tokenAllows(TokenAbility::LegalCreate);
+        $tokenEdit = $tokenCreate || $this->tokenAllows(TokenAbility::LegalEdit);
 
         return [
-            'create' => $create,
-            'edit' => $permissions?->legal_edit || $create,
-            'delete' => $delete,
+            'create' => $create && $tokenCreate,
+            'edit' => $edit && $tokenEdit,
+            'delete' => $delete && $tokenDelete,
         ];
     }
 
@@ -302,7 +327,8 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
     public function effectiveGlobalInfrastructureCapabilities(): array
     {
         return [
-            'edit' => $this->isSuperadmin() || ($this->globalPermissions?->infrastructure_edit ?? false),
+            'edit' => ($this->isSuperadmin() || ($this->globalPermissions?->infrastructure_edit ?? false))
+                && $this->tokenAllows(TokenAbility::InfrastructureEdit),
         ];
     }
 
@@ -315,8 +341,9 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
     public function effectiveGlobalInstanceWideLegalsCapabilities(): array
     {
         return [
-            'edit' => $this->isSuperadmin()
-                || (($this->globalPermissions?->instance_wide_legals_edit ?? false) && $this->effectiveGlobalLegalCapabilities()['edit']),
+            'edit' => ($this->isSuperadmin() || ($this->globalPermissions?->instance_wide_legals_edit ?? false))
+                && $this->tokenAllows(TokenAbility::InstanceWideLegalsEdit)
+                && $this->effectiveGlobalLegalCapabilities()['edit'],
         ];
     }
 
@@ -347,21 +374,47 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 
     public function hasPageCapability(Page $page, string $scope, bool $write = false): bool
     {
-        if ($this->isSuperadmin() || $this->ownsPage($page)) {
-            return true;
-        }
-        if (! $this->belongsToPageAccount($page)) {
-            return false;
-        }
-
-        /** @var PageAccess|null $access */
-        $access = $this->pageAccesses()->whereBelongsTo($page)->first();
-        if ($access === null) {
-            return false;
-        }
-
-        $level = $access->{$scope};
+        $level = $this->pageGrants([$page])->get($page->id)?->{$scope} ?? PageAccessLevel::None;
 
         return $write ? $level->allowsWrite() : $level->allowsRead();
+    }
+
+    public function canPlaceImages(Page $page): bool
+    {
+        return $this->hasPageCapability($page, 'media', true)
+            || ($this->apiToken()?->uploadsImagesTo($page) ?? false)
+            && ($this->accountPageAccesses([$page])->get($page->id)?->media->allowsWrite() ?? false);
+    }
+
+    /**
+     * What this request may do on the pages: the access of the account, limited by an adjusted API token.
+     * Pages out of reach are missing.
+     *
+     * @param  iterable<Page>  $pages
+     * @return Collection<string, PageAccess> keyed by page ID
+     */
+    public function pageGrants(iterable $pages): Collection
+    {
+        $accesses = $this->accountPageAccesses($pages);
+        $token = $this->apiToken();
+
+        return $token === null
+            ? $accesses
+            : $accesses->map($token->limitPageAccess(...))->filter();
+    }
+
+    /**
+     * @param  iterable<Page>  $pages
+     * @return Collection<string, PageAccess> keyed by page ID
+     */
+    private function accountPageAccesses(iterable $pages): Collection
+    {
+        $reachable = collect($pages)
+            ->filter(fn (Page $page): bool => $this->administersInstance() || $this->belongsToPageAccount($page))
+            ->keyBy('id');
+
+        return $this->isAccountOwner()
+            ? $reachable->map(PageAccess::full(...))
+            : $this->pageAccesses()->whereIn('page_id', $reachable->keys())->get()->keyBy('page_id')->toBase();
     }
 }

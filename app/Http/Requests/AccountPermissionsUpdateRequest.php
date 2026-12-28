@@ -32,15 +32,15 @@ class AccountPermissionsUpdateRequest extends FormRequest
             'infrastructure_edit' => ['missing'],
             'theme_install' => ['missing'],
             'theme_uninstall' => ['missing'],
-            'themes' => $this->user()?->isSuperadmin() && $this->targetAccount()->role === AccountRole::Owner
+            'themes' => $this->user()?->administersInstance() && $this->targetAccount()->role === AccountRole::Owner
                 ? ['sometimes', 'array:install,uninstall']
                 : ['missing'],
             'themes.install' => ['sometimes', 'required', 'boolean'],
             'themes.uninstall' => ['sometimes', 'required', 'boolean'],
 
-            'infrastructure' => $this->user()?->isSuperadmin() ? ['sometimes', 'array:edit'] : ['missing'],
+            'infrastructure' => $this->user()?->administersInstance() ? ['sometimes', 'array:edit'] : ['missing'],
             'infrastructure.edit' => ['sometimes', 'required', 'boolean'],
-            'instance_wide_legals' => $this->user()?->isSuperadmin() ? ['sometimes', 'array:edit'] : ['missing'],
+            'instance_wide_legals' => $this->user()?->administersInstance() ? ['sometimes', 'array:edit'] : ['missing'],
             'instance_wide_legals.edit' => ['sometimes', 'required', 'boolean'],
             'legal' => ['required', 'array:create,edit,delete'],
             'legal.create' => ['required', 'boolean'],
