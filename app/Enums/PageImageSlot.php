@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-/** The places of a page that show an image. */
 enum PageImageSlot: string
 {
     case ProfileImage = 'profile-image';

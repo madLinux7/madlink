@@ -74,13 +74,14 @@ class FlatMediaStorageTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $link = Link::factory()->for($page)->create();
         $this->actingAs($owner);
-        $images = app(ImageService::class);
-        $paths = [
-            $images->storeProfileImage(UploadedFile::fake()->image('same.png', 600, 600), $page->id),
-            $images->storeBackgroundImage(UploadedFile::fake()->image('same.png', 700, 400), $page->id),
-            $images->storeThumbnail(UploadedFile::fake()->image('same.png', 300, 200), $link->id),
-        ];
-        $this->assertCount(3, array_unique($paths));
+        foreach ([['profile-image', 600, 600], ['background', 700, 400]] as [$slot, $width, $height]) {
+            $this->postJson("/api/v1/pages/{$page->slug}/images/{$slot}", [
+                'revisions' => $page->fresh()?->revisions(),
+                'file' => UploadedFile::fake()->image('same.png', $width, $height),
+            ])->assertOk();
+        }
+        app(ImageService::class)->storeThumbnail(UploadedFile::fake()->image('same.png', 300, 200), $link->id);
+        $this->assertDatabaseCount('media', 3);
         foreach (Media::all() as $media) {
             $this->assertSame($media->id.'.webp', $media->path);
             $this->assertSame('same', $media->display_name);

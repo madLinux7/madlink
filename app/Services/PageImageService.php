@@ -56,8 +56,7 @@ class PageImageService
             }
         }
         if ($result['status'] === 200) {
-            $after = Page::withoutGlobalScopes()->findOrFail($page->id)->revisions();
-            $result['data'] = self::knownRevisions($sentRevisions, $before, $after);
+            $result['data'] = self::knownRevisions($sentRevisions, $before, $result['data']['revisions']);
         }
 
         return $result;

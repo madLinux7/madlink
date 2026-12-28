@@ -99,14 +99,12 @@ class RightsDelegationService
         }
 
         // A kept right keeps the rights it needs.
-        if ($requested['legal_delete'] ?? false) {
-            $requested['legal_create'] = true;
-        }
-        if (($requested['legal_create'] ?? false) || ($requested['instance_wide_legals_edit'] ?? false)) {
-            $requested['legal_edit'] = true;
+        $kept = array_keys(array_filter($requested));
+        if (\in_array(TokenAbility::InstanceWideLegalsEdit->value, $kept, true)) {
+            $kept[] = TokenAbility::LegalEdit->value;
         }
 
-        return $requested;
+        return [...$requested, ...array_fill_keys(TokenAbility::withImplied($kept), true)];
     }
 
     /** Enabling a user hands them everything that is stored for them. */

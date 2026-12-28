@@ -213,7 +213,7 @@ class TokenPermissionMatrixTest extends TestCase
         $this->assertNotContains($status, [401, 403, 404]);
     }
 
-    public function test_employee_permissions_offer_instance_rights_only_with_manage_instance(): void
+    public function test_employee_permissions_never_offer_instance_rights(): void
     {
         $superadmin = $this->superadmin();
         $employee = User::factory()->employee($superadmin)->create();
@@ -221,7 +221,7 @@ class TokenPermissionMatrixTest extends TestCase
         $this->grantAccess($employee, $page, ['profile' => 'read']);
 
         $this
-            ->usingToken($this->tokenFor($superadmin, TokenAbility::ManageEmployees))
+            ->usingToken($this->tokenFor($superadmin, TokenAbility::ManageEmployees, TokenAbility::ManageInstance))
             ->putJson("/api/v1/employees/{$employee->id}/permissions", ['page_access' => [], 'infrastructure' => ['edit' => true]])
             ->assertUnprocessable();
         $this->assertFalse($employee->globalPermissions()->sole()->infrastructure_edit);

@@ -23,17 +23,6 @@ class ImageService
         private readonly ImageProcessingService $processor,
     ) {}
 
-    public function storeProfileImage(UploadedFile $file, string $pageId, ?TemporaryAsset $reservation = null): string
-    {
-        return $this->store(
-            $file,
-            Page::withoutGlobalScopes()->findOrFail($pageId),
-            $this->limits->maxImageDimension(),
-            $reservation,
-            square: true,
-        );
-    }
-
     public function storeThumbnail(UploadedFile $file, string $linkId, ?TemporaryAsset $reservation = null): string
     {
         $pageId = $reservation->page_id ?? Link::query()->findOrFail($linkId)->page_id;
@@ -43,20 +32,6 @@ class ImageService
             Page::withoutGlobalScopes()->findOrFail($pageId),
             $this->limits->maxImageDimension(),
             $reservation,
-        );
-    }
-
-    public function storeBackgroundImage(
-        UploadedFile $file,
-        string $pageId,
-        ?TemporaryAsset $reservation = null,
-    ): string {
-        return $this->store(
-            $file,
-            Page::withoutGlobalScopes()->findOrFail($pageId),
-            $this->limits->maxImageDimension(),
-            $reservation,
-            animated: true,
         );
     }
 
@@ -104,9 +79,8 @@ class ImageService
         int $maxDimension,
         ?TemporaryAsset $reservation,
         bool $square = false,
-        bool $animated = false,
     ): string {
-        $type = $this->validation->validate($file, $square ? 'profile-image' : ($animated ? 'background' : 'link-thumbnail'));
+        $type = $this->validation->validate($file, $square ? 'profile-image' : 'link-thumbnail');
         $svg = $type === UploadMediaType::Svg;
         $passthrough = $svg || \in_array($type, [UploadMediaType::Gif, UploadMediaType::Mp4, UploadMediaType::Webm], true);
         $mediaId = (string) Str::ulid();

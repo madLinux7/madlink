@@ -269,7 +269,6 @@ class AccountService
         }
     }
 
-    /** Whether the last save switched the user off. */
     private function wasDisabled(User $account): bool
     {
         return $account->wasChanged('is_active') && ! $account->is_active;
@@ -281,7 +280,7 @@ class AccountService
     public function accessIsEmpty(array $access): bool
     {
         return
-            collect(['profile', 'design', 'links', 'support', 'analytics', 'media'])
+            collect(PageAccess::AREAS)
                 ->every(fn (string $scope): bool => ($access[$scope] ?? 'none') === PageAccessLevel::None->value)
             && ! ($access['can_change_slug'] ?? false);
     }

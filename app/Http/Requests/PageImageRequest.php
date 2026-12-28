@@ -9,7 +9,6 @@ use App\Models\Page;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** Names a place of the page and the versions the client knows. */
 class PageImageRequest extends FormRequest
 {
     public function authorize(): bool

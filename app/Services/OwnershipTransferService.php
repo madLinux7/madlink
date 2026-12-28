@@ -73,7 +73,7 @@ class OwnershipTransferService
             TemporaryAsset::query()->where('page_id', $page->id)->update(['account_owner_id' => $targetId]);
             $page->accessGrants()->delete();
             PageContentSaveOperation::query()->where('page_id', $page->id)->delete();
-            foreach (['profile', 'design', 'links', 'support', 'legal'] as $domain) {
+            foreach (Page::CONTENT_AREAS as $domain) {
                 $page->{$domain.'_revision'}++;
             }
             $page->owner_user_id = $targetId;

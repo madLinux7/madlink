@@ -24,6 +24,10 @@ class SettingValuesTest extends TestCase
         $this->actingAs($user);
         $values = $this->getJson('/api/v1/setting-values')->assertOk()->json('data');
 
+        foreach (['fonts', 'gradients', 'backgrounds', 'qr_codes', 'link_button', 'link', 'social_platforms'] as $list) {
+            $this->assertNotEmpty($values[$list]);
+            $this->assertNotContains([], $values[$list]);
+        }
         $configs = [
             ...array_map(fn (array $font): array => ['font' => [
                 'head' => ['family' => $font['value'], 'weight' => $font['fixed_weight'] ?? 700],

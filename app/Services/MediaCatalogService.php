@@ -142,6 +142,10 @@ class MediaCatalogService
 
                         return false;
                     }
+                    if (str_starts_with($fresh->path, 'tmp/')) {
+                        // The raw download of a web address stays behind when the request is killed.
+                        $disk->delete(\dirname($fresh->path).'/'.pathinfo($fresh->path, PATHINFO_FILENAME));
+                    }
                 } catch (Throwable $exception) {
                     report($exception);
 

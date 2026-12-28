@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ApiTokens;
 
+use App\Http\Middleware\LockOwnershipContext;
 use App\Models\ApiToken;
 use App\Models\Link;
 use App\Models\Media;
@@ -12,6 +13,7 @@ use App\Models\PageAccess;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -48,6 +50,11 @@ final class ImageUploadAddressTest extends TestCase
 
     public function test_file_sent_to_the_address_is_on_the_page_and_in_the_library(): void
     {
+        $this->assertContains(
+            LockOwnershipContext::class,
+            Route::getRoutes()->getByName('api.image-uploads.store')->gatherMiddleware(),
+            'Two uploads to one address could both pass the checks without the account lock.',
+        );
         $address = $this->address()->json('data');
         $this->assertStringStartsWith(config('app.url').'/api/v1/image-uploads/', $address['url']);
         $this->assertStringContainsString("'{$address['url']}'", $address['command']);

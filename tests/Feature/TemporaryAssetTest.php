@@ -546,6 +546,22 @@ class TemporaryAssetTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+    public function test_the_sweep_removes_the_raw_download_of_a_killed_request(): void
+    {
+        Storage::fake('local');
+        $page = Page::factory()->create();
+        TemporaryAsset::query()->create([
+            'account_owner_id' => $page->owner_user_id, 'page_id' => $page->id, 'kind' => 'background', 'key' => 'killed',
+            'disk' => 'local', 'path' => 'tmp/background/killed.webp', 'expires_at' => now()->subMinute(),
+        ]);
+        Storage::disk('local')->put('tmp/background/killed', 'raw');
+
+        $this->artisan('temporary-assets:sweep')->assertSuccessful();
+
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        $this->assertDatabaseEmpty('temporary_assets');
+    }
+
     public function test_a_page_save_promotes_a_staged_svg_to_a_medium_without_pixel_dimensions(): void
     {
         Storage::fake('local');

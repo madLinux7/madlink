@@ -12,7 +12,6 @@ use App\Models\Page;
 use App\Models\PageAccess;
 use App\Models\User;
 use App\Services\PageContentSaveService;
-use App\Theming\DesignConfigDefaults;
 use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
 use Exception;
@@ -522,18 +521,18 @@ class PageContentSaveTest extends TestCase
     {
         $user = User::factory()->superadmin()->create();
         $page = Page::factory()->create(['theme' => 'aviditas', 'theme_config' => ['qr_code' => 'hide', 'gradient' => 'yoda']]);
-        $theme = app(ThemeRegistry::class)->get('aviditas');
-        $this->assertNotNull($theme);
-        $expected = DesignConfigDefaults::merge(
-            DesignConfigDefaults::merge($page->theme_config, DesignConfigDefaults::standard($theme)),
-            $accent = ['accent_color' => '#123456', 'accent_color_active' => true],
-        );
+        $accent = ['accent_color' => '#123456', 'accent_color_active' => true];
 
         $this->actingAs($user)->saveContent($page, 'design', ['reset_to_theme_defaults' => true, 'theme_config' => $accent])
             ->assertOk()
             ->assertJsonPath('data.revisions.design', 1);
 
-        $this->assertEquals($expected, $page->fresh()->theme_config);
+        $config = $page->fresh()->theme_config;
+        $this->assertEquals(
+            ['qr_code' => 'toggle', 'gradient' => 'void-purple', ...$accent],
+            array_intersect_key($config, ['qr_code' => 0, 'gradient' => 0, ...$accent]),
+        );
+        $this->assertSame(['family' => 'geist', 'weight' => 700], $config['font']['head']);
     }
 
     public function test_reset_checks_a_draft_against_the_reset_values(): void

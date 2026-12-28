@@ -94,6 +94,16 @@ class TokenGrantLimitsTest extends TestCase
         $this->assertStored($this->pageA, ['links' => 'write', 'media' => 'write', 'design' => 'read']);
     }
 
+    public function test_page_access_without_a_media_value_keeps_the_stored_one(): void
+    {
+        $this->store($this->pageA, ['links' => 'read', 'media' => 'write']);
+        $token = $this->plainToken($this->employeeToken(['links' => 'write', 'media' => 'write']));
+
+        $this->savePermissions($token, [array_diff_key($this->access($this->pageA, ['links' => 'write']), ['media' => 0])])->assertOk();
+
+        $this->assertStored($this->pageA, ['links' => 'write', 'media' => 'write']);
+    }
+
     public function test_single_page_save_follows_the_same_limits(): void
     {
         $superadmin = User::factory()->superadmin()->create();

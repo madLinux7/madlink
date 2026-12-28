@@ -26,7 +26,6 @@ class PageAccess extends Pivot
 {
     use HasUlids;
 
-    /** The columns that hold a PageAccessLevel. */
     public const array AREAS = ['profile', 'design', 'links', 'support', 'analytics', 'media'];
 
     protected $attributes = ['media' => 'none'];

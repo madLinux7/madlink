@@ -6,8 +6,10 @@ namespace Tests\Unit;
 
 use App\Models\Link;
 use App\Models\Page;
+use App\Models\User;
 use App\Services\ColorService;
 use App\Services\ImageService;
+use App\Services\TemporaryAssetService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -37,10 +39,8 @@ class ImageServiceTest extends TestCase
 
     public function test_profile_images_are_capped_at_the_configured_dimension(): void
     {
-        $path = app(ImageService::class)->storeProfileImage(
-            $this->imageFile(2000, 2000),
-            $this->pageId,
-        );
+        $path = $this->storeDraft('profile-image',
+            $this->imageFile(2000, 2000));
 
         $this->assertSame([2000, 2000], $this->dimensions($path));
     }
@@ -49,10 +49,8 @@ class ImageServiceTest extends TestCase
     {
         DB::table('global_settings')->insert(['key' => 'max_image_dimension', 'value' => '400']);
 
-        $path = app(ImageService::class)->storeBackgroundImage(
-            $this->imageFile(800, 400),
-            $this->pageId,
-        );
+        $path = $this->storeDraft('background',
+            $this->imageFile(800, 400));
 
         $this->assertSame([400, 200], $this->dimensions($path));
     }
@@ -72,10 +70,8 @@ class ImageServiceTest extends TestCase
         $file = new UploadedFile($temporaryPath, 'background.html', 'image/gif', null, true);
         $this->assertSame('image/gif', $file->getMimeType());
 
-        $path = app(ImageService::class)->storeBackgroundImage(
-            $file,
-            $this->pageId,
-        );
+        $path = $this->storeDraft('background',
+            $file);
 
         $this->assertStringEndsWith('.gif', $path);
         $this->assertStringNotContainsString('.html', $path);
@@ -85,10 +81,8 @@ class ImageServiceTest extends TestCase
 
     public function test_images_below_the_cap_are_not_upscaled(): void
     {
-        $path = app(ImageService::class)->storeProfileImage(
-            $this->imageFile(800, 800),
-            $this->pageId,
-        );
+        $path = $this->storeDraft('profile-image',
+            $this->imageFile(800, 800));
 
         $this->assertSame([800, 800], $this->dimensions($path));
     }
@@ -109,7 +103,7 @@ class ImageServiceTest extends TestCase
     {
         $paths = [
             app(ImageService::class)->storeThumbnail($this->svgFile('script-onload.svg'), $this->linkId),
-            app(ImageService::class)->storeBackgroundImage($this->svgFile('script-onload.svg'), $this->pageId),
+            $this->storeDraft('background', $this->svgFile('script-onload.svg')),
         ];
         foreach ($paths as $path) {
             $this->assertStringEndsWith('.svg', $path);
@@ -121,7 +115,7 @@ class ImageServiceTest extends TestCase
         }
 
         try {
-            app(ImageService::class)->storeProfileImage($this->svgFile('script-onload.svg'), $this->pageId);
+            $this->storeDraft('profile-image', $this->svgFile('script-onload.svg'));
             $this->fail('The profile image takes only a square raster crop.');
         } catch (ValidationException $exception) {
             $this->assertSame('invalid_media_upload', $exception->errors()['file']['code']);
@@ -143,7 +137,7 @@ class ImageServiceTest extends TestCase
         $colors = app(ColorService::class);
         $this->assertSame(ColorService::DARK, $colors->computeAccentFromImage('neighbour.png'));
 
-        $path = app(ImageService::class)->storeBackgroundImage($upload, $this->pageId);
+        $path = $this->storeDraft('background', $upload);
 
         $this->assertFileExists(\dirname(Storage::disk('local')->path($path)).'/neighbour.png');
         $this->assertSame(ColorService::LIGHT, $colors->computeAccentFromImage($path));
@@ -152,11 +146,22 @@ class ImageServiceTest extends TestCase
     public function test_the_accent_colour_of_an_svg_that_keeps_the_renderer_busy_falls_back_within_the_time_limit(): void
     {
         config(['madlink.svg.timeout_seconds' => 1]);
-        $path = app(ImageService::class)->storeBackgroundImage($this->svgFile('nested-use.svg'), $this->pageId);
+        $path = $this->storeDraft('background', $this->svgFile('nested-use.svg'));
 
         $started = microtime(true);
         $this->assertSame(ColorService::LIGHT, app(ColorService::class)->computeAccentFromImage($path));
         $this->assertLessThan(3.0, microtime(true) - $started);
+    }
+
+    /** Uploads a draft and saves it, which is how the profile image and the background reach the page. */
+    private function storeDraft(string $kind, UploadedFile $file): string
+    {
+        $assets = app(TemporaryAssetService::class);
+        $page = Page::query()->findOrFail($this->pageId);
+        $user = User::query()->findOrFail($page->owner_user_id);
+        $key = $assets->stageMedia($page, $user, $kind, $file)['key'];
+
+        return (string) $assets->promoteMedia($page, $user, $key, $kind, $page->id);
     }
 
     private function svgFile(string $fixture): UploadedFile

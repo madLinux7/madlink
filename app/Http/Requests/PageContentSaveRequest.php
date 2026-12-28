@@ -8,6 +8,7 @@ use App\Http\Requests\Concerns\HasDesignConfigRules;
 use App\Http\Requests\Concerns\ValidatesLinkSchedule;
 use App\Models\Legal;
 use App\Models\Link;
+use App\Models\Page;
 use App\Models\PageContentSaveOperation;
 use App\Models\TemporaryAsset;
 use App\Rules\SafeCssDeclarations;
@@ -238,7 +239,7 @@ class PageContentSaveRequest extends FormRequest
             function (Validator $validator): void {
                 $this->validateDesignConfigDependencies($validator, 'design.theme_config', $this->designConfigAfterReset());
 
-                $allowed = ['revisions', 'force', 'profile', 'design', 'support', 'links', 'legal'];
+                $allowed = ['revisions', 'force', ...Page::CONTENT_AREAS];
                 foreach (array_diff(array_keys($this->all()), $allowed) as $key) {
                     $validator->errors()->add($key, "The {$key} field is not allowed.");
                 }
