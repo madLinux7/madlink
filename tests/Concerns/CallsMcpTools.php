@@ -27,4 +27,31 @@ trait CallsMcpTools
     {
         return $this->mcp($token, 'tools/call', ['name' => $name, 'arguments' => (object) $arguments], $origin);
     }
+
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
+    protected function toolResult(#[SensitiveParameter] string $token, string $name, array $arguments = []): array
+    {
+        $response = $this->callTool($token, $name, $arguments)->assertOk();
+        $this->assertFalse($response->json('result.isError'), $response->content());
+
+        return $response->json('result.structuredContent');
+    }
+
+    /** @param array<string, mixed> $arguments */
+    protected function toolRefusal(#[SensitiveParameter] string $token, string $name, array $arguments = []): string
+    {
+        $response = $this->callTool($token, $name, $arguments)->assertOk();
+        $this->assertTrue($response->json('result.isError'), $response->content());
+
+        return $response->json('result.content.0.text');
+    }
+
+    /** @return list<string> */
+    protected function toolNames(#[SensitiveParameter] string $token): array
+    {
+        return $this->mcp($token, 'tools/list')->assertOk()->json('result.tools.*.name');
+    }
 }

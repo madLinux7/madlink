@@ -32,7 +32,7 @@ final class McpEndpointTest extends TestCase
             ->assertHeaderMissing('Set-Cookie')
             ->assertJsonPath('result.isError', false)
             ->assertJsonCount(1, 'result.structuredContent.pages')
-            ->assertJsonPath('result.structuredContent.pages.0.slug', $page->slug);
+            ->assertJsonPath('result.structuredContent.pages.0.page', $page->slug);
     }
 
     public function test_a_write_raises_only_the_version_of_its_area(): void
@@ -43,7 +43,7 @@ final class McpEndpointTest extends TestCase
 
         $this->callTool($token, 'set_page_published', [
             'page' => $page->slug,
-            'revision' => $page->profile_revision,
+            'revisions' => ['profile' => $page->profile_revision],
             'published' => true,
         ])->assertOk()->assertJsonPath('result.isError', false);
 
