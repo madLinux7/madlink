@@ -40,6 +40,9 @@ final class ToolRefusal extends RuntimeException
      */
     private static function details(array $errors): array
     {
+        if (\is_string($errors['code'] ?? null)) {
+            return [ApiErrorCode::from($errors['code'])->explanation($errors['params'])];
+        }
         $details = [];
         foreach ($errors as $field => $error) {
             $details[] = match (true) {

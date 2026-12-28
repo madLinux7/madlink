@@ -23,13 +23,16 @@ final class ToolVisibilityTest extends TestCase
     private const array OWNER = [
         'get_overview', 'list_setting_values', 'get_page', 'create_page', 'update_page_profile', 'set_page_published',
         'change_page_address', 'update_page_design', 'create_links', 'update_links', 'delete_links', 'look_up_link',
-        'set_support_links', 'get_page_statistics',
+        'set_support_links', 'get_page_statistics', 'set_page_image', 'create_image_upload', 'list_media', 'delete_media', 'list_themes',
     ];
+
+    private const array NO_LEGAL_RIGHTS = ['legal_create' => false, 'legal_edit' => false, 'legal_delete' => false];
 
     public function test_owner_of_an_empty_account_sees_the_page_tools(): void
     {
-        $token = $this->plainToken($this->tokenFor(User::factory()->owner()->create()));
+        $token = $this->plainToken($this->tokenFor(User::factory()->owner()->withGlobalPermissions(self::NO_LEGAL_RIGHTS)->create()));
 
+        $this->assertCount(19, self::OWNER);
         $this->assertEqualsCanonicalizing(self::OWNER, $this->toolNames($token));
     }
 
@@ -37,7 +40,7 @@ final class ToolVisibilityTest extends TestCase
     {
         $token = $this->plainToken($this->tokenFor(User::factory()->owner()->create(), TokenAbility::CreatePages)->adjustedGlobally()->withoutPages());
 
-        $this->assertEqualsCanonicalizing(self::OWNER, $this->toolNames($token));
+        $this->assertEqualsCanonicalizing(array_values(array_diff(self::OWNER, ['list_media', 'delete_media'])), $this->toolNames($token));
     }
 
     /** @return array<string, array{array<string, mixed>, list<string>}> */
@@ -50,6 +53,8 @@ final class ToolVisibilityTest extends TestCase
             'links' => [['links' => 'write'], ['create_links', 'update_links', 'delete_links', 'look_up_link']],
             'support' => [['support' => 'write'], ['set_support_links']],
             'statistics' => [['analytics' => 'read'], ['get_page_statistics']],
+            'media, read' => [['media' => 'read'], ['list_media']],
+            'media' => [['media' => 'write'], ['list_media', 'delete_media', 'set_page_image', 'create_image_upload']],
             'address' => [['profile' => 'read', 'can_change_slug' => true], ['change_page_address']],
         ];
     }
@@ -63,12 +68,23 @@ final class ToolVisibilityTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
-        $employee = User::factory()->employee($owner)->create();
+        $employee = User::factory()->employee($owner)->withGlobalPermissions(self::NO_LEGAL_RIGHTS)->create();
         PageAccess::query()->create(['page_id' => $page->id, 'user_id' => $employee->id, ...$rights]);
-        $expected = ['get_overview', 'list_setting_values', 'get_page', ...$tools];
+        $expected = ['get_overview', 'list_setting_values', 'list_themes', 'get_page', ...$tools];
 
         $this->assertEqualsCanonicalizing($expected, $this->toolNames($this->plainToken($this->tokenFor($employee))));
         $this->assertEqualsCanonicalizing($expected, $this->toolNames($this->plainToken($this->tokenFor($owner)->adjustedGlobally()->onPage($page, $rights))));
+    }
+
+    public function test_image_upload_right_does_not_open_the_library(): void
+    {
+        $owner = User::factory()->owner()->withGlobalPermissions(self::NO_LEGAL_RIGHTS)->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+
+        $this->assertEqualsCanonicalizing(
+            ['get_overview', 'list_setting_values', 'list_themes', 'get_page', 'set_page_image', 'create_image_upload'],
+            $this->toolNames($this->plainToken($this->tokenFor($owner)->adjustedGlobally()->onPage($page, ['can_upload_images' => true]))),
+        );
     }
 
     public function test_delete_page_needs_its_tick(): void
