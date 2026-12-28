@@ -28,6 +28,7 @@ enum ToolRight: string
     case EditInfrastructure = 'the right to edit the infrastructure details';
     case InstallThemes = 'the right to install themes';
     case UninstallThemes = 'the right to uninstall themes';
+    case Invite = 'the right "Manage employees", or "Manage instance" to invite an account owner';
     case ManageEmployees = 'the right "Manage employees"';
     case ManageInstance = 'the right "Manage instance"';
 }

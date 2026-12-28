@@ -39,6 +39,7 @@ final class ToolAccess
             ToolRight::EditInfrastructure => $user->effectiveGlobalInfrastructureCapabilities()['edit'],
             ToolRight::InstallThemes => $user->canInstallThemes(),
             ToolRight::UninstallThemes => $user->canUninstallThemes(),
+            ToolRight::Invite => $user->can('manageEmployees', User::class) || $user->administersInstance(),
             ToolRight::ManageEmployees => $user->can('manageEmployees', User::class),
             ToolRight::ManageInstance => $user->administersInstance(),
             default => $this->onAnyPage($user, $right),
