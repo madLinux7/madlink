@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   PhImages,
+  PhKey,
   PhHandshake,
   PhSignOut,
   PhUsers,
@@ -255,6 +256,18 @@ function navigateSettings(name: string): void {
             <div class="side-nav__item__content">
               <PhUser :size="20" />
               <span class="side-nav__item__label">{{ t('nav.user') }}</span>
+            </div>
+          </button>
+          <button
+            class="side-nav__item"
+            :class="{ 'side-nav__item--active': props.section === 'api-tokens' }"
+            :title="t('api_tokens.title')"
+            :aria-label="t('api_tokens.title')"
+            @click="navigateSettings('settings-api-tokens')"
+          >
+            <div class="side-nav__item__content">
+              <PhKey :size="20" />
+              <span class="side-nav__item__label">{{ t('api_tokens.title') }}</span>
             </div>
           </button>
           <Transition name="collapse">

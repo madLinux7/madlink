@@ -323,6 +323,7 @@ export type Section =
   | 'legal-infrastructure'
   | 'global-settings'
   | 'user-settings'
+  | 'api-tokens'
   | 'media'
   | 'account-management'
   | 'page-assignment'

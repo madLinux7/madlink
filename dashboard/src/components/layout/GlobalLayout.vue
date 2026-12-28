@@ -30,6 +30,7 @@ import SharingView from '@/views/SharingView.vue'
 import PageAssignmentView from '@/views/PageAssignmentView.vue'
 import AccountManagementView from '@/views/AccountManagementView.vue'
 import AboutAndLicensesPanel from '@/components/about/AboutAndLicensesPanel.vue'
+import ApiTokensView from '@/views/ApiTokensView.vue'
 import SecurityAuditView from '@/views/SecurityAuditView.vue'
 import FabSaveActions from '@/components/ui/FabSaveActions.vue'
 import PageContentConflictDialog from '@/components/ui/PageContentConflictDialog.vue'
@@ -141,6 +142,7 @@ const usesOwnSaveActions = computed(
     props.section === 'global-settings' ||
     props.section === 'about-and-licenses' ||
     props.section === 'user-settings' ||
+    props.section === 'api-tokens' ||
     props.section === 'media' ||
     props.section === 'account-management' ||
     props.section === 'page-assignment' ||
@@ -179,6 +181,7 @@ const isReadOnly = computed(() => {
     'legal-cancellation': true,
     'global-settings': true,
     'user-settings': true,
+    'api-tokens': true,
     media: true,
     'account-management': true,
     'page-assignment': true,
@@ -351,6 +354,7 @@ const isReadOnly = computed(() => {
               <AboutAndLicensesPanel v-if="section === 'about-and-licenses'" />
               <GlobalSettingsView v-else-if="section === 'global-settings'" />
               <UserSettingsView v-else-if="section === 'user-settings'" />
+              <ApiTokensView v-else-if="section === 'api-tokens'" />
               <MediaView v-else-if="section === 'media'" />
               <SharingView
                 v-else-if="section === 'employee' || section === 'invite' || section === 'invites'"

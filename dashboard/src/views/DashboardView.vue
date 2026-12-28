@@ -40,6 +40,7 @@ const activeSection = computed<Section>(() => {
     if (route.name === 'settings-global') return 'global-settings'
     if (route.name === 'settings-media') return 'media'
     if (route.name === 'settings-user') return 'user-settings'
+    if (route.name === 'settings-api-tokens') return 'api-tokens'
     if (route.name === 'settings-employee') return 'employee'
     if (route.name === 'settings-invite') return 'invite'
     if (route.name === 'settings-invites') return 'invites'

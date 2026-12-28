@@ -62,6 +62,7 @@ const globalTitle = computed(() => {
   const titleKeys: Partial<Record<Section, string>> = {
     'global-settings': 'global_settings.title',
     'user-settings': 'nav.user',
+    'api-tokens': 'api_tokens.title',
     media: 'media.title',
     'about-and-licenses': 'nav.about_and_licenses',
     'account-management': 'nav.account_management',

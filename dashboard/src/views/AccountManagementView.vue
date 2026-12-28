@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BorderHeadingCard from '@/components/ui/BorderHeadingCard.vue'
 import MadlinkSwitch from '@/components/ui/MadlinkSwitch.vue'
-import { PhCheck, PhCaretDown, PhPlus, PhUsers } from '@phosphor-icons/vue'
+import { PhCaretDown, PhPlus, PhUsers } from '@phosphor-icons/vue'
 import InvitationManagement from '@/components/invitations/InvitationManagement.vue'
 
 import { computed, onMounted, ref } from 'vue'
@@ -12,8 +12,6 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
-  CheckboxIndicator,
-  CheckboxRoot,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -21,12 +19,11 @@ import {
   DropdownMenuRoot,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  type CheckboxCheckedState,
 } from 'reka-ui'
 import * as accountsApi from '@/api/accounts'
 import * as pageApi from '@/api/page'
 import { getFeatures } from '@/api/globalSettings'
-import type { AccountPermissionsPayload, AccountRecord } from '@/api/accounts'
+import type { AccountPermissionsPayload, AccountRecord, GlobalPermissions } from '@/api/accounts'
 import AccountMembershipCard from '@/components/accounts/AccountMembershipCard.vue'
 import AccountDeletionCard from '@/components/accounts/AccountDeletionCard.vue'
 import AccountLimits from '@/components/accounts/AccountLimits.vue'
@@ -35,14 +32,13 @@ import AccountRoleFields from '@/components/accounts/AccountRoleFields.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import DisabledReasonTooltip from '@/components/ui/DisabledReasonTooltip.vue'
 import ErrorToast from '@/components/ui/ErrorToast.vue'
-import PermissionsTable from '@/components/ui/PermissionsTable.vue'
 import AccountPicker from '@/components/accounts/AccountPicker.vue'
+import GlobalPermissionsTable from '@/components/accounts/GlobalPermissionsTable.vue'
 import PageGrantEditor from '@/components/accounts/PageGrantEditor.vue'
 import SuccessToast from '@/components/ui/SuccessToast.vue'
 import type { Page } from '@/types'
 import PageHeading from '@/components/ui/PageHeading.vue'
 
-type LegalCapability = 'create' | 'edit' | 'delete'
 type SecurityAction = 'reset-totp' | 'clear-passkeys'
 
 const accounts = ref<AccountRecord[]>([])
@@ -70,9 +66,9 @@ function emptyCreateForm() {
     email: '',
     password: '',
     password_confirmation: '',
-    legal_create: false,
-    legal_edit: false,
-    legal_delete: false,
+    permissions: {
+      legal: { create: false, edit: false, delete: false },
+    } as GlobalPermissions,
   }
 }
 
@@ -86,38 +82,6 @@ const permissionsDraft = ref<Omit<AccountPermissionsPayload, 'account_version'>>
 })
 const accountIsActive = ref(false)
 
-const createCapabilityFields: Record<
-  LegalCapability,
-  'legal_create' | 'legal_edit' | 'legal_delete'
-> = {
-  create: 'legal_create',
-  edit: 'legal_edit',
-  delete: 'legal_delete',
-}
-
-const legalPermissionColumns = computed(() => [
-  { key: 'edit', label: t('accounts.edit_permission') },
-  { key: 'create', label: t('accounts.create_permission') },
-  { key: 'delete', label: t('accounts.delete_permission') },
-])
-const legalPermissionRows = computed(() => [
-  { key: 'legal', label: t('accounts.legal_permissions') },
-])
-const globalPermissionRows = computed(() => [
-  ...legalPermissionRows.value,
-  { key: 'infrastructure', label: t('infrastructure.permission_label') },
-  {
-    key: 'instance_wide_legals',
-    label: t('accounts.instance_wide_legals_permissions'),
-    disabled: !permissionsDraft.value.legal.edit,
-    disabledReason: permissionsDraft.value.legal.edit
-      ? null
-      : t('accounts.instance_wide_legals_requires_legal_edit'),
-  },
-  ...(selected.value?.role === 'owner'
-    ? [{ key: 'themes', label: t('accounts.theme_permissions') }]
-    : []),
-])
 const selected = computed(
   () => accounts.value.find((account) => account.id === selectedId.value) ?? null,
 )
@@ -145,102 +109,8 @@ const securityConfirmationButton = computed(() =>
     : t('accounts.clear_passkeys'),
 )
 
-function isLegalCapability(key: string): key is LegalCapability {
-  return key === 'create' || key === 'edit' || key === 'delete'
-}
-
-function createPermissionIsChecked(key: string): boolean {
-  return isLegalCapability(key) && createForm.value[createCapabilityFields[key]]
-}
-
-function updateCreatePermission(key: string, checked: CheckboxCheckedState): void {
-  if (!isLegalCapability(key)) return
-  const enabled = checked === true
-
-  if (key === 'edit') {
-    createForm.value.legal_edit = enabled
-    if (!enabled) {
-      createForm.value.legal_create = false
-      createForm.value.legal_delete = false
-    }
-    return
-  }
-
-  if (key === 'create') {
-    createForm.value.legal_create = enabled
-    if (enabled) createForm.value.legal_edit = true
-    else createForm.value.legal_delete = false
-    return
-  }
-
-  createForm.value.legal_delete = enabled
-  if (enabled) {
-    createForm.value.legal_create = true
-    createForm.value.legal_edit = true
-  }
-}
-
-function selectedPermissionIsChecked(row: string, key: string): boolean {
-  if (row === 'infrastructure')
-    return key === 'edit' && (permissionsDraft.value.infrastructure?.edit ?? false)
-  if (row === 'instance_wide_legals')
-    return key === 'edit' && (permissionsDraft.value.instance_wide_legals?.edit ?? false)
-  if (row === 'themes')
-    return key === 'create'
-      ? (permissionsDraft.value.themes?.install ?? false)
-      : key === 'delete'
-        ? (permissionsDraft.value.themes?.uninstall ?? false)
-        : false
-  return isLegalCapability(key) && permissionsDraft.value.legal[key]
-}
-
-function updateSelectedPermission(row: string, key: string, checked: CheckboxCheckedState): void {
-  if (row === 'infrastructure' && key === 'edit' && permissionsDraft.value.infrastructure) {
-    permissionsDraft.value.infrastructure.edit = checked === true
-    syncAccountActiveWithPermissions()
-    return
-  }
-  if (
-    row === 'instance_wide_legals' &&
-    key === 'edit' &&
-    permissionsDraft.value.instance_wide_legals
-  ) {
-    permissionsDraft.value.instance_wide_legals.edit = checked === true
-    return
-  }
-  if (row === 'themes' && permissionsDraft.value.themes) {
-    if (key === 'create') permissionsDraft.value.themes.install = checked === true
-    if (key === 'delete') permissionsDraft.value.themes.uninstall = checked === true
-    return
-  }
-  if (!isLegalCapability(key)) return
-  const enabled = checked === true
-
-  if (key === 'edit') {
-    permissionsDraft.value.legal.edit = enabled
-    if (!enabled) {
-      permissionsDraft.value.legal.create = false
-      permissionsDraft.value.legal.delete = false
-      if (permissionsDraft.value.instance_wide_legals)
-        permissionsDraft.value.instance_wide_legals.edit = false
-    }
-    syncAccountActiveWithPermissions()
-    return
-  }
-
-  if (key === 'create') {
-    permissionsDraft.value.legal.create = enabled
-    if (enabled) permissionsDraft.value.legal.edit = true
-    else permissionsDraft.value.legal.delete = false
-    syncAccountActiveWithPermissions()
-    return
-  }
-
-  permissionsDraft.value.legal.delete = enabled
-  if (enabled) {
-    permissionsDraft.value.legal.create = true
-    permissionsDraft.value.legal.edit = true
-  }
+function updateGlobalPermissions(permissions: GlobalPermissions): void {
+  permissionsDraft.value = { ...permissionsDraft.value, ...permissions }
   syncAccountActiveWithPermissions()
 }
 
@@ -371,9 +241,12 @@ async function run(action: () => Promise<void>, success: string) {
 
 async function createAccount() {
   await run(async () => {
-    const { account_owner_id, ...fields } = createForm.value
+    const { account_owner_id, permissions, ...fields } = createForm.value
     const createdAccount = await accountsApi.createAccount({
       ...fields,
+      legal_create: permissions.legal.create,
+      legal_edit: permissions.legal.edit,
+      legal_delete: permissions.legal.delete,
       ...(fields.role === 'employee' ? { account_owner_id } : {}),
     })
     selectedId.value = createdAccount.id
@@ -620,25 +493,10 @@ onMounted(() => load(true))
                         />
                       </div>
                     </div>
-                    <PermissionsTable
-                      :action-label="t('accounts.permission_actions')"
-                      :columns="legalPermissionColumns"
-                      :rows="legalPermissionRows"
-                    >
-                      <template #cell="{ row, column }">
-                        <CheckboxRoot
-                          :id="`create-legal-${column.key}`"
-                          class="permission-checkbox"
-                          :model-value="createPermissionIsChecked(column.key)"
-                          :aria-label="`${row.label}: ${column.label}`"
-                          @update:model-value="updateCreatePermission(column.key, $event)"
-                        >
-                          <CheckboxIndicator class="permission-checkbox__indicator"
-                            ><PhCheck :size="14"
-                          /></CheckboxIndicator>
-                        </CheckboxRoot>
-                      </template>
-                    </PermissionsTable>
+                    <GlobalPermissionsTable
+                      v-model="createForm.permissions"
+                      id-prefix="create"
+                    />
 
                     <button
                       class="btn btn-primary"
@@ -864,36 +722,11 @@ onMounted(() => load(true))
               v-if="!createOpen && selected?.role !== 'superadmin'"
               class="account-card"
             >
-              <PermissionsTable
-                :action-label="t('accounts.permission_actions')"
-                :columns="legalPermissionColumns"
-                :rows="globalPermissionRows"
-              >
-                <template #cell="{ row, column, disabled, disabledReason }">
-                  <DisabledReasonTooltip
-                    v-if="
-                      (row.key !== 'themes' || column.key !== 'edit') &&
-                      ((row.key !== 'infrastructure' && row.key !== 'instance_wide_legals') ||
-                        column.key === 'edit')
-                    "
-                    :reason="disabledReason"
-                    reason-as-description
-                  >
-                    <CheckboxRoot
-                      :id="`account-${row.key}-${column.key}`"
-                      class="permission-checkbox"
-                      :model-value="selectedPermissionIsChecked(row.key, column.key)"
-                      :disabled="disabled"
-                      :aria-label="`${row.label}: ${column.label}`"
-                      @update:model-value="updateSelectedPermission(row.key, column.key, $event)"
-                    >
-                      <CheckboxIndicator class="permission-checkbox__indicator"
-                        ><PhCheck :size="14"
-                      /></CheckboxIndicator>
-                    </CheckboxRoot>
-                  </DisabledReasonTooltip>
-                </template>
-              </PermissionsTable>
+              <GlobalPermissionsTable
+                id-prefix="account"
+                :model-value="permissionsDraft"
+                @update:model-value="updateGlobalPermissions"
+              />
 
               <!--              <div class="madlink-seperator" aria-hidden="true"></div>-->
 
@@ -1080,41 +913,6 @@ onMounted(() => load(true))
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 12px;
-}
-.permission-checkbox {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  color: var(--primary-foreground);
-  border: 1px solid var(--ring);
-  border-radius: 5px;
-  background: var(--muted);
-  cursor: pointer;
-  outline: none;
-  transition:
-    background-color var(--transition),
-    border-color var(--transition),
-    box-shadow var(--transition);
-}
-.permission-checkbox[data-state='checked'] {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-.permission-checkbox:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
-}
-.permission-checkbox:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-.permission-checkbox__indicator {
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1;
 }
 .account-content {
   min-width: 0;

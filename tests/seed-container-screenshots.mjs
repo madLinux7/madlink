@@ -283,7 +283,7 @@ async function run() {
         }
     } else skip('page-editor-and-preview', 'The database contains no accessible page.');
     const settings = [
-        'settings/user', 'settings/media', 'settings/global', 'settings/about-and-licenses',
+        'settings/user', 'settings/api-tokens', 'settings/media', 'settings/global', 'settings/about-and-licenses',
         'employee', 'invite', 'invites', 'all-invites', 'settings/page-assignment',
         'settings/account-management', 'settings/security-audit', 'settings/legal/imprint',
         'settings/legal/privacy', 'settings/legal/terms', 'settings/legal/cancellation', 'settings/legal/infrastructure',
@@ -353,6 +353,7 @@ async function run() {
         }
     }
     await route('mobile-settings-user', '/dashboard/settings/user');
+    await route('mobile-settings-api-tokens', '/dashboard/settings/api-tokens');
     await route('mobile-settings-media', '/dashboard/settings/media');
     for (const section of ['imprint', 'privacy', 'infrastructure']) {
         await route(`mobile-settings-legal-${section}`, `/dashboard/settings/legal/${section}`);

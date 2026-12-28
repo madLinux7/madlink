@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { PhCheck } from '@phosphor-icons/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CheckboxRoot, CheckboxIndicator, type CheckboxCheckedState } from 'reka-ui'
 
 import type { PageAccessRecord } from '@/api/accounts'
+import DisabledReasonTooltip from '@/components/ui/DisabledReasonTooltip.vue'
+import PermissionCheckbox from '@/components/ui/PermissionCheckbox.vue'
 import PermissionsTable from '@/components/ui/PermissionsTable.vue'
 import MadlinkSelectField from '@/components/ui/MadlinkSelectField.vue'
 const props = withDefaults(
@@ -13,6 +13,9 @@ const props = withDefaults(
     disabled?: boolean
     idPrefix?: string
     readonly?: boolean
+    /** The most rights each page may get. With it, the selection marks pages that have rights. */
+    limits?: PageAccessRecord[]
+    contentLayer?: number
   }>(),
   { idPrefix: 'page-grant', readonly: false },
 )
@@ -28,9 +31,15 @@ const columns = computed(() => [
 const rows = computed(() => [
   ...scopes.map((key) => ({ key, label: t(`accounts.scopes.${key}`) })),
   { key: 'can_change_slug', label: t('accounts.change_slug') },
+  ...(access.value?.can_upload_images === undefined
+    ? []
+    : [{ key: 'can_upload_images', label: t('accounts.upload_images') }]),
 ])
 const options = computed(() =>
-  props.pages.map((page) => ({ value: page.id, label: `${page.title} · /${page.slug}` })),
+  props.pages.map((page) => ({
+    value: page.id,
+    label: `${page.title} · /${page.slug}${props.limits && hasRights(page.id) ? ` · ${t('accounts.page_has_rights')}` : ''}`,
+  })),
 )
 watch(
   () => props.pages,
@@ -40,12 +49,31 @@ watch(
   { immediate: true },
 )
 const access = computed(() => grants.value.find((grant) => grant.page_id === selectedId.value))
-function checked(key: string, column: string): boolean {
-  if (key === 'can_change_slug') return column === 'write' && Boolean(access.value?.can_change_slug)
-  const level = access.value?.[key as Scope] ?? 'none'
+const limit = computed(() => props.limits?.find((grant) => grant.page_id === selectedId.value))
+function hasRights(pageId: string): boolean {
+  const grant = grants.value.find((item) => item.page_id === pageId)
+  return (
+    grant !== undefined &&
+    (scopes.some((scope) => grant[scope] !== 'none') ||
+      grant.can_change_slug ||
+      Boolean(grant.can_upload_images))
+  )
+}
+function isSwitch(key: string): key is 'can_change_slug' | 'can_upload_images' {
+  return key === 'can_change_slug' || key === 'can_upload_images'
+}
+function checked(from: PageAccessRecord | undefined, key: string, column: string): boolean {
+  if (isSwitch(key)) return column === 'write' && Boolean(from?.[key])
+  const level = from?.[key as Scope] ?? 'none'
   return column === 'read' ? level !== 'none' : level === 'write'
 }
-function update(key: string, column: string, value: CheckboxCheckedState): void {
+function isApplicable(key: string, column: string): boolean {
+  return isSwitch(key) ? column === 'write' : key !== 'analytics' || column === 'read'
+}
+function isWithheld(key: string, column: string): boolean {
+  return props.limits !== undefined && !checked(limit.value, key, column)
+}
+function update(key: string, column: string, value: boolean): void {
   const grant: PageAccessRecord = {
     page_id: selectedId.value,
     profile: 'none',
@@ -57,12 +85,12 @@ function update(key: string, column: string, value: CheckboxCheckedState): void 
     can_change_slug: false,
     ...access.value,
   }
-  if (key === 'can_change_slug') grant.can_change_slug = value === true
+  if (isSwitch(key)) grant[key] = value
   else {
     const scope = key as Scope
-    if (scope === 'analytics') grant.analytics = value === true ? 'read' : 'none'
-    else if (column === 'write') grant[scope] = value === true ? 'write' : 'read'
-    else grant[scope] = value === true ? (grant[scope] === 'write' ? 'write' : 'read') : 'none'
+    if (scope === 'analytics') grant.analytics = value ? 'read' : 'none'
+    else if (column === 'write') grant[scope] = value ? 'write' : 'read'
+    else grant[scope] = value ? (grant[scope] === 'write' ? 'write' : 'read') : 'none'
   }
   grants.value = [...grants.value.filter((item) => item.page_id !== selectedId.value), grant]
 }
@@ -80,6 +108,7 @@ function update(key: string, column: string, value: CheckboxCheckedState): void 
       :options="options"
       :disabled="(disabled && !readonly) || pages.length === 0"
       :placeholder="t('accounts.no_pages')"
+      :content-layer="contentLayer"
     />
     <Transition name="collapse">
       <div v-if="selectedId">
@@ -89,20 +118,27 @@ function update(key: string, column: string, value: CheckboxCheckedState): void 
           :rows="rows"
         >
           <template #cell="{ row, column }">
-            <CheckboxRoot
-              :id="`${idPrefix}-permission-${row.key}-${column.key}`"
-              class="permission-checkbox"
-              :model-value="checked(row.key, column.key)"
-              :disabled="
-                disabled ||
-                (row.key === 'analytics' && column.key === 'write') ||
-                (row.key === 'can_change_slug' && column.key === 'read')
+            <DisabledReasonTooltip
+              :reason="
+                isApplicable(row.key, column.key) && isWithheld(row.key, column.key)
+                  ? t('accounts.right_not_held')
+                  : null
               "
-              :aria-label="`${row.label}: ${column.label}`"
-              @update:model-value="update(row.key, column.key, $event)"
+              :content-layer="contentLayer"
+              reason-as-description
             >
-              <CheckboxIndicator><PhCheck :size="14" /></CheckboxIndicator>
-            </CheckboxRoot>
+              <PermissionCheckbox
+                :id="`${idPrefix}-permission-${row.key}-${column.key}`"
+                :model-value="checked(access, row.key, column.key)"
+                :disabled="
+                  disabled ||
+                  !isApplicable(row.key, column.key) ||
+                  isWithheld(row.key, column.key)
+                "
+                :aria-label="`${row.label}: ${column.label}`"
+                @update:model-value="update(row.key, column.key, $event)"
+              />
+            </DisabledReasonTooltip>
           </template>
         </PermissionsTable>
       </div>
@@ -121,29 +157,5 @@ function update(key: string, column: string, value: CheckboxCheckedState): void 
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
-}
-.permission-checkbox {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--ring);
-  border-radius: 5px;
-  background: var(--muted);
-  color: var(--primary-foreground);
-  cursor: pointer;
-}
-.permission-checkbox[data-state='checked'] {
-  background: var(--primary);
-  border-color: var(--primary);
-}
-.permission-checkbox:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
-}
-.permission-checkbox:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 </style>

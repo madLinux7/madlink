@@ -11,9 +11,11 @@ export interface PageAccessRecord {
   media: 'none' | 'read' | 'write'
   analytics: 'none' | 'read'
   can_change_slug: boolean
+  /** Only on API tokens. */
+  can_upload_images?: boolean
 }
 
-export type PageAccessPayload = Omit<PageAccessRecord, 'id'>
+export type PageAccessPayload = Omit<PageAccessRecord, 'id' | 'can_upload_images'>
 
 export function pageAccessPayload(access: PageAccessPayload): PageAccessPayload {
   return {
@@ -44,12 +46,15 @@ export interface AccountRecord {
   page_access: PageAccessRecord[]
 }
 
-export interface AccountPermissionsPayload {
-  account_version: number
+export interface GlobalPermissions {
+  legal: { create: boolean; edit: boolean; delete: boolean }
   infrastructure?: { edit: boolean }
   instance_wide_legals?: { edit: boolean }
   themes?: { install: boolean; uninstall: boolean }
-  legal: { create: boolean; edit: boolean; delete: boolean }
+}
+
+export interface AccountPermissionsPayload extends GlobalPermissions {
+  account_version: number
   page_access: PageAccessPayload[]
 }
 

@@ -80,6 +80,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/settings/api-tokens',
+      name: 'settings-api-tokens',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/employee',
       name: 'settings-employee',
       component: DashboardView,
