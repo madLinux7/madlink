@@ -148,6 +148,14 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         ];
     }
 
+    /** The stored API token this request signed in with, or null for a dashboard session. */
+    public function apiToken(): ?ApiToken
+    {
+        $token = $this->currentAccessToken();
+
+        return $token instanceof ApiToken && $token->exists ? $token : null;
+    }
+
     public function isSuperadmin(): bool
     {
         return $this->role === AccountRole::Superadmin;

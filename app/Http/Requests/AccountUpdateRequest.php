@@ -15,6 +15,12 @@ class AccountUpdateRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        abort_if(
+            $this->user()?->apiToken() !== null && $this->hasAny(['email', 'password']),
+            403,
+            'API tokens cannot change email addresses or passwords.',
+        );
+
         return $this->user()?->can('update', $this->route('account')) ?? false;
     }
 

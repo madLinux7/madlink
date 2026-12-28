@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\ApiToken;
 use App\Models\Passkey;
 use App\Models\User;
 use App\Services\SqliteConnector;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 use Laravel\Passkeys\Passkeys;
+use Laravel\Sanctum\Sanctum;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
@@ -85,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
             ),
         );
 
+        Sanctum::usePersonalAccessTokenModel(ApiToken::class);
         RateLimiter::for('mcp', static fn (Request $request): Limit => Limit::perMinute(120)
             ->by('mcp:'.$request->user()->currentAccessToken()->getKey()));
 

@@ -155,12 +155,12 @@ class AuthenticationThrottleTest extends TestCase
 
         foreach ($sessionlessRegistrationRequests as [$attempts, $request]) {
             for ($attempt = 0; $attempt < $attempts; $attempt++) {
-                $request()->assertStatus(419);
+                $request()->assertForbidden();
             }
         }
 
         Sanctum::actingAs($user);
-        $this->dashboard()->getJson('/api/v1/security/passkeys/options')->assertOk();
+        $this->withoutToken()->dashboard()->getJson('/api/v1/security/passkeys/options')->assertOk();
     }
 
     public function test_protected_passkey_registration_rejects_unauthenticated_requests_before_throttling(): void

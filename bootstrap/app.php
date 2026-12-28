@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Middleware\EnsureAuthenticationVersion;
 use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Middleware\PreferApiToken;
+use App\Http\Middleware\RefuseApiTokens;
 use App\Http\Middleware\RequireStatefulSession;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -54,6 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $middleware->api(prepend: [
             ForceJsonResponse::class,
+            PreferApiToken::class,
         ]);
         $middleware->web(append: [
             SecurityHeaders::class,
@@ -65,6 +68,8 @@ return Application::configure(basePath: dirname(__DIR__))
             before: [ThrottleRequests::class, ThrottleRequestsWithRedis::class],
             prepend: RequireStatefulSession::class,
         );
+        // A token gets its own refusal instead of the notice about a missing session.
+        $middleware->prependToPriorityList(before: RequireStatefulSession::class, prepend: RefuseApiTokens::class);
 
         // Cookieless middleware group for public page routes. Omits StartSession,
         // VerifyCsrfToken, and ShareErrorsFromSession so no Set-Cookie header is
