@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Mcp\ToolRight;
+use App\Mcp\Tools\Concerns\DescribesAccounts;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
@@ -17,6 +18,8 @@ use Override;
 #[IsOpenWorld(false)]
 final class GetOverviewTool extends MadlinkTool
 {
+    use DescribesAccounts;
+
     #[Override]
     protected function right(): ToolRight
     {
@@ -32,10 +35,7 @@ final class GetOverviewTool extends MadlinkTool
             'user' => ['id' => $user['id'], 'name' => $user['name'], 'role' => $user['role'], 'locale' => $user['locale']],
             'may' => [
                 'create_pages' => $user['permissions']['create_page'],
-                'legal_texts' => $user['global_legal_capabilities'],
-                'instance_wide_legal_texts' => $user['global_instance_wide_legals_capabilities']['edit'],
-                'infrastructure_details' => $user['global_infrastructure_capabilities']['edit'],
-                'themes' => $user['global_theme_capabilities'],
+                ...$this->permissions($user),
                 'manage_employees' => $user['navigation']['sharing'],
                 'manage_instance' => $user['navigation']['account_management'],
             ],

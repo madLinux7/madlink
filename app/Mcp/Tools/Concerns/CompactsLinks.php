@@ -14,14 +14,15 @@ trait CompactsLinks
      */
     private function compactLink(array $link): array
     {
+        $defaults = ['favicon_position' => 'top-left', 'title_position' => 'center', 'hide_title' => false, 'is_top' => false, 'is_visible' => true];
         $settings = array_filter(
             array_diff_key($link, array_flip(['thumbnail_url', 'favicon_url', 'design_presets', 'sort_order', 'created_at', 'updated_at'])),
-            static fn (mixed $value): bool => $value !== null,
+            static fn (mixed $value, string $key): bool => $value !== null && $value !== ($defaults[$key] ?? null),
+            ARRAY_FILTER_USE_BOTH,
         );
-        $defaults = ['favicon_position' => 'top-left', 'title_position' => 'center', 'hide_title' => false, 'is_top' => false, 'is_visible' => true];
 
         return [
-            ...array_diff_key($settings, array_uintersect_assoc($settings, $defaults, static fn (mixed $a, mixed $b): int => (int) ($a !== $b))),
+            ...$settings,
             ...($link['thumbnail_url'] === null ? [] : ['has_thumbnail' => true]),
         ];
     }

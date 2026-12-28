@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\AccountRole;
 use App\Mcp\ToolRight;
 use App\Mcp\Tools\Concerns\EditsPageAccess;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -27,7 +28,7 @@ final class SendInvitationTool extends MadlinkTool
         return [
             'email' => $schema->string()->max(255)->required(),
             'locale' => $schema->string()->enum(['de', 'en'])->description('Language of the email')->required(),
-            'role' => $schema->string()->enum(['employee', 'owner'])->description('owner creates an own account and needs the right "Manage instance"')->required(),
+            'role' => $schema->string()->enum([AccountRole::Employee, AccountRole::Owner])->description('owner creates an own account and needs the right "Manage instance"')->required(),
             'account_owner_id' => $schema->string()->description('Account the employee joins. Default: the own account'),
             'page_access' => $this->pageAccessSchema($schema)->description('Only for employees'),
         ];
@@ -42,7 +43,7 @@ final class SendInvitationTool extends MadlinkTool
     #[Override]
     protected function run(array $input): array
     {
-        if ($input['role'] === 'employee') {
+        if ($input['role'] === AccountRole::Employee->value) {
             $input['account_owner_id'] ??= $this->rest('GET', 'me')['id'];
         }
 

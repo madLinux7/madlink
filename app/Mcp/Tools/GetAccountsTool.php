@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\AccountRole;
 use App\Mcp\ToolRight;
 use App\Mcp\Tools\Concerns\DescribesAccounts;
 use App\Mcp\Tools\Concerns\EditsPageAccess;
@@ -60,7 +61,7 @@ final class GetAccountsTool extends MadlinkTool
             'pagination' => ['total' => \count($accounts), 'per_page' => self::PER_PAGE],
             'owner_invitations' => array_values(array_filter(
                 $this->rest('GET', 'invitations'),
-                static fn (array $invitation): bool => $invitation['role'] === 'owner',
+                static fn (array $invitation): bool => $invitation['role'] === AccountRole::Owner->value,
             )),
         ];
     }
@@ -74,7 +75,7 @@ final class GetAccountsTool extends MadlinkTool
         return [
             ...array_intersect_key($account, array_flip(['id', 'name', 'email', 'role', 'account_owner_id', 'is_active', 'account_version'])),
             'permissions' => $this->permissions($account),
-            ...($account['role'] === 'employee' ? ['page_access' => $this->withoutRowIds($account['page_access'])] : [
+            ...($account['role'] === AccountRole::Employee->value ? ['page_access' => $this->withoutRowIds($account['page_access'])] : [
                 'pages' => $deletion['blockers']['pages'],
                 'limits' => $this->rest('GET', "accounts/{$id}/limits")['quotas'],
             ]),

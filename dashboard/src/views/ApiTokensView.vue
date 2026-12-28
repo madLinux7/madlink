@@ -63,8 +63,8 @@ async function run(
   action: () => Promise<void>,
   success: string | null,
   failure: string,
-): Promise<void> {
-  if (busy.value) return
+): Promise<boolean> {
+  if (busy.value) return false
   busy.value = true
   successOpen.value = false
   errorOpen.value = false
@@ -74,9 +74,11 @@ async function run(
       message.value = success
       successOpen.value = true
     }
+    return true
   } catch {
     message.value = failure
     errorOpen.value = true
+    return false
   } finally {
     busy.value = false
   }
@@ -103,7 +105,7 @@ function returnFocus(event: Event): void {
 
 async function submit(payload: api.TokenPayload, expiresAt: string | null): Promise<void> {
   const token = editing.value
-  await run(
+  const saved = await run(
     async () => {
       if (token) {
         await api.updateToken(token.id, payload)
@@ -115,7 +117,7 @@ async function submit(payload: api.TokenPayload, expiresAt: string | null): Prom
     token ? t('api_tokens.saved') : null,
     t('api_tokens.save_failed'),
   )
-  if (!errorOpen.value) await reload()
+  if (saved) await reload()
 }
 
 async function revoke(): Promise<void> {
