@@ -78,7 +78,7 @@ class ApiTokenStoreRequest extends FormRequest
 
             $exceeded = array_filter(
                 PageAccess::AREAS,
-                static fn (string $area): bool => PageAccessLevel::from($access[$area])->limitedTo($grant->{$area})->value !== $access[$area],
+                static fn (string $area): bool => PageAccessLevel::from($access[$area])->exceeds($grant->{$area}),
             );
             if ($access['can_change_slug'] && ! $grant->can_change_slug) {
                 $exceeded[] = 'can_change_slug';

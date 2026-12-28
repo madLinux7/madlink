@@ -25,6 +25,7 @@ class InvitationService
         private readonly AccountQuotaService $quotas,
         private readonly AccountService $accounts,
         private readonly SecurityAuditService $audit,
+        private readonly RightsDelegationService $delegation,
     ) {}
 
     public function authorize(User $actor, ?Invitation $invitation = null): void
@@ -65,6 +66,7 @@ class InvitationService
                 ->update(['open_email' => null]);
             $this->assertAddressAvailable($email);
             $this->validateTarget($data['role'], $owner, $data['page_access'] ?? []);
+            $this->delegation->pageAccess($actor, $data['page_access'] ?? []);
             if ($data['role'] === 'employee') {
                 $this->quotas->assertGrowth($owner, QuotaType::Employees, 1);
             }
@@ -107,6 +109,7 @@ class InvitationService
                 ->update(['open_email' => null]);
             $this->assertAddressAvailable($fresh->email, $fresh->id);
             $this->validateTarget($fresh->role->value, $owner, $fresh->page_access);
+            $this->delegation->pageAccess($actor, $fresh->page_access);
             if ($fresh->role === AccountRole::Employee && $fresh->status() !== 'pending') {
                 $this->quotas->assertGrowth($owner, QuotaType::Employees, 1);
             }

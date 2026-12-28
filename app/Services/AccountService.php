@@ -24,6 +24,7 @@ class AccountService
         private readonly AuthenticationStateService $authenticationState,
         private readonly SecurityAuditService $audit,
         private readonly ApiTokenService $tokens,
+        private readonly RightsDelegationService $delegation,
     ) {}
 
     /**
@@ -94,6 +95,7 @@ class AccountService
             $changes = Arr::except($data, ['password_confirmation']);
             $account->fill($changes)->save();
             $this->ensureEnabledAccountHasCapability($account);
+            $this->assertActorMayEnable($actor, $account);
 
             $this->authenticationState->rotate(
                 $account,
@@ -159,18 +161,19 @@ class AccountService
                 }
             }
 
+            $permissions = $this->delegation->globalRights($actor, $permissions, $account);
             if ($permissions !== []) {
                 $account->setRelation('globalPermissions', $account->globalPermissions()->updateOrCreate([], $permissions));
             }
 
             $pageIds = [];
-            $existingMedia = $account->pageAccesses()->get()->keyBy('page_id');
+            $existing = $account->pageAccesses()->get()->keyBy('page_id');
 
-            foreach ($data['page_access'] as $access) {
+            foreach ($this->delegation->pageAccess($actor, $data['page_access'], $existing) as $access) {
                 $pageIds[] = $access['page_id'];
 
                 if (! \array_key_exists('media', $access)) {
-                    $access['media'] = $existingMedia->get($access['page_id'])?->media->value ?? 'none';
+                    $access['media'] = $existing->get($access['page_id'])?->media->value ?? 'none';
                 }
 
                 if ($this->accessIsEmpty($access)) {
@@ -191,6 +194,7 @@ class AccountService
             if (\array_key_exists('is_active', $data)) {
                 $account->update(['is_active' => $data['is_active']]);
                 $this->ensureEnabledAccountHasCapability($account);
+                $this->assertActorMayEnable($actor, $account);
                 $disabled = $this->wasDisabled($account);
             } else {
                 $this->deactivateWhenNoEffectiveCapability($account);
@@ -252,6 +256,13 @@ class AccountService
     {
         if ($account->is_active && ! $account->hasAnyEffectiveCapability()) {
             $account->update(['is_active' => false]);
+        }
+    }
+
+    private function assertActorMayEnable(User $actor, User $account): void
+    {
+        if ($account->wasChanged('is_active') && $account->is_active) {
+            $this->delegation->assertMayEnable($actor, $account);
         }
     }
 

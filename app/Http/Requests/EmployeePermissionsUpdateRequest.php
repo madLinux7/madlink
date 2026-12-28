@@ -19,7 +19,8 @@ class EmployeePermissionsUpdateRequest extends AccountPermissionsUpdateRequest
     public function rules(): array
     {
         $rules = parent::rules();
-        unset($rules['account_version'], $rules['legal'], $rules['legal.create'], $rules['legal.edit'], $rules['legal.delete']);
+        unset($rules['legal'], $rules['legal.create'], $rules['legal.edit'], $rules['legal.delete']);
+        $rules['account_version'] = ['sometimes', 'integer', 'min:1'];
         $rules['legal'] = ['missing'];
         $rules['infrastructure'] = ['missing'];
         $rules['instance_wide_legals'] = ['missing'];

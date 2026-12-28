@@ -5,6 +5,7 @@ export interface EmployeeRecord {
   id: string
   name: string
   email: string
+  account_version: number
   is_active: boolean
   page_access: PageAccessRecord[]
 }
@@ -13,10 +14,12 @@ export async function getEmployees(): Promise<EmployeeRecord[]> {
 }
 export async function saveEmployeePermissions(
   id: string,
+  account_version: number,
   page_access: PageAccessRecord[],
   is_active?: boolean,
 ): Promise<void> {
   await client.put(`/employees/${id}/permissions`, {
+    account_version,
     page_access: page_access.map(pageAccessPayload),
     ...(is_active === undefined ? {} : { is_active }),
   })

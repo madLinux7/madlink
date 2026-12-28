@@ -46,14 +46,14 @@ async function load(): Promise<void> {
   quota.value = snapshot
   if (!items.some((item) => item.id === selectedId.value)) selectedId.value = items[0]?.id ?? ''
 }
-async function run(action: () => Promise<void>, successMessage: string): Promise<void> {
+async function run(action: () => Promise<void>, successMessage: () => string): Promise<void> {
   busy.value = true
   success.value = false
   error.value = false
   try {
     await action()
     await load()
-    message.value = successMessage
+    message.value = successMessage()
     success.value = true
   } catch (caught: unknown) {
     const response = (
@@ -65,7 +65,9 @@ async function run(action: () => Promise<void>, successMessage: string): Promise
         ? t('sharing.invalid_permissions')
         : response?.status === 403
           ? t('sharing.denied')
-          : t('accounts.action_failed')
+          : response?.status === 409
+            ? t('accounts.permissions_conflict')
+            : t('accounts.action_failed')
     error.value = true
   } finally {
     busy.value = false
@@ -74,17 +76,26 @@ async function run(action: () => Promise<void>, successMessage: string): Promise
 function saveEmployee(): void {
   const employee = selected.value
   if (!employee) return
-  const employeeId = employee.id
-  const desiredActive = active.value
+  // Sending an unchanged state would refuse the withdrawal of the last right.
+  const desiredActive = active.value === employee.is_active ? undefined : active.value
   const permissions = grants.value.map((grant) => ({ ...grant }))
   void run(
-    () => api.saveEmployeePermissions(employeeId, permissions, desiredActive),
-    t('accounts.updated'),
+    () =>
+      api.saveEmployeePermissions(
+        employee.id,
+        employee.account_version,
+        permissions,
+        desiredActive,
+      ),
+    () =>
+      desiredActive === undefined && employee.is_active && selected.value?.is_active === false
+        ? t('sharing.disabled_without_rights')
+        : t('accounts.updated'),
   )
 }
 function remove(): void {
   confirmDelete.value = false
-  if (selected.value) void run(() => api.deleteEmployee(selectedId.value), t('accounts.deleted'))
+  if (selected.value) void run(() => api.deleteEmployee(selectedId.value), () => t('accounts.deleted'))
 }
 onMounted(async () => {
   try {

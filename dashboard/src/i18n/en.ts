@@ -639,6 +639,8 @@ export default {
     manage_employees: 'Manage employees',
 
     no_capability: 'Activation requires at least one effective permission.',
+    disabled_without_rights:
+      'Saved. The employee has no permissions left and was therefore disabled.',
     invalid_permissions: 'Invalid grants. Reload employees and pages.',
     denied: 'You cannot manage this employee.',
 

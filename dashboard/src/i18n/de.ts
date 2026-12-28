@@ -650,6 +650,8 @@ export default {
     manage_employees: 'Mitarbeiter verwalten',
 
     no_capability: 'Aktivierung benötigt mindestens ein wirksames Recht.',
+    disabled_without_rights:
+      'Gespeichert. Der Mitarbeiter hat keine Rechte mehr und wurde deshalb deaktiviert.',
     invalid_permissions: 'Freigaben ungültig. Mitarbeiter und Seiten neu laden.',
     denied: 'Keine Berechtigung für diesen Mitarbeiter.',
 

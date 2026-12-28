@@ -143,6 +143,24 @@ class EmployeeSharingTest extends TestCase
         $this->assertSame(1, $employee->tokens()->count());
     }
 
+    public function test_outdated_version_refuses_the_permission_save(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $employee = User::factory()->employee($owner)->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        Sanctum::actingAs($owner);
+        $url = "/api/v1/employees/{$employee->id}/permissions";
+        $version = $this->getJson('/api/v1/employees')->assertOk()->json('data.0.account_version');
+
+        $this
+            ->putJson($url, ['account_version' => $version, 'page_access' => [$this->grant($page, 'write')]])
+            ->assertOk()
+            ->assertJsonPath('data.account_version', $version + 1);
+        $this->putJson($url, ['account_version' => $version, 'page_access' => []])->assertConflict();
+
+        $this->assertSame('write', $employee->pageAccesses()->sole()->media->value);
+    }
+
     public function test_owner_saves_grants_and_status_together(): void
     {
         $owner = User::factory()->owner()->create();

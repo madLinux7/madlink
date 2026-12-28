@@ -20,6 +20,11 @@ enum PageAccessLevel: string
         return $this === self::Write;
     }
 
+    public function exceeds(self $limit): bool
+    {
+        return $this->limitedTo($limit) !== $this;
+    }
+
     /** The lower of the two levels. */
     public function limitedTo(self $limit): self
     {

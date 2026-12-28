@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\AccountService;
 use App\Services\ApiTokenService;
 use App\Services\AuthenticationStateService;
+use App\Services\RightsDelegationService;
 use App\Services\SecurityAuditService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ final class PageAccessController extends Controller
         private readonly AuthenticationStateService $authenticationState,
         private readonly SecurityAuditService $audit,
         private readonly ApiTokenService $tokens,
+        private readonly RightsDelegationService $delegation,
     ) {}
 
     public function update(
@@ -36,8 +38,13 @@ final class PageAccessController extends Controller
     ): JsonResponse {
         $access = DB::transaction(function () use ($request, $account, $page): ?PageAccess {
             $this->accounts->ensurePageGrantsBelongToAccount($account, [['page_id' => $page->id]]);
-            $attributes = $request->validated();
-            $attributes['media'] ??= $account->pageAccesses()->whereBelongsTo($page)->first()?->media->value ?? 'none';
+            $stored = $account->pageAccesses()->whereBelongsTo($page)->get()->keyBy('page_id');
+            [$attributes] = $this->delegation->pageAccess(
+                $request->user(),
+                [['page_id' => $page->id, ...$request->validated()]],
+                $stored,
+            );
+            $attributes['media'] ??= $stored->first()?->media->value ?? 'none';
 
             if ($this->accounts->accessIsEmpty($attributes)) {
                 $account->pageAccesses()->whereBelongsTo($page)->delete();
