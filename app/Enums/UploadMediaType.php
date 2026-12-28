@@ -44,6 +44,12 @@ enum UploadMediaType: string
         };
     }
 
+    /** @return list<string> the file types that may be uploaded for a slot; an SVG is rendered where the slot needs pixels */
+    public static function uploadTypes(string $kind): array
+    {
+        return array_values(array_unique([...self::libraryTypes($kind), self::Svg->value]));
+    }
+
     public function extension(): string
     {
         return match ($this) {

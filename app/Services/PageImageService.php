@@ -63,6 +63,17 @@ class PageImageService
         return $result;
     }
 
+    /** Identifies the image that is in the place now. */
+    public function fingerprint(Page $page, PageImageSlot $slot, ?string $linkId): string
+    {
+        return hash('sha256', (string) match ($slot) {
+            PageImageSlot::ProfileImage => $page->image_path,
+            PageImageSlot::ShareImage => $page->og_image_path,
+            PageImageSlot::Background => $page->background_path,
+            PageImageSlot::LinkThumbnail => $page->links()->findOrFail($linkId)->thumbnail_path,
+        });
+    }
+
     /**
      * A new version is only returned for an area whose sent version was current. Otherwise the client would get the
      * number of a change it never saw, and its next write would overwrite that change.

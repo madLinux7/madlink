@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 use Override;
 
 /** Takes one source. What a file may be is checked by its content when it is staged. */
-class PageImageStoreRequest extends PageImageDestroyRequest
+class PageImageStoreRequest extends PageImageRequest
 {
     #[Override]
     public function authorize(): bool

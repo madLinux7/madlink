@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\PageImageSlot;
 use App\Exceptions\QuotaExceededException;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PageImageDestroyRequest;
+use App\Http\Requests\PageImageRequest;
 use App\Http\Requests\PageImageStoreRequest;
 use App\Http\Traits\ApiResponse;
 use App\Models\Page;
@@ -29,7 +29,7 @@ final class PageImageController extends Controller
     {
         $image = $request->source();
         try {
-            return $this->respond($this->images->place(
+            return $this->result($this->images->place(
                 $request,
                 $page,
                 $slot,
@@ -47,9 +47,9 @@ final class PageImageController extends Controller
         }
     }
 
-    public function destroy(PageImageDestroyRequest $request, Page $page, PageImageSlot $slot): JsonResponse
+    public function destroy(PageImageRequest $request, Page $page, PageImageSlot $slot): JsonResponse
     {
-        return $this->respond($this->images->place(
+        return $this->result($this->images->place(
             $request,
             $page,
             $slot,
@@ -57,15 +57,5 @@ final class PageImageController extends Controller
             $request->revisions(),
             $request->validated('link_id'),
         ));
-    }
-
-    /** @param array{status: int, message: string, data?: array<string, mixed>, errors?: array<string, mixed>} $result */
-    private function respond(array $result): JsonResponse
-    {
-        return response()->json([
-            'data' => $result['data'] ?? null,
-            'message' => $result['message'],
-            'errors' => $result['errors'] ?? null,
-        ], $result['status']);
     }
 }

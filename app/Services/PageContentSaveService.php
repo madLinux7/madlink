@@ -58,7 +58,7 @@ class PageContentSaveService
         $preflightPage = Page::withoutGlobalScopes()->findOrFail($routePage->id);
         $preflightConflicts = $this->conflicts($preflightPage, $payload);
         if ($preflightConflicts !== [] && ! ($payload['force'] ?? false)) {
-            return $this->conflictResult($preflightPage, $preflightConflicts);
+            return self::conflictResult($preflightPage, $preflightConflicts);
         }
 
         if (isset($payload['links']) && $user->can('writeLinks', $routePage)) {
@@ -183,7 +183,7 @@ class PageContentSaveService
                 $conflicts = $this->conflicts($page, $savePayload);
 
                 if ($conflicts !== [] && ! ($savePayload['force'] ?? false)) {
-                    return $this->conflictResult($page, $conflicts);
+                    return self::conflictResult($page, $conflicts);
                 }
 
                 if (isset($savePayload['links']) && $user->can('writeLinks', $page)) {
@@ -369,7 +369,7 @@ class PageContentSaveService
     }
 
     /** @param array<int, string> $conflicts */
-    private function conflictResult(Page $page, array $conflicts): array
+    public static function conflictResult(Page $page, array $conflicts): array
     {
         return [
             'status' => 409,

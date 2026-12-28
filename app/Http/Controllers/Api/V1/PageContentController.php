@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Exceptions\QuotaExceededException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PageContentSaveRequest;
+use App\Http\Traits\ApiResponse;
 use App\Models\Page;
 use App\Services\PageContentSaveService;
 use Illuminate\Database\QueryException;
@@ -17,6 +18,8 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class PageContentController extends Controller
 {
+    use ApiResponse;
+
     public function __construct(
         private readonly PageContentSaveService $service,
     ) {}
@@ -46,10 +49,6 @@ final class PageContentController extends Controller
             ], 422);
         }
 
-        return response()->json([
-            'data' => $result['data'] ?? null,
-            'message' => $result['message'],
-            'errors' => $result['errors'] ?? null,
-        ], $result['status']);
+        return $this->result($result);
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\GlobalSettingsController;
+use App\Http\Controllers\Api\V1\ImageUploadController;
 use App\Http\Controllers\Api\V1\InstanceLegalController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalController;
@@ -40,6 +41,7 @@ use App\Http\Controllers\Api\V1\ThemeController;
 use App\Http\Controllers\Api\V1\ThemeUpdateController;
 use App\Http\Controllers\Api\V1\UserSecurityController;
 use App\Http\Controllers\MediaFileController;
+use App\Http\Middleware\AuthenticateImageUpload;
 use App\Http\Middleware\LockAccountSecurity;
 use App\Http\Middleware\LockOwnershipContext;
 use App\Http\Middleware\LockUserSecurity;
@@ -49,6 +51,7 @@ use App\Http\Middleware\RequireStatefulSession;
 use App\Services\InstanceLegalService;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
     Route::get('/license-texts/{id}.txt', LicenseTextController::class)
@@ -87,6 +90,12 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
         ->middleware([RequireStatefulSession::class, 'throttle:passkeys']);
     Route::post('/auth/passkeys', [PasskeyController::class, 'login'])
         ->middleware([RequireStatefulSession::class, 'throttle:passkeys']);
+
+    // The signed address stands for the API token it was created with. The page is named by its ID, so a new slug does not break it.
+    Route::post('/image-uploads/{page}/{slot}', [ImageUploadController::class, 'store'])
+        ->middleware([AuthenticateImageUpload::class, 'auth.version', LockOwnershipContext::class])
+        ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+        ->name('api.image-uploads.store');
 
     // Authenticated routes
     Route::middleware(['auth:sanctum', 'auth.version', RefuseApiTokens::class, LockOwnershipContext::class])->group(function () {
@@ -193,6 +202,7 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
                 Route::put('/support', [PageController::class, 'updateSupport']);
                 Route::post('/images/{slot}', [PageImageController::class, 'store']);
                 Route::delete('/images/{slot}', [PageImageController::class, 'destroy']);
+                Route::post('/image-uploads/{slot}', [ImageUploadController::class, 'create']);
                 Route::get('/legal', [LegalController::class, 'pageAssignment']);
                 Route::get('/legal-options', [LegalController::class, 'pageOptions']);
 

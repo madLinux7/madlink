@@ -23,6 +23,7 @@
 			fields {
 				uri query {
 					replace authorization REDACTED
+					replace signature REDACTED
 				}
 			}
 		}

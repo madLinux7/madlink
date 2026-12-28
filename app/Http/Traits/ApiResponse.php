@@ -31,6 +31,16 @@ trait ApiResponse
         ], $status);
     }
 
+    /** @param array{status: int, message: string, data?: array<string, mixed>, errors?: array<string, mixed>} $result */
+    protected function result(array $result): JsonResponse
+    {
+        return response()->json([
+            'data' => $result['data'] ?? null,
+            'message' => $result['message'],
+            'errors' => $result['errors'] ?? null,
+        ], $result['status']);
+    }
+
     protected function notFound(string $message = 'Not found'): JsonResponse
     {
         return $this->error($message, 404);
