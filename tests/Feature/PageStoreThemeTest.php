@@ -48,6 +48,15 @@ class PageStoreThemeTest extends TestCase
         $this->assertTrue($page->theme_config['avatar']['custom']);
     }
 
+    public function test_a_page_takes_its_title_from_the_request_or_from_the_address(): void
+    {
+        Sanctum::actingAs(User::factory()->owner()->create());
+
+        $this->postJson('/api/v1/pages', ['slug' => 'titled', 'title' => 'My page'])->assertCreated()->assertJsonPath('data.title', 'My page');
+        $this->postJson('/api/v1/pages', ['slug' => 'untitled'])->assertCreated()->assertJsonPath('data.title', 'untitled');
+        $this->postJson('/api/v1/pages', ['slug' => 'empty', 'title' => ''])->assertUnprocessable()->assertJsonValidationErrors('title');
+    }
+
     public function test_a_faulty_theme_is_rejected_without_creating_a_page(): void
     {
         $root = storage_path('framework/testing/page-store-theme-'.uniqid());

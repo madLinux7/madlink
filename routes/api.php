@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\V1\PageSetupController;
 use App\Http\Controllers\Api\V1\PasskeyController;
 use App\Http\Controllers\Api\V1\PasswordRecoveryController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\SettingValuesController;
 use App\Http\Controllers\Api\V1\SetupController;
 use App\Http\Controllers\Api\V1\TemporaryFaviconController;
 use App\Http\Controllers\Api\V1\TemporaryMediaController;
@@ -237,6 +238,7 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
             Route::get('/themes', [ThemeController::class, 'themes']);
             Route::get('/themes/diagnostics', [ThemeController::class, 'diagnostics']);
             Route::get('/gradients', [ThemeController::class, 'gradients']);
+            Route::get('/setting-values', SettingValuesController::class);
 
             // Legal configs (belong to User, not tied to a specific page initially)
             Route::get('/legal-infrastructure', [LegalInfrastructureController::class, 'show']);

@@ -216,7 +216,10 @@ class AccountService
             $preview = app(AccountDeletionService::class)->preview($account);
             if (! $preview['allowed']) {
                 throw ValidationException::withMessages([
-                    'account' => ['Resolve all deletion blockers before deleting this account.'],
+                    'account' => [
+                        'Resolve all deletion blockers before deleting this account.',
+                        ...AccountDeletionService::describe($preview['blockers']),
+                    ],
                 ]);
             }
 

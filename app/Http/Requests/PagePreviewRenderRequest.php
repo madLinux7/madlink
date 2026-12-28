@@ -153,7 +153,7 @@ class PagePreviewRenderRequest extends FormRequest
             'link_delta.patches.*.favicon_position' => [
                 'sometimes',
                 'string',
-                Rule::in(['top-left', 'top-right', 'none']),
+                Rule::in(Link::FAVICON_POSITIONS),
             ],
             'link_delta.patches.*.favicon_key' => [
                 'sometimes',
@@ -162,20 +162,20 @@ class PagePreviewRenderRequest extends FormRequest
                 'size:64',
                 'regex:/^[a-f0-9]{64}$/',
             ],
-            'link_delta.patches.*.title_position' => ['sometimes', 'string', Rule::in(['center', 'top', 'bottom'])],
+            'link_delta.patches.*.title_position' => ['sometimes', 'string', Rule::in(Link::TITLE_POSITIONS)],
             'link_delta.patches.*.hide_title' => ['sometimes', 'boolean'],
             'link_delta.patches.*.thumbnail_position' => [
                 'sometimes',
                 'nullable',
                 'string',
-                Rule::in(['left', 'right', 'none']),
+                Rule::in(Link::THUMBNAIL_POSITIONS),
             ],
             'link_delta.patches.*.thumbnail_asset_key' => ['sometimes', 'nullable', 'ulid'],
             'link_delta.patches.*.thumbnail_type' => [
                 'sometimes',
                 'nullable',
                 'string',
-                Rule::in(['rect', 'round', 'rounded']),
+                Rule::in(Link::THUMBNAIL_TYPES),
             ],
             'link_delta.patches.*.is_top' => ['sometimes', 'boolean'],
             'link_delta.patches.*.custom_css' => [
@@ -205,7 +205,7 @@ class PagePreviewRenderRequest extends FormRequest
             'link_delta.creates.*.favicon_position' => [
                 'sometimes',
                 'string',
-                Rule::in(['top-left', 'top-right', 'none']),
+                Rule::in(Link::FAVICON_POSITIONS),
             ],
             'link_delta.creates.*.favicon_key' => [
                 'sometimes',
@@ -214,20 +214,20 @@ class PagePreviewRenderRequest extends FormRequest
                 'size:64',
                 'regex:/^[a-f0-9]{64}$/',
             ],
-            'link_delta.creates.*.title_position' => ['sometimes', 'string', Rule::in(['center', 'top', 'bottom'])],
+            'link_delta.creates.*.title_position' => ['sometimes', 'string', Rule::in(Link::TITLE_POSITIONS)],
             'link_delta.creates.*.hide_title' => ['sometimes', 'boolean'],
             'link_delta.creates.*.thumbnail_position' => [
                 'sometimes',
                 'nullable',
                 'string',
-                Rule::in(['left', 'right', 'none']),
+                Rule::in(Link::THUMBNAIL_POSITIONS),
             ],
             'link_delta.creates.*.thumbnail_asset_key' => ['sometimes', 'nullable', 'ulid'],
             'link_delta.creates.*.thumbnail_type' => [
                 'sometimes',
                 'nullable',
                 'string',
-                Rule::in(['rect', 'round', 'rounded']),
+                Rule::in(Link::THUMBNAIL_TYPES),
             ],
             'link_delta.creates.*.is_top' => ['sometimes', 'boolean'],
             'link_delta.creates.*.custom_css' => [

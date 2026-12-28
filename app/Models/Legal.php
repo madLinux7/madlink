@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\LegalType;
+use App\Theming\ValidThemeScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -103,9 +104,10 @@ class Legal extends Model
         return $this->type === LegalType::Imprint || $this->is_active;
     }
 
+    /** Includes pages with a faulty theme: the text is still assigned to them. */
     public function pages(): BelongsToMany
     {
-        return $this->belongsToMany(Page::class, 'page_legal_map')->withTimestamps();
+        return $this->belongsToMany(Page::class, 'page_legal_map')->withoutGlobalScope(ValidThemeScope::class)->withTimestamps();
     }
 
     /** Scope by legal document type. */

@@ -24,7 +24,7 @@ trait HasDesignConfigRules
                 'sometimes',
                 ...array_filter(
                     $fieldRules,
-                    static fn (mixed $rule): bool => ! (is_string($rule) && str_starts_with($rule, 'required_if:')),
+                    static fn (mixed $rule): bool => ! (\is_string($rule) && str_starts_with($rule, 'required_if:')),
                 ),
             ];
         }
@@ -35,15 +35,17 @@ trait HasDesignConfigRules
     /**
      * Check dependencies against saved values plus the draft without adding saved
      * or computed values to the request's validated write payload.
+     *
+     * @param  array<string, mixed>|null  $saved  when the save changes the saved values before it applies the draft
      */
-    private function validateDesignConfigDependencies(Validator $validator, string $prefix): void
+    private function validateDesignConfigDependencies(Validator $validator, string $prefix, ?array $saved = null): void
     {
         $updates = $this->input($prefix);
-        if (! is_array($updates) || $validator->errors()->has($prefix)) {
+        if (! \is_array($updates) || $validator->errors()->has($prefix)) {
             return;
         }
 
-        $current = Arr::only($this->route('page')->theme_config ?? [], DesignConfigRules::KEYS);
+        $current = Arr::only($saved ?? $this->route('page')->theme_config ?? [], DesignConfigRules::KEYS);
         $data = [];
         Arr::set($data, $prefix, array_replace_recursive($current, $updates));
         $dependencies = ValidatorFactory::make($data, $this->designConfigDependencyRules($prefix));
@@ -64,7 +66,7 @@ trait HasDesignConfigRules
             DesignConfigRules::rules($prefix),
             static fn (array $rules): bool => array_any(
                 $rules,
-                static fn (mixed $rule): bool => is_string($rule) && str_starts_with($rule, 'required_if:'),
+                static fn (mixed $rule): bool => \is_string($rule) && str_starts_with($rule, 'required_if:'),
             ),
         );
     }

@@ -1217,6 +1217,8 @@ export default {
     delete_label: 'Delete “{name}”',
     delete_description: 'Permanently delete “{name}”?',
     delete_affected_pages: 'The document will be removed from these pages:',
+    used_on: 'Used on:',
+    other_assigned_pages: 'Other pages you have no access to: {count}',
     deleted: 'Document deleted.',
     delete_failed: 'The document could not be deleted.',
     read_only: 'Read-only access',

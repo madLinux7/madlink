@@ -8,13 +8,14 @@ use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Str;
+use Override;
 
 class SocialLinkUrl implements DataAwareRule, ValidationRule
 {
     private const string HTTP_URL_PATTERN = '/^https?:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?::[0-9]{1,5})?(?:[\/?#][^\s]*)?$/i';
 
     /** @var array<string, list<string>> */
-    private const array PLATFORM_HOSTS = [
+    public const array PLATFORM_HOSTS = [
         'facebook' => ['facebook.com'],
         'twitter' => ['twitter.com', 'x.com'],
         'instagram' => ['instagram.com'],
@@ -55,7 +56,7 @@ class SocialLinkUrl implements DataAwareRule, ValidationRule
     /** @var array<string, mixed> */
     protected array $data = [];
 
-    #[\Override]
+    #[Override]
     public function setData(array $data): static
     {
         $this->data = $data;
@@ -63,12 +64,12 @@ class SocialLinkUrl implements DataAwareRule, ValidationRule
         return $this;
     }
 
-    #[\Override]
+    #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $platform = data_get($this->data, Str::beforeLast($attribute, '.').'.platform');
         $valid =
-            is_string($value)
+            \is_string($value)
             && (
                 $platform === 'email'
                     ? preg_match('/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i', $value) === 1
@@ -88,7 +89,7 @@ class SocialLinkUrl implements DataAwareRule, ValidationRule
         }
 
         $host = parse_url($value, PHP_URL_HOST);
-        if (! is_string($host) || ! isset(self::PLATFORM_HOSTS[$platform])) {
+        if (! \is_string($host) || ! isset(self::PLATFORM_HOSTS[$platform])) {
             return false;
         }
 

@@ -70,6 +70,16 @@ class FontService
         return array_keys(self::FONTS);
     }
 
+    /** @return list<array{value: string, name: string, fixed_weight: int|null}> */
+    public static function options(): array
+    {
+        return array_map(static fn (string $key): array => [
+            'value' => $key,
+            'name' => self::FONTS[$key]['family'],
+            'fixed_weight' => self::FONTS[$key]['fixedWeight'] ?? null,
+        ], self::keys());
+    }
+
     /**
      * @return array{
      *     head: array{key: string, family: string, file: string, url: string, fixedWeight: int|null, style: string, weight: int},

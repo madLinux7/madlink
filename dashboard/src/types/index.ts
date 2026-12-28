@@ -405,6 +405,7 @@ export interface Legal {
     slug: string
     title: string
   }>
+  other_assigned_pages_count?: number
   company: string | null
   contact_persons: string | null
   address: string | null

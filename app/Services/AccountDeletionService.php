@@ -47,9 +47,26 @@ class AccountDeletionService
             ] : [];
 
         return [
-            'allowed' =>
-                ! $account->isSuperadmin() && collect($blockers)->every(fn (array $items): bool => $items === []),
+            'allowed' => ! $account->isSuperadmin() && collect($blockers)->every(fn (array $items): bool => $items === []),
             'blockers' => $blockers,
         ];
+    }
+
+    /**
+     * @param  array<string, list<array<string, mixed>>>  $blockers
+     * @return list<string> one line per type with its count and the first 20 names
+     */
+    public static function describe(array $blockers): array
+    {
+        $lines = [];
+        foreach (array_filter($blockers) as $type => $items) {
+            $names = array_map(
+                static fn (array $item): string => $item['slug'] ?? $item['display_name'] ?? $item['email'] ?? $item['original_name'] ?? $item['id'],
+                \array_slice($items, 0, 20),
+            );
+            $lines[] = \sprintf('%s: %d (%s)', $type, \count($items), implode(', ', $names));
+        }
+
+        return $lines;
     }
 }

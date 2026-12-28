@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { Legal, LegalType } from '@/types'
 import { useLegalStore } from '@/stores/legal'
 import { useAuthStore } from '@/stores/auth'
+import LegalAssignedPages from './LegalAssignedPages.vue'
 import LegalInfrastructureReviewNotice from './LegalInfrastructureReviewNotice.vue'
 import LegalConfigEditor from './LegalConfigEditor.vue'
 import LegalInstanceAssignment from './LegalInstanceAssignment.vue'
@@ -283,6 +284,11 @@ async function deleteLegal() {
         >
           {{ t('legal.read_only') }}
         </div>
+        <LegalAssignedPages
+          class="legal-used-on"
+          :legal="activeLegal"
+          :title="t('legal.used_on')"
+        />
         <fieldset
           v-if="isCreating || activeLegal"
           :disabled="Boolean(activeLegal && !activeLegal.permissions.update)"
@@ -323,20 +329,11 @@ async function deleteLegal() {
       @close-auto-focus="restoreDeleteFocus"
     >
       <template #details>
-        <div
-          v-if="legalToDelete?.assigned_pages?.length"
+        <LegalAssignedPages
           class="legal-delete-pages"
-        >
-          <p>{{ t('legal.delete_affected_pages') }}</p>
-          <ol class="numbered-list">
-            <li
-              v-for="page in legalToDelete.assigned_pages"
-              :key="page.id"
-            >
-              /{{ page.slug }}
-            </li>
-          </ol>
-        </div>
+          :legal="legalToDelete"
+          :title="t('legal.delete_affected_pages')"
+        />
       </template>
     </ConfirmDialog>
     <SuccessToast
@@ -496,14 +493,10 @@ async function deleteLegal() {
 
 .legal-delete-pages {
   margin-top: 12px;
-  color: var(--muted-foreground);
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 
-.legal-delete-pages ol {
-  margin-top: 4px;
+.legal-used-on {
+  margin-bottom: 16px;
 }
 
 .legal-editor-pane {

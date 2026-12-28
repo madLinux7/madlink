@@ -1232,6 +1232,8 @@ export default {
     delete_label: '„{name}“ löschen',
     delete_description: 'Möchtest du „{name}“ endgültig löschen?',
     delete_affected_pages: 'Das Dokument wird von diesen Seiten entfernt:',
+    used_on: 'Verwendet auf:',
+    other_assigned_pages: 'Weitere Seiten ohne Zugriff für dich: {count}',
     deleted: 'Dokument gelöscht.',
     delete_failed: 'Das Dokument konnte nicht gelöscht werden.',
     read_only: 'Nur Lesezugriff',

@@ -26,12 +26,22 @@ final class DesignConfigRules
         'accent_color_active',
     ];
 
+    public const array BACKGROUNDS = ['gradient', 'profile_pic', 'custom'];
+
+    public const array LINK_BUTTON_FORMS = ['rect', 'rounded'];
+
+    public const array LINK_BUTTON_TYPES = ['filled', 'outlined'];
+
+    public const array SHADOW_TYPES = ['drop_right', 'drop_left', 'none', 'plain', 'inset', 'lgbtq', 'glossy'];
+
+    public const array QR_CODES = ['toggle', 'always', 'hide'];
+
     /** @return array<string, list<mixed>> */
     public static function rules(string $prefix, bool $requireAvatarDefaults = false): array
     {
         $rules = [
             $prefix => ['sometimes', 'array:'.implode(',', self::KEYS)],
-            $prefix.'.background' => ['sometimes', 'string', 'in:gradient,profile_pic,custom'],
+            $prefix.'.background' => ['sometimes', 'string', Rule::in(self::BACKGROUNDS)],
             $prefix.'.gradient' => [
                 'sometimes',
                 'string',
@@ -53,14 +63,14 @@ final class DesignConfigRules
             ],
             $prefix.'.link_button.gap_x' => ['sometimes', 'integer:strict', 'between:0,228'],
             $prefix.'.link_button.gap_y' => ['sometimes', 'integer:strict', 'between:8,72'],
-            $prefix.'.link_button.form' => ['sometimes', 'string', 'in:rect,rounded'],
+            $prefix.'.link_button.form' => ['sometimes', 'string', Rule::in(self::LINK_BUTTON_FORMS)],
             $prefix.'.link_button.shadow_type' => [
                 'sometimes',
                 'string',
-                'in:drop_right,drop_left,none,plain,inset,lgbtq,glossy',
+                Rule::in(self::SHADOW_TYPES),
             ],
-            $prefix.'.link_button.type' => ['sometimes', 'string', 'in:filled,outlined'],
-            $prefix.'.qr_code' => ['sometimes', 'string', 'in:toggle,always,hide'],
+            $prefix.'.link_button.type' => ['sometimes', 'string', Rule::in(self::LINK_BUTTON_TYPES)],
+            $prefix.'.qr_code' => ['sometimes', 'string', Rule::in(self::QR_CODES)],
             $prefix.'.accent_color' => [
                 'required_if:'.$prefix.'.accent_color_active,true',
                 'nullable',

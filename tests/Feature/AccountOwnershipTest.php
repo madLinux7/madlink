@@ -107,6 +107,25 @@ class AccountOwnershipTest extends TestCase
         $this->deleteJson("/api/v1/accounts/{$owner->id}")->assertOk();
     }
 
+    public function test_refused_deletion_names_what_blocks_it(): void
+    {
+        $owner = User::factory()->owner()->create();
+        Page::factory()->count(2)->sequence(['slug' => 'first'], ['slug' => 'second'])->create(['owner_user_id' => $owner->id]);
+        Sanctum::actingAs(User::factory()->superadmin()->create());
+        $refusal = fn (): string => $this
+            ->deleteJson("/api/v1/accounts/{$owner->id}")
+            ->assertUnprocessable()
+            ->json('errors.account.1');
+
+        $this->assertMatchesRegularExpression('/^pages: 2 \((first, second|second, first)\)$/', $refusal());
+
+        Page::factory()->count(20)->create(['owner_user_id' => $owner->id]);
+        $this->assertStringStartsWith('pages: 22 (', $refusal());
+        $this->assertSame(19, substr_count($refusal(), ', '));
+        $this->assertSame(22, Page::query()->where('owner_user_id', $owner->id)->count());
+        $this->assertModelExists($owner);
+    }
+
     public function test_owners_and_employees_only_access_pages_of_their_account_and_admin_retains_global_access(): void
     {
         $admin = User::factory()->superadmin()->create();

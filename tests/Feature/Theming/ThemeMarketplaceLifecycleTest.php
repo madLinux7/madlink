@@ -280,7 +280,10 @@ final class ThemeMarketplaceLifecycleTest extends TestCase
             ->assertJsonPath('data.foreign_usage', true)
             ->assertJsonPath('data.pages', [])
             ->assertDontSee('Secret');
-        $this->deleteJson('/api/v1/themes/example')->assertConflict();
+        $refusal = fn (): string => $this->deleteJson('/api/v1/themes/example')->assertConflict()->json('message');
+        $this->assertStringEndsWith('first. Pages you cannot see use it too.', $refusal());
+        Page::factory()->create(['owner_user_id' => $owner->id, 'theme' => 'example', 'slug' => 'own-page']);
+        $this->assertStringEndsWith('first. Pages: 1 (own-page). Pages you cannot see use it too.', $refusal());
         $this->assertDirectoryExists($this->root.'/example');
     }
 

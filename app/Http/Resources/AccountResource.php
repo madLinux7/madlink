@@ -25,10 +25,10 @@ class AccountResource extends JsonResource
             'global_infrastructure_capabilities' => $this->effectiveGlobalInfrastructureCapabilities(),
             'global_instance_wide_legals_capabilities' => $this->effectiveGlobalInstanceWideLegalsCapabilities(),
             'global_theme_capabilities' => $this->effectiveGlobalThemeCapabilities(),
-            'authentication_methods' => [
+            'authentication_methods' => $this->when($request->user()?->apiToken() === null, fn (): array => [
                 'totp' => $this->two_factor_confirmed_at !== null,
                 'passkeys' => $this->whenCounted('passkeys'),
-            ],
+            ]),
             'page_access' => PageAccessResource::collection($this->whenLoaded('pageAccesses')),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

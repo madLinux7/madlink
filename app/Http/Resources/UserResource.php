@@ -32,11 +32,11 @@ class UserResource extends JsonResource
             'global_infrastructure_capabilities' => $this->effectiveGlobalInfrastructureCapabilities(),
             'global_instance_wide_legals_capabilities' => $this->effectiveGlobalInstanceWideLegalsCapabilities(),
             'global_theme_capabilities' => $this->effectiveGlobalThemeCapabilities(),
-            'authentication_methods' => [
+            'authentication_methods' => $this->when($request->user()?->apiToken() === null, fn (): array => [
                 'password' => $this->password !== null,
                 'totp' => $this->two_factor_confirmed_at !== null,
                 'passkeys' => $this->passkeys()->exists(),
-            ],
+            ]),
             'navigation' => [
                 'pages' => $this->isAccountOwner() || $this->visiblePages()->exists(),
                 'legal' => collect($this->effectiveGlobalLegalCapabilities())->contains(true),

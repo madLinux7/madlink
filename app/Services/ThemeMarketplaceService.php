@@ -305,6 +305,15 @@ final readonly class ThemeMarketplaceService
         return $usage;
     }
 
+    /** @param array{pages: list<array<string, mixed>>, foreign_usage: bool} $usage */
+    private function describeUsage(array $usage): string
+    {
+        $pages = array_column($usage['pages'], 'slug');
+
+        return ($pages === [] ? '' : \sprintf(' Pages: %d (%s).', \count($pages), implode(', ', \array_slice($pages, 0, 20))))
+            .($usage['foreign_usage'] ? ' Pages you cannot see use it too.' : '');
+    }
+
     public function uninstall(string $slug, ?User $actor = null): void
     {
         $this->slug($slug);
@@ -319,7 +328,8 @@ final readonly class ThemeMarketplaceService
             }
             if (Page::withoutGlobalScope(ValidThemeScope::class)->where('theme', $slug)->exists()) {
                 throw new RuntimeException(
-                    'This theme is used by saved pages. Select and save another theme on every page first.',
+                    'This theme is used by saved pages. Select and save another theme on every page first.'
+                        .($actor === null ? '' : $this->describeUsage($this->usageByTheme($actor, [$slug])[$slug])),
                 );
             }
             $target = $this->storage->root().'/'.$slug;

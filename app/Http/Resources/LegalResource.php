@@ -55,12 +55,26 @@ class LegalResource extends JsonResource
                 'update' => $user !== null && Gate::forUser($user)->allows('update', $this->resource),
                 'delete' => $user !== null && ! $this->instance_wide && Gate::forUser($user)->allows('delete', $this->resource),
             ],
-            'assigned_pages' => $this->whenLoaded('pages', fn () => $this->pages->map(
-                static fn ($page): array => $page->only(['id', 'slug', 'title']),
-            )),
+            'assigned_pages' => $this->whenLoaded('pages', fn () => $this->pages
+                ->only($this->visiblePageIds($request))
+                ->map(static fn ($page): array => $page->only(['id', 'slug', 'title']))
+                ->values()),
+            'other_assigned_pages_count' => $this->whenLoaded('pages', fn (): int => $this->pages
+                ->except($this->visiblePageIds($request))
+                ->count()),
 
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    /** @return list<string> read once per request, because a list holds many texts */
+    private function visiblePageIds(Request $request): array
+    {
+        if (! $request->attributes->has(self::class)) {
+            $request->attributes->set(self::class, $request->user()?->visiblePages()->pluck('id')->all() ?? []);
+        }
+
+        return $request->attributes->get(self::class);
     }
 }

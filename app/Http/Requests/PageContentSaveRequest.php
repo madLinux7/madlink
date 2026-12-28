@@ -15,6 +15,7 @@ use App\Rules\SafeStylesheet;
 use App\Rules\SocialLinkUrl;
 use App\Rules\SupportLinkValue;
 use App\Services\FaviconService;
+use App\Theming\DesignConfigDefaults;
 use App\Theming\ThemeRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Storage;
@@ -146,8 +147,9 @@ class PageContentSaveRequest extends FormRequest
             'profile.image_asset_key' => ['sometimes', 'nullable', 'ulid'],
             'profile.og_image_asset_key' => ['sometimes', 'nullable', 'ulid'],
 
-            'design' => ['sometimes', 'array:theme,theme_config,custom_css,background_asset_key'],
+            'design' => ['sometimes', 'array:theme,reset_to_theme_defaults,theme_config,custom_css,background_asset_key'],
             'design.theme' => ['sometimes', 'string', Rule::in($themeSlugs)],
+            'design.reset_to_theme_defaults' => ['sometimes', 'boolean'],
             ...$this->designConfigRules('design.theme_config'),
             'design.custom_css' => ['sometimes', 'nullable', 'string', 'max:10000', new SafeStylesheet],
             'design.background_asset_key' => ['sometimes', 'nullable', 'ulid'],
@@ -158,8 +160,9 @@ class PageContentSaveRequest extends FormRequest
             'support.support_links.*.platform' => ['required', 'string', Rule::in(SupportLinkValue::PLATFORMS)],
             'support.support_links.*.url' => ['required', 'string', 'max:2048', new SupportLinkValue],
 
-            'links' => ['sometimes', 'array:forward_utms,items'],
+            'links' => ['sometimes', 'array:forward_utms,fetch_favicons,items'],
             'links.forward_utms' => ['sometimes', 'boolean'],
+            'links.fetch_favicons' => ['sometimes', 'boolean'],
             'links.items' => ['sometimes', 'array'],
             'links.items.*' => [
                 'array:id,client_key,title,url,thumbnail_asset_key,thumbnail_position,thumbnail_type,favicon_key,favicon_position,title_position,hide_title,is_top,custom_css,design_presets,is_visible,schedule_start,schedule_end',
@@ -191,20 +194,20 @@ class PageContentSaveRequest extends FormRequest
             ],
             'links.items.*.thumbnail_asset_key' => ['sometimes', 'nullable', 'ulid'],
             'links.items.*.favicon_key' => ['sometimes', 'nullable', 'string', 'size:64', 'regex:/^[a-f0-9]{64}$/'],
-            'links.items.*.favicon_position' => ['sometimes', 'string', Rule::in(['top-left', 'top-right', 'none'])],
-            'links.items.*.title_position' => ['sometimes', 'string', Rule::in(['center', 'top', 'bottom'])],
+            'links.items.*.favicon_position' => ['sometimes', 'string', Rule::in(Link::FAVICON_POSITIONS)],
+            'links.items.*.title_position' => ['sometimes', 'string', Rule::in(Link::TITLE_POSITIONS)],
             'links.items.*.hide_title' => ['sometimes', 'boolean'],
             'links.items.*.thumbnail_position' => [
                 'sometimes',
                 'nullable',
                 'string',
-                Rule::in(['left', 'right', 'none']),
+                Rule::in(Link::THUMBNAIL_POSITIONS),
             ],
             'links.items.*.thumbnail_type' => [
                 'sometimes',
                 'nullable',
                 'string',
-                Rule::in(['rect', 'round', 'rounded']),
+                Rule::in(Link::THUMBNAIL_TYPES),
             ],
             'links.items.*.is_top' => ['sometimes', 'boolean'],
             'links.items.*.custom_css' => ['sometimes', 'nullable', 'string', 'max:2000', new SafeCssDeclarations],
@@ -233,7 +236,7 @@ class PageContentSaveRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $this->validateDesignConfigDependencies($validator, 'design.theme_config');
+                $this->validateDesignConfigDependencies($validator, 'design.theme_config', $this->designConfigAfterReset());
 
                 $allowed = ['revisions', 'force', 'profile', 'design', 'support', 'links', 'legal'];
                 foreach (array_diff(array_keys($this->all()), $allowed) as $key) {
@@ -289,6 +292,20 @@ class PageContentSaveRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /** @return array<string, mixed>|null the config the draft is applied to, or null for the saved one */
+    private function designConfigAfterReset(): ?array
+    {
+        $page = $this->route('page');
+        $slug = $this->input('design.theme') ?? $page->theme;
+        $theme = $this->boolean('design.reset_to_theme_defaults') && \is_string($slug)
+            ? app(ThemeRegistry::class)->get($slug)
+            : null;
+
+        return $theme === null
+            ? null
+            : DesignConfigDefaults::merge($page->theme_config ?? [], DesignConfigDefaults::standard($theme));
     }
 
     private function validateTemporaryAsset(Validator $validator, string $field, string $kind): void

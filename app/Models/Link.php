@@ -40,6 +40,14 @@ class Link extends Model
 {
     use HasFactory, HasUlids;
 
+    public const array FAVICON_POSITIONS = ['top-left', 'top-right', 'none'];
+
+    public const array TITLE_POSITIONS = ['center', 'top', 'bottom'];
+
+    public const array THUMBNAIL_POSITIONS = ['left', 'right', 'none'];
+
+    public const array THUMBNAIL_TYPES = ['rect', 'round', 'rounded'];
+
     public const URL_PATTERN = '/^(https?:\/\/|ftp:\/\/|sftp:\/\/|mailto:|tel:|sms:|geo:|bitcoin:|monero:|xmr:|ethereum:|solana:|litecoin:|dogecoin:|web\+cardano:|tg:|viber:|whatsapp:|signal:|facetime:|skype:|zoom:|slack:|discord:|steam:|magnet:\?|ipfs:|ipns:).+/i';
 
     #[Override]

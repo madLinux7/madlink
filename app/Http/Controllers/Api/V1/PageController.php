@@ -63,7 +63,7 @@ final class PageController extends Controller
                 $page = Page::create([
                     'owner_user_id' => $owner->id,
                     'slug' => $validated['slug'],
-                    'title' => $validated['slug'],
+                    'title' => $validated['title'] ?? $validated['slug'],
                     'is_published' => false,
                     'theme' => $theme->slug,
                     'theme_config' => DesignConfigDefaults::standard($theme),
@@ -80,7 +80,8 @@ final class PageController extends Controller
     {
         Gate::authorize('view', $page);
 
-        if ($request->user()->last_visited_page_id !== $page->id) {
+        // The page the dashboard opens next is the person's choice, not the one an API token read.
+        if ($request->user()->apiToken() === null && $request->user()->last_visited_page_id !== $page->id) {
             $request->user()->update(['last_visited_page_id' => $page->id]);
         }
 

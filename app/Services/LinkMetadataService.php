@@ -22,7 +22,11 @@ class LinkMetadataService
         private readonly TemporaryAssetService $assets,
     ) {}
 
-    /** @return array{title: ?string, thumbnail: ?array{asset_key: string, url: string}} */
+    /**
+     * An API token gets the image's address, because a staged copy would stay behind and block an account deletion.
+     *
+     * @return array{title: ?string, thumbnail: ?array{asset_key?: string, url: string}}
+     */
     public function resolve(Page $page, User $user, string $url): array
     {
         $result = $this->fetcher->getResult($url, RestrictedHttpFetcher::HTML_MAX_BYTES, [
@@ -36,6 +40,10 @@ class LinkMetadataService
         }
 
         [$title, $imageUrl] = $this->parse($response->body(), $result->effectiveUrl);
+        if ($user->apiToken() !== null) {
+            return ['title' => $title, 'thumbnail' => $imageUrl === null ? null : ['url' => $imageUrl]];
+        }
+
         $thumbnail = null;
         if ($imageUrl !== null && $user->can('writeMedia', $page)) {
             try {

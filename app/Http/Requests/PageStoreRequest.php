@@ -33,6 +33,7 @@ class PageStoreRequest extends FormRequest
             'account_owner_id' => ['missing'],
 
             'slug' => ['required', 'string', 'max:255', 'unique:pages,slug', 'regex:/^[a-z0-9\-]+$/i', new AvailablePageSlug],
+            'title' => ['sometimes', 'string', 'max:255'],
             'theme' => ['sometimes', 'string', Rule::in(app(ThemeRegistry::class)->validSlugs())],
         ];
     }

@@ -18,11 +18,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\IssuesApiTokens;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class LinkMetadataTest extends TestCase
 {
+    use IssuesApiTokens;
     use RefreshDatabase;
 
     #[Override]
@@ -212,5 +214,25 @@ class LinkMetadataTest extends TestCase
             $this->actingAs($user)->postJson($endpoint, ['url' => 'https://example.com'])->assertOk();
         }
         $this->actingAs($user)->postJson($endpoint, ['url' => 'https://example.com'])->assertTooManyRequests();
+    }
+
+    public function test_token_gets_the_image_address_and_leaves_no_draft_behind(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        Http::fake(['https://8.8.8.8/page' => Http::response(
+            '<title>A title</title><meta property="og:image" content="/thumb.png">',
+            200,
+            ['Content-Type' => 'text/html'],
+        )]);
+
+        $this
+            ->usingToken($this->tokenFor($owner))
+            ->postJson("/api/v1/pages/{$page->slug}/links/metadata", ['url' => 'https://8.8.8.8/page'])
+            ->assertOk()
+            ->assertJsonPath('data', ['title' => 'A title', 'thumbnail' => ['url' => 'https://8.8.8.8/thumb.png']]);
+
+        Http::assertSentCount(1);
+        $this->assertDatabaseEmpty('temporary_assets');
     }
 }

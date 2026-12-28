@@ -26,6 +26,7 @@ class PageContentSaveService
         private readonly TemporaryAssetService $temporaryAssets,
         private readonly ColorService $colors,
         private readonly PageResponseService $pageResponses,
+        private readonly FaviconService $favicons,
     ) {}
 
     /**
@@ -88,6 +89,10 @@ class PageContentSaveService
             }
             $faviconPaths[$index] = $faviconPath;
         }
+        if ($payload['links']['fetch_favicons'] ?? false) {
+            $faviconPaths += $this->fetchFavicons($preflightPage, $payload['links']['items']);
+        }
+        unset($savePayload['links']['fetch_favicons']);
 
         $this->resolvePageMedia($routePage, $user, $savePayload);
         $newLinkIds = [];
@@ -192,11 +197,18 @@ class PageContentSaveService
                 }
 
                 if (isset($savePayload['design'])) {
-                    app(ThemeRegistry::class)->requireAvailable(
+                    $theme = app(ThemeRegistry::class)->requireAvailable(
                         $savePayload['design']['theme'] ?? $page->theme,
                         'design.theme',
                         $request->getPreferredLanguage(['en', 'de']),
                     );
+                    if ($savePayload['design']['reset_to_theme_defaults'] ?? false) {
+                        $page->theme_config = DesignConfigDefaults::merge(
+                            $page->theme_config ?? [],
+                            DesignConfigDefaults::standard($theme),
+                        );
+                    }
+                    unset($savePayload['design']['reset_to_theme_defaults']);
                 }
 
                 $originalThemeConfig = $page->theme_config;
@@ -244,6 +256,35 @@ class PageContentSaveService
         }
 
         return $result;
+    }
+
+    /**
+     * Icons for new links and changed addresses. A failed lookup never fails the save, but it removes the icon of the
+     * site the link pointed to before.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<int, ?string> keyed by position
+     */
+    private function fetchFavicons(Page $page, array $items): array
+    {
+        $savedUrls = $page->links()->pluck('url', 'id');
+        $changed = array_filter(array_map(
+            static fn (array $item): ?string => (
+                \array_key_exists('favicon_key', $item) || $savedUrls->get($item['id'] ?? '') === $item['url']
+            ) ? null : $item['url'],
+            $items,
+        ));
+        $icons = $this->favicons->fetchBatch(array_values(array_unique($changed)));
+
+        $paths = [];
+        foreach ($changed as $index => $url) {
+            $savedUrl = $savedUrls->get($items[$index]['id'] ?? '');
+            if ($icons[$url] !== null || $savedUrl === null || FaviconService::hostFor($savedUrl) !== FaviconService::hostFor($url)) {
+                $paths[$index] = $icons[$url];
+            }
+        }
+
+        return $paths;
     }
 
     /** @param array<string, mixed> $fields */

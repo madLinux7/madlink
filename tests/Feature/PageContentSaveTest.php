@@ -12,13 +12,17 @@ use App\Models\Page;
 use App\Models\PageAccess;
 use App\Models\User;
 use App\Services\PageContentSaveService;
+use App\Theming\DesignConfigDefaults;
 use App\Theming\Distribution\ThemeStorage;
 use App\Theming\ThemeRegistry;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -512,5 +516,96 @@ class PageContentSaveTest extends TestCase
                 )
                 ->assertUnprocessable();
         }
+    }
+
+    public function test_theme_reset_applies_before_the_other_design_fields(): void
+    {
+        $user = User::factory()->superadmin()->create();
+        $page = Page::factory()->create(['theme' => 'aviditas', 'theme_config' => ['qr_code' => 'hide', 'gradient' => 'yoda']]);
+        $theme = app(ThemeRegistry::class)->get('aviditas');
+        $this->assertNotNull($theme);
+        $expected = DesignConfigDefaults::merge(
+            DesignConfigDefaults::merge($page->theme_config, DesignConfigDefaults::standard($theme)),
+            $accent = ['accent_color' => '#123456', 'accent_color_active' => true],
+        );
+
+        $this->actingAs($user)->saveContent($page, 'design', ['reset_to_theme_defaults' => true, 'theme_config' => $accent])
+            ->assertOk()
+            ->assertJsonPath('data.revisions.design', 1);
+
+        $this->assertEquals($expected, $page->fresh()->theme_config);
+    }
+
+    public function test_reset_checks_a_draft_against_the_reset_values(): void
+    {
+        $user = User::factory()->superadmin()->create();
+        $page = Page::factory()->create([
+            'theme' => 'aviditas',
+            'theme_config' => ['gradient' => 'custom', 'custom_gradient' => 'linear-gradient(90deg, #000000, #ffffff)'],
+        ]);
+
+        $this->actingAs($user);
+        $this->saveContent($page, 'design', ['theme_config' => ['gradient' => 'custom']])->assertOk();
+        $this
+            ->saveContent($page, 'design', ['reset_to_theme_defaults' => true, 'theme_config' => ['gradient' => 'custom']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('design.theme_config.custom_gradient');
+    }
+
+    public function test_icons_are_fetched_for_new_links_and_changed_addresses_only(): void
+    {
+        $user = User::factory()->superadmin()->create();
+        $page = Page::factory()->create();
+        [$kept, $changed] = Link::factory()->for($page)->count(2)->sequence(
+            ['url' => 'https://kept.example', 'favicon_path' => 'uploads/favicons/old-kept.ico'],
+            ['url' => 'https://before.example', 'favicon_path' => 'uploads/favicons/before.example.ico'],
+        )->create();
+        Http::fake(['www.google.com/*' => Http::response('icon')]);
+
+        $this->actingAs($user)->saveContent($page, 'links', ['fetch_favicons' => true, 'items' => [
+            ['id' => $kept->id, 'title' => 'Kept', 'url' => 'https://kept.example'],
+            ['id' => $changed->id, 'title' => 'Changed', 'url' => 'https://after.example'],
+            ['client_key' => 'a', 'title' => 'A', 'url' => 'https://a.example'],
+            ['client_key' => 'b', 'title' => 'B', 'url' => 'https://b.example'],
+            ['client_key' => 'c', 'title' => 'C', 'url' => 'https://c.example', 'favicon_key' => null],
+        ]])->assertOk();
+
+        Http::assertSentCount(3);
+        $this->assertSame(
+            ['uploads/favicons/old-kept.ico', 'uploads/favicons/after.example.ico', 'uploads/favicons/a.example.ico', 'uploads/favicons/b.example.ico', null],
+            $page->links()->orderBy('sort_order')->pluck('favicon_path')->all(),
+        );
+        Storage::disk('public')->assertExists('uploads/favicons/a.example.ico');
+    }
+
+    public function test_failing_icon_service_does_not_fail_the_save(): void
+    {
+        $user = User::factory()->superadmin()->create();
+        $page = Page::factory()->create();
+        [$moved, $sameSite] = Link::factory()->for($page)->count(2)->sequence(
+            ['url' => 'https://before.example', 'favicon_path' => 'uploads/favicons/before.example.ico'],
+            ['url' => 'https://same.example/a', 'favicon_path' => 'uploads/favicons/same.example.ico'],
+        )->create();
+        Http::fake(['www.google.com/*' => Http::response('', 500)]);
+
+        $this->actingAs($user)->saveContent($page, 'links', ['fetch_favicons' => true, 'items' => [
+            ['id' => $moved->id, 'title' => 'Moved', 'url' => 'https://after.example'],
+            ['id' => $sameSite->id, 'title' => 'Same site', 'url' => 'https://same.example/b'],
+            ['client_key' => 'a', 'title' => 'A', 'url' => 'https://a.example'],
+        ]])->assertOk();
+
+        $this->assertSame(
+            [null, 'uploads/favicons/same.example.ico', null],
+            $page->links()->orderBy('sort_order')->pluck('favicon_path')->all(),
+        );
+    }
+
+    /** @param array<string, mixed> $fields */
+    private function saveContent(Page $page, string $area, array $fields): TestResponse
+    {
+        return $this->withHeader('Idempotency-Key', (string) Str::ulid())->patchJson("/api/v1/pages/{$page->slug}/content", [
+            'revisions' => [$area => $page->fresh()->{$area.'_revision'}],
+            $area => $fields,
+        ]);
     }
 }
