@@ -37,6 +37,28 @@ export function apiErrorMessage(error: unknown): string | null {
         return typeof params.max_megapixels === 'number'
           ? [i18n.global.t('api_errors.image_too_large', { maximum: params.max_megapixels })]
           : []
+      case 'media_too_large':
+        return typeof params.max_bytes === 'number'
+          ? [
+              i18n.global.t('api_errors.media_too_large', {
+                maximum: bytesToHumanReadable(params.max_bytes),
+              }),
+            ]
+          : []
+      case 'profile_image_dimensions':
+        return typeof params.width === 'number' &&
+          typeof params.height === 'number' &&
+          typeof params.min === 'number'
+          ? [
+              i18n.global.t('api_errors.profile_image_dimensions', {
+                width: params.width,
+                height: params.height,
+                min: params.min,
+              }),
+            ]
+          : []
+      case 'unsuitable_library_file':
+        return [i18n.global.t('api_errors.unsuitable_library_file')]
       case 'invalid_media_upload':
         return [i18n.global.t('api_errors.invalid_media_upload')]
       case 'invalid_settings':

@@ -20,7 +20,7 @@ class MediaValidationService
     ) {}
 
     /**
-     * @param  bool  $allowSvg  False for a remote fetch, whose file is named `.webp` before its type is known.
+     * @param  bool  $allowSvg  False for a remote fetch, because only an uploaded SVG is accepted.
      */
     public function validate(UploadedFile $file, string $kind, bool $checkSize = true, bool $allowSvg = true): UploadMediaType
     {
@@ -29,9 +29,11 @@ class MediaValidationService
         $type = $svg ? UploadMediaType::Svg : UploadMediaType::tryFrom($mime);
         $background = $kind === 'background';
         $maxBytes = $this->limits->maxMediaSize();
+        if ($checkSize && $file->getSize() > $maxBytes) {
+            $this->reject(ApiErrorCode::MediaTooLarge, ['max_bytes' => $maxBytes]);
+        }
         if (
             $type === null
-            || ($checkSize && $file->getSize() > $maxBytes)
             // An SVG by finfo alone has no `svg` root in the SVG namespace and would be stored unsanitized.
             // The profile image takes only a square crop, which an SVG reaches as a rendered crop source.
             || $type === UploadMediaType::Svg && (! $svg || ! $allowSvg || $kind === 'profile-image')
@@ -59,14 +61,9 @@ class MediaValidationService
                     'max_megapixels' => intdiv(MediaLimitsService::MAX_SOURCE_PIXELS, 1_000_000),
                 ]);
             }
-            if (
-                $kind === 'profile-image'
-                && (
-                    $dimensions[0] !== $dimensions[1]
-                    || $dimensions[0] < (int) config('madlink.min_image_dimension')
-                )
-            ) {
-                $this->reject();
+            $fault = $kind === 'profile-image' ? self::profileImageFault($dimensions[0], $dimensions[1]) : null;
+            if ($fault !== null) {
+                $this->reject(ApiErrorCode::ProfileImageDimensions, $fault);
             }
         }
         if (\in_array($type, [UploadMediaType::Mp4, UploadMediaType::Webm, UploadMediaType::Gif], true)) {
@@ -74,6 +71,14 @@ class MediaValidationService
         }
 
         return $type;
+    }
+
+    /** @return array{width: int, height: int, min: int}|null the reason why the size does not fit a profile image */
+    public static function profileImageFault(int $width, int $height): ?array
+    {
+        $min = (int) config('madlink.min_image_dimension');
+
+        return $width === $height && $width >= $min ? null : ['width' => $width, 'height' => $height, 'min' => $min];
     }
 
     private function validateAnimation(string $path): void

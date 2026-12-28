@@ -154,8 +154,14 @@ class PermissionMatrixTest extends TestCase
                 ])
                 ->assertStatus($expectedStatus);
         }
-        $this->deleteJson($base.'/image')->assertStatus($expectedStatus);
-        $this->deleteJson($base.'/background')->assertStatus($expectedStatus);
+        foreach (['profile-image', 'og-image', 'background', 'link-thumbnail'] as $slot) {
+            $this
+                ->deleteJson("{$base}/images/{$slot}", [
+                    'revisions' => $page->fresh()?->revisions(),
+                    ...($slot === 'link-thumbnail' ? ['link_id' => $link->id] : []),
+                ])
+                ->assertStatus($expectedStatus);
+        }
         $this->deleteJson("{$base}/links/{$link->id}/thumbnail")->assertStatus($expectedStatus);
 
         $detached = $level === 'write';

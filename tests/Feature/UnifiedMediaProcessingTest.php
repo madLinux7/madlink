@@ -105,8 +105,8 @@ class UnifiedMediaProcessingTest extends TestCase
         $this->actingAs($owner)->postJson($base.'/temporary-assets/background', [
             'file' => UploadedFile::fake()->createWithContent($name, $content),
         ])->assertUnprocessable()->assertJsonPath('errors.file', $error);
-        $this->postJson($base.'/background', [
-            'image' => UploadedFile::fake()->createWithContent($name, $content),
+        $this->postJson($base.'/images/background', [
+            'revisions' => ['design' => $page->fresh()?->design_revision], 'file' => UploadedFile::fake()->createWithContent($name, $content),
         ])->assertUnprocessable()->assertJsonPath('errors.file', $error);
         $this->assertNothingStored();
     }
@@ -268,8 +268,8 @@ class UnifiedMediaProcessingTest extends TestCase
     {
         [$owner, $page, $base] = $this->ownedPage();
         $link = Link::factory()->for($page)->create();
-        $this->actingAs($owner)->postJson($base.'/background', ['image' => $this->svg('script-onload.svg')])
-            ->assertOk()->assertJsonPath('data.background_mime_type', 'image/svg+xml');
+        $this->actingAs($owner)->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg('script-onload.svg')])
+            ->assertOk()->assertJsonPath('data.revisions.design', 1);
         $this->postJson($base."/links/{$link->id}/thumbnail", ['thumbnail' => $this->svg('script-onload.svg')])->assertOk();
         $this->assertSvgMedium($page->refresh()->background_path);
         $this->assertSvgMedium($link->refresh()->thumbnail_path);
@@ -298,7 +298,7 @@ class UnifiedMediaProcessingTest extends TestCase
             ->assertOk()->assertJsonPath('data.mime_type', 'image/svg+xml');
         $this->postJson($base.'/temporary-assets/background', ['file' => $this->svg($fixture)])
             ->assertOk()->assertJsonPath('data.mime_type', 'image/svg+xml');
-        $this->postJson($base.'/background', ['image' => $this->svg($fixture)])->assertOk();
+        $this->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg($fixture)])->assertOk();
         $this->postJson($base."/links/{$link->id}/thumbnail", ['thumbnail' => $this->svg($fixture)])->assertOk();
         $media = Media::query()->where('path', $link->refresh()->thumbnail_path)->firstOrFail();
         $this->assertSame(['image/svg+xml', null, null], [$media->mime_type, $media->width, $media->height]);
@@ -326,7 +326,7 @@ class UnifiedMediaProcessingTest extends TestCase
             $this->postJson($base."/temporary-assets/{$kind}", ['file' => $this->svg('logo.svg', $content)])
                 ->assertUnprocessable()->assertJsonValidationErrorFor('file');
         }
-        $this->postJson($base.'/background', ['image' => $this->svg('logo.svg', $content)])->assertUnprocessable();
+        $this->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg('logo.svg', $content)])->assertUnprocessable();
         $this->postJson($base."/links/{$link->id}/thumbnail", ['thumbnail' => $this->svg('logo.svg', $content)])
             ->assertUnprocessable();
         // Behind the request rules the service refuses it as well, whatever finfo calls the file.
@@ -362,7 +362,7 @@ class UnifiedMediaProcessingTest extends TestCase
                 ->assertUnprocessable()
                 ->assertJsonPath('errors.file.code', 'invalid_media_upload');
         }
-        $this->postJson($base.'/background', ['image' => $this->svg('logo.svg', $content)])
+        $this->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg('logo.svg', $content)])
             ->assertUnprocessable()
             ->assertJsonPath('errors.file.code', 'invalid_media_upload');
         $this->assertNothingStored();
@@ -386,7 +386,7 @@ class UnifiedMediaProcessingTest extends TestCase
         config(['madlink.svg.binary' => '/nonexistent/svg-hush']);
         $this->postJson($base.'/temporary-assets/link-thumbnail', ['file' => $this->svg('figma.svg')])
             ->assertInternalServerError();
-        $this->postJson($base.'/background', ['image' => $this->svg('figma.svg')])->assertInternalServerError();
+        $this->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg('figma.svg')])->assertInternalServerError();
         Exceptions::assertReported(
             fn (RuntimeException $exception): bool => str_contains($exception->getMessage(), '/nonexistent/svg-hush'),
         );
@@ -457,19 +457,18 @@ class UnifiedMediaProcessingTest extends TestCase
             ->assertOk()->json('data.key');
         $staged = Storage::disk('local')->path(TemporaryAsset::query()->where('key', $key)->firstOrFail()->path);
         $this->assertSame([255, 255, 255], app(ImageProcessingService::class)->averageColor($staged));
-        $this->postJson($base.'/background', ['image' => $this->svg('image-ref.svg')])->assertOk();
+        $this->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg('image-ref.svg')])->assertOk();
         $stored = Storage::disk('local')->path($page->refresh()->background_path);
         $this->assertFileExists(\dirname($stored).'/neighbour.png');
         $this->assertSame([255, 255, 255], app(ImageProcessingService::class)->averageColor($stored));
     }
 
     #[DataProvider('editorExports')]
-    public function test_the_profile_image_slot_refuses_an_svg_on_both_entry_paths(string $fixture): void
+    public function test_staging_refuses_an_svg_for_the_profile_image(string $fixture): void
     {
         [$owner, $page, $base] = $this->ownedPage();
         $this->actingAs($owner)->postJson($base.'/temporary-assets/profile-image', ['file' => $this->svg($fixture)])
             ->assertUnprocessable();
-        $this->postJson($base.'/image', ['image' => $this->svg($fixture)])->assertUnprocessable();
         $this->assertNothingStored();
     }
 

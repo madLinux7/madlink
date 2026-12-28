@@ -461,7 +461,7 @@ class AccountMediaExplorerTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $this
             ->actingAs($owner)
-            ->postJson('/api/v1/pages/'.$page->slug.'/background', ['image' => UploadedFile::fake()->createWithContent(
+            ->postJson('/api/v1/pages/'.$page->slug.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => UploadedFile::fake()->createWithContent(
                 'logo.svg',
                 file_get_contents(base_path('tests/Fixtures/svg/script-onload.svg')),
             )])

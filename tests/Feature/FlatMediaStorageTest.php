@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\TemporaryAsset;
 use App\Models\User;
 use App\Services\ImageService;
+use finfo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -42,8 +43,8 @@ class FlatMediaStorageTest extends TestCase
         $source = UploadedFile::fake()->image('source.png', 600, 600);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", [
-                'image' => new UploadedFile($source->getPathname(), $filename, null, null, true),
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", [
+                'revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => new UploadedFile($source->getPathname(), $filename, null, null, true),
             ])
             ->assertOk();
         $media = Media::query()->sole();
@@ -52,7 +53,7 @@ class FlatMediaStorageTest extends TestCase
         $this->assertSame('image/webp', $media->mime_type);
         $this->assertSame(
             'image/webp',
-            new \finfo(FILEINFO_MIME_TYPE)->file(Storage::disk('local')->path($media->path)),
+            new finfo(FILEINFO_MIME_TYPE)->file(Storage::disk('local')->path($media->path)),
         );
         $this->assertSame($media->path, $page->fresh()?->image_path);
         $this
@@ -100,8 +101,8 @@ class FlatMediaStorageTest extends TestCase
         $source = UploadedFile::fake()->createWithContent('animation.gif', $bytes);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/background", [
-                'image' => new UploadedFile($source->getPathname(), 'animation.png', null, null, true),
+            ->postJson("/api/v1/pages/{$page->slug}/images/background", [
+                'revisions' => ['design' => $page->fresh()?->design_revision], 'file' => new UploadedFile($source->getPathname(), 'animation.png', null, null, true),
             ])
             ->assertOk();
         $media = Media::query()->sole();

@@ -19,8 +19,6 @@ use RuntimeException;
 
 class PageContentSaveService
 {
-    private const DOMAINS = ['profile', 'design', 'support', 'links', 'legal'];
-
     public function __construct(
         private readonly AccountQuotaService $quotas,
         private readonly TemporaryAssetService $temporaryAssets,
@@ -159,7 +157,7 @@ class PageContentSaveService
 
                 $submittedDomains = $savePayload
                     |> array_keys(...)
-                    |> (fn ($x) => array_intersect(self::DOMAINS, $x))
+                    |> (fn ($x) => array_intersect(Page::CONTENT_AREAS, $x))
                     |> array_values(...);
 
                 foreach ([
@@ -357,18 +355,10 @@ class PageContentSaveService
         $page->links()->whereNotIn('id', $persistedIds)->delete();
     }
 
-    /** @return array<string, int> */
-    private function revisions(Page $page): array
-    {
-        return collect(self::DOMAINS)->mapWithKeys(fn (string $domain): array => [
-            $domain => (int) $page->{$domain.'_revision'},
-        ])->all();
-    }
-
     /** @param array<string, mixed> $payload */
     private function conflicts(Page $page, array $payload): array
     {
-        return collect(array_intersect(self::DOMAINS, array_keys($payload)))
+        return collect(array_intersect(Page::CONTENT_AREAS, array_keys($payload)))
             ->filter(
                 fn (string $domain): bool => (
                     (int) $payload['revisions'][$domain] !== (int) $page->{$domain.'_revision'}
@@ -386,7 +376,7 @@ class PageContentSaveService
             'message' => 'Page content changed while it was being edited.',
             'errors' => [
                 'conflicting_domains' => $conflicts,
-                'revisions' => $this->revisions($page),
+                'revisions' => $page->revisions(),
             ],
         ];
     }

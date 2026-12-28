@@ -53,6 +53,11 @@ export default {
       'The longest image side must be a whole number between {min} and {max} pixels.',
     invalid_media_size: 'The maximum file size must be a positive whole number of bytes.',
     image_too_large: 'The image has too many pixels. The maximum is {maximum} megapixels.',
+    media_too_large: 'The file is too large. The maximum is {maximum}.',
+    profile_image_dimensions:
+      'A profile image must be square and at least {min} pixels wide. This image has {width} × {height} pixels.',
+    unsuitable_library_file:
+      'This library file has a format that cannot be used here.',
     invalid_media_upload:
       'The file could not be processed. Check its format, size and image requirements.',
     invalid_settings: 'The settings contain invalid values.',

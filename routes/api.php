@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\V1\OwnershipTransferController;
 use App\Http\Controllers\Api\V1\PageAccessController;
 use App\Http\Controllers\Api\V1\PageContentController;
 use App\Http\Controllers\Api\V1\PageController;
+use App\Http\Controllers\Api\V1\PageImageController;
 use App\Http\Controllers\Api\V1\PagePreviewRenderController;
 use App\Http\Controllers\Api\V1\PageSetupController;
 use App\Http\Controllers\Api\V1\PasskeyController;
@@ -190,10 +191,8 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
                 Route::patch('/content', [PageContentController::class, 'update']);
                 Route::post('/theme/reset', [PageController::class, 'resetTheme']);
                 Route::put('/support', [PageController::class, 'updateSupport']);
-                Route::post('/image', [PageController::class, 'uploadImage']);
-                Route::delete('/image', [PageController::class, 'deleteImage']);
-                Route::post('/background', [PageController::class, 'uploadBackground']);
-                Route::delete('/background', [PageController::class, 'deleteBackground']);
+                Route::post('/images/{slot}', [PageImageController::class, 'store']);
+                Route::delete('/images/{slot}', [PageImageController::class, 'destroy']);
                 Route::get('/legal', [LegalController::class, 'pageAssignment']);
                 Route::get('/legal-options', [LegalController::class, 'pageOptions']);
 

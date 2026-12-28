@@ -73,7 +73,7 @@ class MediaCatalogTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image(
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image(
                 'profile.png',
                 600,
                 600,
@@ -99,7 +99,7 @@ class MediaCatalogTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image('a.png', 600, 600)])
             ->assertOk();
         $medium = Media::query()->firstOrFail();
         $page->refresh()->update(['theme_config' => ['background' => 'profile_pic'], 'og_image_path' => $medium->path]);
@@ -162,7 +162,7 @@ class MediaCatalogTest extends TestCase
         ]);
         $this
             ->actingAs($employee)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image('a.png', 600, 600)])
             ->assertOk();
         $medium = Media::query()->firstOrFail();
         $this->assertSame($owner->id, $medium->account_owner_id);
@@ -224,7 +224,7 @@ class MediaCatalogTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image('a.png', 600, 600)])
             ->assertOk();
         $medium = Media::query()->firstOrFail();
         app(AccountQuotaService::class)->updateLimits($owner, ['storage_bytes' => ['mode' => 'custom', 'value' => 0]]);
@@ -256,7 +256,7 @@ class MediaCatalogTest extends TestCase
         foreach ([600, 700] as $size) {
             $this
                 ->actingAs($owner)
-                ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image(
+                ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image(
                     'crop.png',
                     $size,
                     $size,
@@ -280,10 +280,10 @@ class MediaCatalogTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image('a.png', 600, 600)])
             ->assertOk();
         $old = $page->fresh()?->image_path;
-        $this->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image(
+        $this->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image(
             'a.png',
             600,
             400,
@@ -366,7 +366,7 @@ class MediaCatalogTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image('a.png', 600, 600)])
             ->assertOk();
         $medium = Media::query()->firstOrFail();
         $grant = PageAccess::create([
@@ -399,7 +399,7 @@ class MediaCatalogTest extends TestCase
         foreach ([[600, 400], [10, 10]] as [$width, $height]) {
             $this
                 ->actingAs($owner)
-                ->postJson("/api/v1/pages/{$page->slug}/background", ['image' => UploadedFile::fake()->image(
+                ->postJson("/api/v1/pages/{$page->slug}/images/background", ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => UploadedFile::fake()->image(
                     'a.png',
                     $width,
                     $height,
@@ -433,6 +433,7 @@ class MediaCatalogTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $link = Link::factory()->for($page)->create();
         $disk = Storage::disk('local');
         $mock = Mockery::mock($disk)->makePartial();
         $mock
@@ -447,7 +448,7 @@ class MediaCatalogTest extends TestCase
         Storage::set('local', $mock);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/links/{$link->id}/thumbnail", ['thumbnail' => UploadedFile::fake()->image('a.png', 600, 600)])
             ->assertInternalServerError();
         $this->assertDatabaseCount('media', 0);
         $this->assertDatabaseCount('temporary_assets', 1);
@@ -654,7 +655,7 @@ class MediaCatalogTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('errors.quota.quota', 'storage_bytes');
         $this
-            ->postJson($base.'/background', ['image' => UploadedFile::fake()->createWithContent('icon.svg', $icon)])
+            ->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => UploadedFile::fake()->createWithContent('icon.svg', $icon)])
             ->assertUnprocessable()
             ->assertJsonPath('errors.quota.quota', 'storage_bytes');
         $this->assertDatabaseCount('media', 0);

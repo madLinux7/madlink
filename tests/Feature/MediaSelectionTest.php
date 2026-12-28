@@ -32,7 +32,7 @@ class MediaSelectionTest extends TestCase
     {
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/background", ['image' => UploadedFile::fake()->image(
+            ->postJson("/api/v1/pages/{$page->slug}/images/background", ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => UploadedFile::fake()->image(
                 'original.png',
                 $width,
                 $height,
@@ -247,7 +247,7 @@ class MediaSelectionTest extends TestCase
         $base = "/api/v1/pages/{$page->slug}";
         $this
             ->actingAs($owner)
-            ->postJson($base.'/background', ['image' => UploadedFile::fake()->createWithContent(
+            ->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => UploadedFile::fake()->createWithContent(
                 'logo.svg',
                 file_get_contents(base_path('tests/Fixtures/svg/figma.svg')),
             )])

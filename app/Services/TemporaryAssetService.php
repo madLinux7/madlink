@@ -37,7 +37,7 @@ class TemporaryAssetService
     /** @return array{key: string, url: string, mime_type: string} */
     public function stageMedia(Page $page, User $user, string $kind, UploadedFile $file, ?string $originalName = null, bool $prepared = false, ?TemporaryAsset $reservation = null): array
     {
-        // A reservation comes from a remote fetch, which stored the download as `.webp` before its type was known.
+        // A reservation comes from a remote fetch.
         $type = $this->validation->validate($file, $kind, ! $prepared, allowSvg: $reservation === null);
         $source = $kind === 'image-source';
         $svg = $type === UploadMediaType::Svg;
@@ -48,7 +48,7 @@ class TemporaryAssetService
         $mime = $static ? ($source ? 'image/png' : 'image/webp') : $type->value;
         $asset = $reservation ?? $this->catalog->reserve($page, $user, $kind, $file->getSize());
         $asset->update([
-            'path' => $reservation === null ? $asset->path.'.'.$extension : $asset->path,
+            'path' => $asset->path.'.'.$extension,
             'mime_type' => $mime,
             'original_name' => $originalName ?? MediaNameService::fromUploadFilename($file->getClientOriginalName()),
         ]);
@@ -104,7 +104,7 @@ class TemporaryAssetService
     public function stageRemoteMedia(Page $page, User $user, string $kind, string $url): array
     {
         $asset = $this->catalog->reserve($page, $user, $kind, $this->limits->maxMediaSize());
-        $asset->update(['path' => $asset->path.'.webp']);
+        $download = $asset->path;
         try {
             $response = $this->remote->get($url, $this->limits->maxMediaSize());
             if (! $response->successful()) {
@@ -112,7 +112,7 @@ class TemporaryAssetService
             }
             $stream = $response->toPsrResponse()->getBody()->detach();
             try {
-                if (! \is_resource($stream) || ! Storage::disk('local')->put($asset->path, $stream)) {
+                if (! \is_resource($stream) || ! Storage::disk('local')->put($download, $stream)) {
                     throw new RuntimeException('The temporary remote upload could not be stored.');
                 }
             } finally {
@@ -121,12 +121,14 @@ class TemporaryAssetService
                 }
             }
             $result = $this->stageMedia($page, $user, $kind,
-                new UploadedFile(Storage::disk($asset->disk)->path($asset->path), 'remote', null, null, true), 'remote', reservation: $asset);
+                new UploadedFile(Storage::disk($asset->disk)->path($download), 'remote', null, null, true), 'remote', reservation: $asset);
 
             return $result;
         } catch (Throwable $exception) {
             $this->catalog->release($asset);
             throw $exception;
+        } finally {
+            Storage::disk($asset->disk)->delete($download);
         }
     }
 
@@ -197,13 +199,13 @@ class TemporaryAssetService
     }
 
     /**
-     * Checked here, not in ownedMedia, so reservations stay releasable after media write is revoked.
+     * Checked here, not in ownedMedia, so reservations stay releasable after the right is revoked.
      *
      * @throws AuthorizationException
      */
     public function promoteMedia(Page $page, User $user, string $key, string $kind, string $targetId): ?string
     {
-        Gate::forUser($user)->authorize('writeMedia', $page);
+        Gate::forUser($user)->authorize('placeImages', $page);
 
         return Cache::lock($this->assetLock($kind, $key), 10)->block(5, function () use (
             $page,
@@ -378,7 +380,7 @@ class TemporaryAssetService
 
     private function ownedMedia(Page $page, User $user, string $key, string $kind): ?TemporaryAsset
     {
-        if (! $user->can('readMedia', $page)) {
+        if ($user->cannot('readMedia', $page) && $user->cannot('placeImages', $page)) {
             return null;
         }
 

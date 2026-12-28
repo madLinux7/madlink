@@ -377,7 +377,7 @@ class TemporaryAssetTest extends TestCase
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image('a.png', 600, 600)])
             ->assertOk();
         $medium = Media::query()->firstOrFail();
 

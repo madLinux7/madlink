@@ -44,6 +44,9 @@ use Override;
 #[ObservedBy([PageQrCodeObserver::class])]
 class Page extends Model
 {
+    /** The parts of the page content that are saved and versioned on their own. */
+    public const array CONTENT_AREAS = ['profile', 'design', 'support', 'links', 'legal'];
+
     use HasFactory, HasUlids;
 
     #[Override]
@@ -69,6 +72,14 @@ class Page extends Model
         // query by default. Bypassed explicitly where authorized accounts or the public
         // page renderer need to reach them (see ValidThemeScope docblock).
         static::addGlobalScope(new ValidThemeScope);
+    }
+
+    /** @return array<string, int> the version of each part of the content */
+    public function revisions(): array
+    {
+        return collect(self::CONTENT_AREAS)->mapWithKeys(fn (string $area): array => [
+            $area => (int) $this->{$area.'_revision'},
+        ])->all();
     }
 
     /**

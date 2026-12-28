@@ -55,6 +55,11 @@ export default {
     invalid_media_size: 'Die maximale Dateigröße muss eine positive ganze Bytezahl sein.',
     image_too_large:
       'Das Bild hat zu viele Bildpunkte. Erlaubt sind höchstens {maximum} Megapixel.',
+    media_too_large: 'Die Datei ist zu groß. Erlaubt sind höchstens {maximum}.',
+    profile_image_dimensions:
+      'Ein Profilbild muss quadratisch und mindestens {min} Pixel breit sein. Dieses Bild hat {width} × {height} Pixel.',
+    unsuitable_library_file:
+      'Diese Datei aus der Medienbibliothek hat ein Format, das hier nicht verwendet werden kann.',
     invalid_media_upload:
       'Die Datei kann nicht verarbeitet werden. Prüfe Dateiformat, Dateigröße und die Anforderungen an das Bild.',
     invalid_settings: 'Die Einstellungen enthalten ungültige Werte.',

@@ -40,7 +40,7 @@ class MediaLifecycleTest extends TestCase
     {
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/image", ['image' => UploadedFile::fake()->image(
+            ->postJson("/api/v1/pages/{$page->slug}/images/profile-image", ['revisions' => ['profile' => $page->fresh()?->profile_revision], 'file' => UploadedFile::fake()->image(
                 'photo.png',
                 600,
                 600,
@@ -471,7 +471,7 @@ class MediaLifecycleTest extends TestCase
             ->assertOk()
             ->json('data.url');
         $this->assertStringNotContainsString('<script', $this->assertSvgHeaders($this->get($staged))->streamedContent());
-        $this->postJson("/api/v1/pages/{$page->slug}/background", ['image' => $upload()])->assertOk();
+        $this->postJson("/api/v1/pages/{$page->slug}/images/background", ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $upload()])->assertOk();
         $media = Media::query()->sole();
 
         foreach ([

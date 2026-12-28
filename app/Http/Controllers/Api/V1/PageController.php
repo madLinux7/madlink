@@ -6,8 +6,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\QuotaType;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BackgroundUploadRequest;
-use App\Http\Requests\ImageUploadRequest;
 use App\Http\Requests\PageStoreRequest;
 use App\Http\Requests\PageSupportUpdateRequest;
 use App\Http\Requests\PageThemeResetRequest;
@@ -17,17 +15,13 @@ use App\Http\Traits\ApiResponse;
 use App\Models\Page;
 use App\Models\User;
 use App\Services\AccountQuotaService;
-use App\Services\ColorService;
-use App\Services\ImageService;
 use App\Services\PageResponseService;
 use App\Services\PageThemeResetService;
-use App\Services\TemporaryAssetService;
 use App\Theming\DesignConfigDefaults;
 use App\Theming\ThemeRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use InvalidArgumentException;
 
 final class PageController extends Controller
 {
@@ -35,8 +29,6 @@ final class PageController extends Controller
 
     public function __construct(
         private readonly AccountQuotaService $quotas,
-        private readonly ImageService $imageService,
-        private readonly ColorService $colorService,
         private readonly PageThemeResetService $pageThemeResetService,
         private readonly PageResponseService $pageResponseService,
     ) {}
@@ -146,82 +138,5 @@ final class PageController extends Controller
         $page->delete();
 
         return $this->success(null, 'Page deleted.');
-    }
-
-    public function uploadImage(ImageUploadRequest $request, Page $page): JsonResponse
-    {
-        try {
-            $path = $request->filled('source_key')
-                ? app(TemporaryAssetService::class)->storeSource($page, $request->user(), 'profile-image', $request->validated('source_key'), $page->id)
-                : $this->imageService->storeProfileImage($request->file('image'), $page->id);
-            $page->update(['image_path' => $path]);
-
-            $computedAccent = $this->colorService->computeAccentFromImage($path);
-
-            $config = $page->theme_config ?? [];
-            $config['computed_accent_color'] = $computedAccent;
-            $page->update(['theme_config' => $config]);
-            $page->increment('profile_revision');
-
-            return $this->success($this->pageResponseService->resource($page, $request->user()));
-        } catch (InvalidArgumentException $e) {
-            return $this->error($e->getMessage(), 422);
-        }
-    }
-
-    public function deleteImage(Request $request, Page $page): JsonResponse
-    {
-        Gate::authorize('writeMedia', $page);
-
-        $updateData = ['image_path' => null];
-        $config = $page->theme_config ?? [];
-        unset($config['computed_accent_color']);
-        if (isset($config['background']) && $config['background'] === 'profile_pic') {
-            $config['background'] = 'gradient';
-        }
-        $updateData['theme_config'] = $config;
-
-        $page->update($updateData);
-        $page->increment('profile_revision');
-
-        return $this->success($this->pageResponseService->resource($page, $request->user()), 'Image removed.');
-    }
-
-    public function uploadBackground(BackgroundUploadRequest $request, Page $page): JsonResponse
-    {
-        try {
-            $path = $request->filled('source_key')
-                ? app(TemporaryAssetService::class)->storeSource($page, $request->user(), 'background', $request->validated('source_key'), $page->id)
-                : $this->imageService->storeBackgroundImage($request->file('image'), $page->id);
-            $page->update(['background_path' => $path]);
-
-            $computedAccent = $this->colorService->computeAccentFromImage($path);
-            $config = $page->theme_config ?? [];
-            $config['computed_accent_color'] = $computedAccent;
-            $page->update(['theme_config' => $config]);
-            $page->increment('design_revision');
-
-            return $this->success($this->pageResponseService->resource($page, $request->user()));
-        } catch (InvalidArgumentException $e) {
-            return $this->error($e->getMessage(), 422);
-        }
-    }
-
-    public function deleteBackground(Request $request, Page $page): JsonResponse
-    {
-        Gate::authorize('writeMedia', $page);
-
-        $updateData = ['background_path' => null];
-        $config = $page->theme_config ?? [];
-        unset($config['computed_accent_color']);
-        if (isset($config['background']) && $config['background'] === 'custom') {
-            $config['background'] = 'gradient';
-        }
-        $updateData['theme_config'] = $config;
-
-        $page->update($updateData);
-        $page->increment('design_revision');
-
-        return $this->success($this->pageResponseService->resource($page, $request->user()), 'Background removed.');
     }
 }

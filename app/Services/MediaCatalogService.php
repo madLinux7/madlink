@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\ApiErrorCode;
 use App\Enums\QuotaType;
 use App\Enums\UploadMediaType;
+use App\Exceptions\ApiValidationException;
 use App\Models\Link;
 use App\Models\Media;
 use App\Models\MediaUsage;
@@ -70,18 +72,18 @@ class MediaCatalogService
             $kind,
         ): TemporaryAsset {
             $media->refresh();
-            abort_unless($media->pending_deletion_at === null, 409);
+            abort_unless($media->pending_deletion_at === null, 409, 'This library file is being deleted.');
             abort_unless($media->account_owner_id === $page->owner_user_id, 404);
-            abort_unless(\in_array($media->mime_type, UploadMediaType::libraryTypes($kind), true), 422);
-            if ($kind === 'profile-image') {
-                abort_unless(
-                    $media->width !== null
-                    && $media->width === $media->height
-                    && $media->width >= (int) config('madlink.min_image_dimension'),
-                    422,
-                );
+            if (! \in_array($media->mime_type, UploadMediaType::libraryTypes($kind), true)) {
+                throw ApiValidationException::forField('media_id', ApiErrorCode::UnsuitableLibraryFile);
             }
-            abort_unless(Storage::disk($media->disk)->exists($media->path), 409);
+            $fault = $kind === 'profile-image'
+                ? MediaValidationService::profileImageFault((int) $media->width, (int) $media->height)
+                : null;
+            if ($fault !== null) {
+                throw ApiValidationException::forField('media_id', ApiErrorCode::ProfileImageDimensions, $fault);
+            }
+            abort_unless(Storage::disk($media->disk)->exists($media->path), 409, 'The file of this library entry is missing.');
 
             return TemporaryAsset::query()->create([
                 'account_owner_id' => $page->owner_user_id,

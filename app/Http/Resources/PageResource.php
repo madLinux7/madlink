@@ -128,13 +128,7 @@ class PageResource extends JsonResource
                         'links' => LinkResource::collection($this->whenLoaded('links')),
                     ] : []
             ),
-            'revisions' => [
-                'profile' => $this->profile_revision,
-                'design' => $this->design_revision,
-                'support' => $this->support_revision,
-                'links' => $this->links_revision,
-                'legal' => $this->legal_revision,
-            ],
+            'revisions' => $this->resource->revisions(),
             'permissions' => $permissions,
             'legal_ids' => $this->whenLoaded('legals', fn () => $this->legals->pluck('id')->values()->all()),
             'created_at' => $this->created_at?->toIso8601String(),
