@@ -8,7 +8,10 @@ use App\Models\Passkey;
 use App\Models\User;
 use App\Services\SqliteConnector;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 use Laravel\Passkeys\Passkeys;
@@ -81,6 +84,9 @@ class AppServiceProvider extends ServiceProvider
                 .http_build_query(['token' => $token, 'email' => $user->getEmailForPasswordReset()])
             ),
         );
+
+        RateLimiter::for('mcp', static fn (Request $request): Limit => Limit::perMinute(120)
+            ->by('mcp:'.$request->user()->currentAccessToken()->getKey()));
 
         Passkeys::usePasskeyModel(Passkey::class);
         Passkeys::authorizeLoginUsing(

@@ -12,11 +12,13 @@ use App\Models\User;
 use App\Notifications\InvitationNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Application;
+use Tests\Concerns\CallsMcpTools;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 final class DashboardHostingTest extends TestCase
 {
+    use CallsMcpTools;
     use RefreshDatabase;
 
     private const string PUBLIC_ORIGIN = 'https://madl.ink';
@@ -197,5 +199,19 @@ final class DashboardHostingTest extends TestCase
             ->postJson(self::DASHBOARD_ORIGIN.'/api/v1/pages', ['slug' => 'Impressum'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('slug');
+    }
+
+    public function test_the_mcp_endpoint_and_its_inner_requests_run_only_on_the_dashboard_host(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $token = $owner->createToken('test')->plainTextToken;
+
+        $this->callTool($token, 'get_overview', origin: self::DASHBOARD_ORIGIN)
+            ->assertOk()
+            ->assertJsonPath('result.structuredContent.pages.0.url', self::PUBLIC_ORIGIN.'/'.$page->slug);
+        $this->callTool($token, 'get_overview', origin: self::PUBLIC_ORIGIN)
+            ->assertNotFound()
+            ->assertHeaderMissing('Set-Cookie');
     }
 }

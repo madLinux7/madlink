@@ -110,3 +110,8 @@ listed. License texts were copied byte-for-byte from the crates.io packages. The
 published `svg-hush` crate declares `Apache-2.0 OR MIT` and contains the MIT text
 only. The Rust standard library and musl, which the linker also puts into the
 binary, belong to the open review of runtime and base-image components above.
+
+On 2026-12-28, `laravel/mcp` v1.3.0 and `symfony/yaml` v8.2.0 (both MIT per their
+lock entry) moved from the development to the production packages of `composer.lock`,
+because madLink now serves an MCP endpoint. Their license texts are byte-for-byte
+the installed files. No other package changed.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "composer_lock_sha256": "173dbcccc6701896be892cbc789b3e51c44281153bae7721b911855f5a01f330",
+  "composer_lock_sha256": "fdfc91a98a1645b0980622ecb73bde0a4f1ab0a6d8e73c3c36e7f7eba80f3e89",
   "frontend_production_dependencies": {
     "pnpm-lock.yaml": {
       "sha256": "4a3d1650a4000a2d6ce7540807b099e2c5d830e48d5755661f70f979d1e8ae2b",

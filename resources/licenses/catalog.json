@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-12-15",
+  "reviewed_at": "2026-12-28",
   "application_license_text_id": "text-0d96a4ff68ad6d4b6f1f",
   "third_party": [
     {
@@ -487,6 +487,25 @@
         "v13.45.0"
       ],
       "origin": "https://github.com/laravel/framework",
+      "spdx": "MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-7b4f9149597fbae2ce68"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "composer:laravel/mcp",
+      "category": "libraries",
+      "name": "laravel/mcp",
+      "versions": [
+        "v1.3.0"
+      ],
+      "origin": "https://github.com/laravel/mcp",
       "spdx": "MIT",
       "attribution": "Copyright notices are preserved in the original license texts.",
       "license_text_ids": [
@@ -2068,6 +2087,25 @@
       "attribution": "Copyright notices are preserved in the original license texts.",
       "license_text_ids": [
         "text-cbad2ab8fcfa03932eae"
+      ],
+      "status": "package_license",
+      "notes": {
+        "de": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "composer:symfony/yaml",
+      "category": "libraries",
+      "name": "symfony/yaml",
+      "versions": [
+        "v8.2.0"
+      ],
+      "origin": "https://github.com/symfony/yaml",
+      "spdx": "MIT",
+      "attribution": "Copyright notices are preserved in the original license texts.",
+      "license_text_ids": [
+        "text-18da7e490d2aa77197a0"
       ],
       "status": "package_license",
       "notes": {
