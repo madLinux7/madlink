@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AccountMediaController;
 use App\Http\Controllers\Api\V1\AccountQuotaController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
+use App\Http\Controllers\Api\V1\ApiTokenController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EmployeeController;
@@ -102,6 +103,10 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
             ->middleware([RequireStatefulSession::class, 'throttle:passkeys']);
         Route::put('/security/passkeys/{passkey}', [PasskeyController::class, 'rename'])->middleware(LockUserSecurity::class);
         Route::delete('/security/passkeys/{passkey}', [PasskeyController::class, 'destroy'])->middleware(LockUserSecurity::class);
+        Route::get('/api-tokens', [ApiTokenController::class, 'index']);
+        Route::post('/api-tokens', [ApiTokenController::class, 'store']);
+        Route::put('/api-tokens/{apiToken}', [ApiTokenController::class, 'update']);
+        Route::delete('/api-tokens/{apiToken}', [ApiTokenController::class, 'destroy']);
         Route::post('/accounts', [AccountController::class, 'store']);
         Route::delete('/accounts/{account}/totp', [AccountController::class, 'resetTotp'])->middleware(LockAccountSecurity::class);
         Route::delete('/accounts/{account}/passkeys', [AccountController::class, 'clearPasskeys'])->middleware(LockAccountSecurity::class);

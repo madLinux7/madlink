@@ -24,4 +24,21 @@ enum TokenAbility: string
     {
         return \in_array($this, [self::DeletePages, self::ManageEmployees, self::ManageInstance], true);
     }
+
+    /**
+     * Adds the legal rights that others contain, as on an account: deleting includes creating, creating includes editing.
+     *
+     * @param  list<string>  $abilities
+     * @return list<string>
+     */
+    public static function withImplied(array $abilities): array
+    {
+        $implied = match (true) {
+            \in_array(self::LegalDelete->value, $abilities, true) => [self::LegalCreate->value, self::LegalEdit->value],
+            \in_array(self::LegalCreate->value, $abilities, true) => [self::LegalEdit->value],
+            default => [],
+        };
+
+        return array_values(array_unique([...$abilities, ...$implied]));
+    }
 }

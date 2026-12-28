@@ -85,11 +85,7 @@ class TokenPermissionMatrixTest extends TestCase
     public function test_adjusted_token_needs_each_global_right(TokenAbility $ability): void
     {
         $superadmin = $this->superadmin();
-        $others = array_filter(TokenAbility::cases(), static fn (TokenAbility $other): bool => ! \in_array(
-            $other,
-            [$ability, ...self::impliedBy($ability)],
-            true,
-        ));
+        $others = array_filter(TokenAbility::cases(), static fn (TokenAbility $other): bool => $other !== $ability);
 
         $this->usingToken($this->tokenFor($superadmin, ...$others)->adjustedGlobally());
         $this->requestNeeding($ability, $superadmin)->assertForbidden();
@@ -127,21 +123,6 @@ class TokenPermissionMatrixTest extends TestCase
             $this->usingToken($token);
             $this->requestNeeding($ability, $owner)->assertForbidden();
         }
-    }
-
-    public function test_legal_rights_on_a_token_imply_each_other_like_on_an_account(): void
-    {
-        $superadmin = $this->superadmin();
-        $capabilities = fn (TokenAbility ...$abilities): array => $this
-            ->usingToken($this->tokenFor($superadmin, ...$abilities)->adjustedGlobally())
-            ->getJson('/api/v1/me')
-            ->assertOk()
-            ->json('data.global_legal_capabilities');
-
-        $this->assertSame(['create' => false, 'edit' => false, 'delete' => false], $capabilities());
-        $this->assertSame(['create' => false, 'edit' => true, 'delete' => false], $capabilities(TokenAbility::LegalEdit));
-        $this->assertSame(['create' => true, 'edit' => true, 'delete' => false], $capabilities(TokenAbility::LegalCreate));
-        $this->assertSame(['create' => true, 'edit' => true, 'delete' => true], $capabilities(TokenAbility::LegalDelete));
     }
 
     public function test_mirrored_token_without_the_delete_tick_can_unpublish_but_not_delete(): void
@@ -466,16 +447,6 @@ class TokenPermissionMatrixTest extends TestCase
         $this->usingToken($this->tokenFor($superadmin, TokenAbility::ManageEmployees));
         $this->getJson('/api/v1/invitations')->assertOk()->assertJsonCount(1, 'data');
         $this->deleteJson("/api/v1/invitations/{$ownerInvitation}")->assertForbidden();
-    }
-
-    /** @return list<TokenAbility> abilities that already contain this one */
-    private static function impliedBy(TokenAbility $ability): array
-    {
-        return match ($ability) {
-            TokenAbility::LegalCreate => [TokenAbility::LegalDelete],
-            TokenAbility::LegalEdit => [TokenAbility::LegalCreate, TokenAbility::LegalDelete],
-            default => [],
-        };
     }
 
     /** @return list<TokenAbility> abilities this one has no effect without */

@@ -312,14 +312,10 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         $create = $delete || $permissions?->legal_create;
         $edit = $create || $permissions?->legal_edit;
 
-        $tokenDelete = $this->tokenAllows(TokenAbility::LegalDelete);
-        $tokenCreate = $tokenDelete || $this->tokenAllows(TokenAbility::LegalCreate);
-        $tokenEdit = $tokenCreate || $this->tokenAllows(TokenAbility::LegalEdit);
-
         return [
-            'create' => $create && $tokenCreate,
-            'edit' => $edit && $tokenEdit,
-            'delete' => $delete && $tokenDelete,
+            'create' => $create && $this->tokenAllows(TokenAbility::LegalCreate),
+            'edit' => $edit && $this->tokenAllows(TokenAbility::LegalEdit),
+            'delete' => $delete && $this->tokenAllows(TokenAbility::LegalDelete),
         ];
     }
 
