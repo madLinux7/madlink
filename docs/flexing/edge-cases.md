@@ -26,5 +26,3 @@ Aggregation, attribution, and pruning use the same transactional write protectio
 Acceptance checks cover concurrent redemptions, simultaneous aggregation or deletion, tampered requests, rollbacks, and repeated daily jobs. Complete before-and-after comparisons must demonstrate that unrelated pages, days, and campaigns remain unchanged. Concurrency tests are planned with separate connections on SQLite and PostgreSQL.
 
 This design has a deliberate storage consequence: outstanding receipts remain tied to individual events until redemption or deletion under the existing analytics deletion rules. The privacy notice must reflect this too.
-
-Reference: [Implementation plan and acceptance criteria](../plans/legal-overhaul2.md).

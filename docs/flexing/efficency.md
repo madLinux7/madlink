@@ -14,4 +14,4 @@ Click tracking does not force an Alpine download: `navigator.sendBeacon` is a na
 
 Acceptance checks explicitly cover this combination and verify that initialization happens only once when multiple features request Alpine. Performance measurements and browser acceptance checks for this planned addition are still pending.
 
-References: [Implementation plan](../plans/legal-overhaul2.md), [ThemeRenderer](../../app/Theming/Rendering/ThemeRenderer.php), [Browser runtime](../../resources/js/theme-runtime.js), [Click tracking](../../resources/js/app.js).
+References: [ThemeRenderer](../../app/Theming/Rendering/ThemeRenderer.php), [Browser runtime](../../resources/js/theme-runtime.js), [Click tracking](../../resources/js/app.js).

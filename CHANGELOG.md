@@ -40,6 +40,7 @@ Inconspicuous but critical exploits are fixed and features nobody should miss in
 - Sign-in errors appear in the language of the dashboard. Before, several were always in English.
 - Custom CSS that the server rejects is marked at its field, and the live preview keeps the last working version.
   - Roadmap: [Show custom CSS errors at the field instead of blocking the preview](https://roadmap.madl.ink/posts/13)
+- Crypto addresses on the support page are checked for typing errors when you save, and the dashboard marks a wrong one. Pages keep showing addresses that were saved before.
 - "Top referrers" no longer lists the instance's own addresses.
   - Roadmap: [Exclude the instance's own hosts from top referrers](https://roadmap.madl.ink/posts/29)
 - The consent dialog for campaign parameters says that the page sets no cookies and that the choice is stored in the browser.
