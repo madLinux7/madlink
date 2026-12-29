@@ -112,6 +112,7 @@ export default {
       totp_recovery_codes_regenerated: 'Wiederherstellungscodes neu erstellt',
       totp_disabled: 'Zwei-Faktor-Authentifizierung deaktiviert',
       api_token_created: 'API-Token erstellt',
+      api_token_permissions_extended: 'Rechte eines API-Tokens erweitert',
       api_token_revoked: 'API-Token widerrufen',
     },
   },

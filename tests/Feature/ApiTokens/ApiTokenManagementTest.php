@@ -231,6 +231,55 @@ class ApiTokenManagementTest extends TestCase
         $this->assertStringNotContainsString(explode('|', $plain)[1], $audits->toJson());
     }
 
+    /** @return array<string, array{array<string, mixed>, array<string, mixed>, bool}> */
+    public static function permissionChanges(): array
+    {
+        $adjusted = ['mirrors_global_permissions' => false, 'mirrors_page_access' => false];
+        $page = static fn (array $rights): array => [...$adjusted, 'page_access' => [$rights]];
+
+        return [
+            'only a new name' => [$page(['links' => 'read']), $page(['links' => 'read']), false],
+            'right ticked' => [[], ['abilities' => ['delete_pages']], true],
+            'right unticked' => [['abilities' => ['delete_pages']], [], false],
+            'global rights mirrored again' => [['mirrors_global_permissions' => false], [], true],
+            'mirrored global rights adjusted' => [[], ['mirrors_global_permissions' => false, 'abilities' => ['create_pages']], false],
+            'pages mirrored again' => [['mirrors_page_access' => false], [], true],
+            'mirrored pages adjusted' => [[], $page(['links' => 'write']), false],
+            'page added' => [$adjusted, $page(['links' => 'read']), true],
+            'page level raised' => [$page(['links' => 'read']), $page(['links' => 'write']), true],
+            'page level lowered' => [$page(['links' => 'write']), $page(['links' => 'read']), false],
+            'address change allowed' => [$page(['links' => 'read']), $page(['links' => 'read', 'can_change_slug' => true]), true],
+            'image upload allowed' => [$page(['links' => 'read']), $page(['links' => 'read', 'can_upload_images' => true]), true],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     */
+    #[DataProvider('permissionChanges')]
+    public function test_only_added_permissions_are_recorded_in_the_audit_log(array $before, array $after, bool $recorded): void
+    {
+        $owner = User::factory()->owner()->create();
+        $page = Page::factory()->create(['owner_user_id' => $owner->id]);
+        $onPage = fn (array $input): array => [
+            ...$input,
+            'page_access' => array_map(fn (array $rights): array => $this->access($page, $rights), $input['page_access'] ?? []),
+        ];
+        $id = $this->create($owner, $onPage($before))->assertCreated()->json('data.token.id');
+
+        $this
+            ->putJson("/api/v1/api-tokens/{$id}", $this->payload([...$onPage($after), 'name' => 'Renamed'], updating: true))
+            ->assertOk();
+
+        $audits = SecurityAudit::query()->where('event', 'api_token.permissions_extended')->get();
+        $this->assertCount($recorded ? 1 : 0, $audits);
+        if ($recorded) {
+            $this->assertSame([$owner->id, $owner->id], [$audits[0]->actor_user_id, $audits[0]->target_user_id]);
+            $this->assertEquals(['api_token_id' => $id, 'name' => 'Renamed'], $audits[0]->metadata);
+        }
+    }
+
     public function test_token_of_another_user_is_not_found(): void
     {
         $token = ApiToken::factory()->create(['name' => 'Foreign']);

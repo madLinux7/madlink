@@ -46,7 +46,7 @@ final class ApiTokenController extends Controller
     {
         $token = $this->ownToken($request->user(), $apiToken);
 
-        return $this->success(new ApiTokenResource($this->tokens->update($token, $request->validated())));
+        return $this->success(new ApiTokenResource($this->tokens->update($request->user(), $token, $request->validated())));
     }
 
     public function destroy(Request $request, string $apiToken): JsonResponse

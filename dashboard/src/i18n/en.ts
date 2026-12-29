@@ -109,6 +109,7 @@ export default {
       totp_recovery_codes_regenerated: 'Recovery codes regenerated',
       totp_disabled: 'Two-factor authentication disabled',
       api_token_created: 'API token created',
+      api_token_permissions_extended: 'API token permissions extended',
       api_token_revoked: 'API token revoked',
     },
   },

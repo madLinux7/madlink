@@ -59,9 +59,17 @@ class ApiTokenService
     }
 
     /** @param array<string, mixed> $data */
-    public function update(ApiToken $token, array $data): ApiToken
+    public function update(User $user, ApiToken $token, array $data): ApiToken
     {
-        return DB::transaction(fn (): ApiToken => $this->savePermissions($token->fill(['name' => $data['name']]), $data));
+        return DB::transaction(function () use ($user, $token, $data): ApiToken {
+            $before = clone $token->load('pageAccesses');
+            $this->savePermissions($token->fill(['name' => $data['name']]), $data);
+            if ($token->exceeds($before)) {
+                $this->audit->record('api_token.permissions_extended', $user, $user, $this->auditData($token));
+            }
+
+            return $token;
+        });
     }
 
     public function revoke(User $user, ApiToken $token): void
@@ -73,7 +81,7 @@ class ApiTokenService
     }
 
     /** @param array<string, mixed> $data */
-    private function savePermissions(ApiToken $token, array $data): ApiToken
+    private function savePermissions(ApiToken $token, array $data): void
     {
         $token->fill([
             'mirrors_global_permissions' => $data['mirrors_global_permissions'],
@@ -86,7 +94,7 @@ class ApiTokenService
             $token->pageAccesses()->createMany(array_filter($data['page_access'], $this->grantsSomething(...)));
         }
 
-        return $token->load('pageAccesses');
+        $token->load('pageAccesses');
     }
 
     /** @param array<string, mixed> $access */

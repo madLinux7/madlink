@@ -47,6 +47,25 @@ class ApiToken extends PersonalAccessToken
             || \in_array($ability->value, $this->abilities ?? [], true);
     }
 
+    /** Whether this token passes on a right that its earlier state did not. */
+    public function exceeds(self $earlier): bool
+    {
+        if (array_any(TokenAbility::cases(), fn (TokenAbility $ability): bool => $this->allows($ability) && ! $earlier->allows($ability))) {
+            return true;
+        }
+        if ($this->mirrors_page_access || $earlier->mirrors_page_access) {
+            return ! $earlier->mirrors_page_access;
+        }
+
+        return $this->pageAccesses->contains(function (ApiTokenPageAccess $access) use ($earlier): bool {
+            $before = $earlier->pageAccessOn($access->page_id) ?? new ApiTokenPageAccess;
+
+            return $access->can_change_slug && ! $before->can_change_slug
+                || $access->can_upload_images && ! $before->can_upload_images
+                || array_any(PageAccess::AREAS, static fn (string $area): bool => $access->{$area}->exceeds($before->{$area}));
+        });
+    }
+
     /** The part of the owner's access that this token passes on, or null when the page is not on the token. */
     public function limitPageAccess(PageAccess $access): ?PageAccess
     {
