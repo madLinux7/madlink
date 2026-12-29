@@ -42,6 +42,12 @@ A page access grant gives one employee of an account a separate access level (no
 
 A grant also says whether the employee may change the page's address. Account owners and superadmins need no grant. Read allows viewing an area; write also allows changing it. Media write lets an employee upload and delete media library files and place them in the page's media slots; viewing the library needs only media read.
 
+### API token
+
+An API token is a credential a user creates so that an AI assistant or a script can act for them, with a lifetime and permissions of its own. A dashboard sign-in is a session, not an API token.
+
+Its global and page permissions are each either mirrored, so they follow the owner's current rights, or adjusted, so they are a fixed selection within those rights. It never allows more than its owner may do. Deleting pages, managing employees and managing the instance need an extra tick even on a mirrored token.
+
 ### Disabled account
 
 A disabled account owner cannot sign in, and neither can the employees of that account.
