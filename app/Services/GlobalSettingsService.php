@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\GlobalSetting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class GlobalSettingsService
 {
@@ -25,7 +26,7 @@ class GlobalSettingsService
         $stored = $effective = [];
         foreach (GlobalSetting::cases() as $setting) {
             $stored[$setting->value] = ($values[$setting->value] ?? null) === 'true';
-            $effective[$setting->value] = $stored[$setting->value] && (in_array($setting, [GlobalSetting::CentralLegalTextManagement, GlobalSetting::StrictEuComplianceMode], true) || $status['available']);
+            $effective[$setting->value] = $stored[$setting->value] && (\in_array($setting, [GlobalSetting::CentralLegalTextManagement, GlobalSetting::StrictEuComplianceMode, GlobalSetting::McpServer], true) || $status['available']);
         }
 
         return [
@@ -49,13 +50,13 @@ class GlobalSettingsService
             return false;
         }
         if (! $state['mail_available']) {
-            throw new \RuntimeException('Transactional mail is temporarily unavailable.');
+            throw new RuntimeException('Transactional mail is temporarily unavailable.');
         }
 
         return true;
     }
 
-    /** @param array{forgot_password_feature?: bool, email_invites_feature?: bool, limits?: array{max_image_dimension?: int, max_media_size?: int}} $settings */
+    /** @param array{forgot_password_feature?: bool, email_invites_feature?: bool, central_legal_text_management?: bool, strict_eu_compliance_mode?: bool, mcp_server?: bool, limits?: array{max_image_dimension?: int, max_media_size?: int}} $settings */
     public function update(array $settings): array
     {
         return DB::transaction(function () use ($settings): array {
@@ -73,7 +74,7 @@ class GlobalSettingsService
                 throw ValidationException::withMessages(['settings' => ['Mail availability must be verified before activation.']]);
             }
             foreach (GlobalSetting::cases() as $setting) {
-                if (! array_key_exists($setting->value, $settings)) {
+                if (! \array_key_exists($setting->value, $settings)) {
                     continue;
                 }
                 DB::table('global_settings')->updateOrInsert(['key' => $setting->value], [
@@ -85,7 +86,7 @@ class GlobalSettingsService
                 DB::table('global_settings')->updateOrInsert(['key' => $key], ['value' => (string) $value]);
             }
 
-            if (array_key_exists(GlobalSetting::CentralLegalTextManagement->value, $settings) && $previous !== $settings[GlobalSetting::CentralLegalTextManagement->value]) {
+            if (\array_key_exists(GlobalSetting::CentralLegalTextManagement->value, $settings) && $previous !== $settings[GlobalSetting::CentralLegalTextManagement->value]) {
                 $this->infrastructure->advance();
                 $this->legal->refreshInfrastructure($this->infrastructure->snapshot());
             }

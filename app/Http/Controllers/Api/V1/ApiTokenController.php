@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\GlobalSetting;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ApiTokenStoreRequest;
 use App\Http\Requests\ApiTokenUpdateRequest;
@@ -12,6 +13,7 @@ use App\Http\Traits\ApiResponse;
 use App\Models\ApiToken;
 use App\Models\User;
 use App\Services\ApiTokenService;
+use App\Services\GlobalSettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,11 +26,11 @@ final class ApiTokenController extends Controller
         private readonly ApiTokenService $tokens,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, GlobalSettingsService $settings): JsonResponse
     {
         return $this->success([
             'items' => ApiTokenResource::collection($request->user()->tokens()->with('pageAccesses')->latest('id')->get()),
-            'mcp_url' => $this->tokens->mcpUrl(),
+            'mcp_url' => $settings->enabled(GlobalSetting::McpServer) ? $this->tokens->mcpUrl() : null,
         ]);
     }
 

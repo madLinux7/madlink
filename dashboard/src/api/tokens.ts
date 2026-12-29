@@ -36,7 +36,8 @@ export interface TokenPayload extends TokenPermissions {
 
 export interface TokenList {
   items: ApiToken[]
-  mcp_url: string
+  /** Null while the MCP server is switched off. */
+  mcp_url: string | null
 }
 
 export interface CreatedToken {

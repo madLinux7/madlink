@@ -18,7 +18,7 @@ import type { Page } from '@/types'
 const { t } = useI18n()
 const auth = useAuthStore()
 const tokens = ref<api.ApiToken[]>([])
-const mcpUrl = ref('')
+const mcpUrl = ref<string | null>(null)
 const pages = ref<Page[]>([])
 const loading = ref(true)
 const loadFailed = ref(false)
@@ -240,6 +240,7 @@ onMounted(load)
 
         <BorderHeadingCard
           as="section"
+          v-if="mcpUrl !== null"
           class="token-card"
           :title="t('api_tokens.connect_title')"
           :description="t('api_tokens.connect_help')"

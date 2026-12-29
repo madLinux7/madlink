@@ -1,7 +1,7 @@
 import client from './client'
 import type { ApiEnvelope } from '@/types'
 export type FeatureKey =
-  'forgot_password_feature' | 'email_invites_feature' | 'central_legal_text_management' | 'strict_eu_compliance_mode'
+  'forgot_password_feature' | 'email_invites_feature' | 'central_legal_text_management' | 'strict_eu_compliance_mode' | 'mcp_server'
 export type FeatureFlags = Record<FeatureKey, boolean>
 export interface MediaLimits {
   max_image_dimension: number

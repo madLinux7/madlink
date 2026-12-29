@@ -208,9 +208,10 @@ instead. The container applies new database migrations when it starts.
 
 ## Connect an AI assistant
 
-Every madLink instance has an MCP server at `https://<your-domain>/api/mcp`. If
-the dashboard has its own domain, the address uses that domain. An assistant
-signs in with an API token:
+madLink has an MCP server at `https://<your-domain>/api/mcp`. If the dashboard
+has its own domain, the address uses that domain. The MCP server is off until a
+superadmin switches it on under **Global settings → madLink Features**. An
+assistant signs in with an API token:
 
 1. Open **Settings → API tokens** in the dashboard and choose **New token**.
 2. Set a name, how long the token is valid and what it may do. A token never
@@ -225,7 +226,8 @@ The command for Claude Code looks like this:
 claude mcp add --transport http --scope user madlink https://<your-domain>/api/mcp --header "Authorization: Bearer <your-token>"
 ```
 
-The same token works for the REST API under `/api/v1`, with the same rights.
+The same token works for the REST API under `/api/v1`, with the same rights, also
+while the MCP server is off.
 
 Before you give an assistant access:
 

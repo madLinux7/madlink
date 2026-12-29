@@ -20,7 +20,7 @@ const props = defineProps<{
   token: ApiToken | null
   /** Set once the token exists. It cannot be shown again after the dialog closes. */
   plainTextToken: string | null
-  mcpUrl: string
+  mcpUrl: string | null
   user: User
   pages: Page[]
   busy: boolean
@@ -108,6 +108,7 @@ function keepOpen(event: Event): void {
               </div>
             </div>
             <TokenSetup
+              v-if="mcpUrl !== null"
               :url="mcpUrl"
               :token="plainTextToken"
               :busy="busy"

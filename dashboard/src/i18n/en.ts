@@ -351,6 +351,7 @@ export default {
     enabled: 'Enabled',
     forgot_password_feature: 'Forgot password',
     email_invites_feature: 'Email invitations',
+    mcp_server: 'MCP server for AI assistants',
     saved: 'Global settings saved.',
     mail_not_configured: 'Email delivery is not configured.',
     mail_invalid_configuration: 'Email configuration is incomplete or invalid.',

@@ -77,6 +77,28 @@ final class McpEndpointTest extends TestCase
         }
     }
 
+    public function test_switch_takes_effect_with_the_next_request_and_leaves_the_token_alone(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $token = $owner->createToken('test')->plainTextToken;
+        $this->mcp($token, 'tools/list')->assertOk();
+
+        $this->switchMcpServer(false);
+        foreach ([$token, 'unknown'] as $bearer) {
+            $this->mcp($bearer, 'tools/list')
+                ->assertNotFound()
+                ->assertHeaderMissing('Set-Cookie')
+                ->assertJsonStructure(['data', 'message', 'errors']);
+        }
+        $this->getJson('/api/mcp')->assertNotFound();
+        $this->withToken($token)->getJson('/api/v1/me')->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($owner)->flushHeaders()->getJson('/api/v1/api-tokens')->assertOk()->assertJsonPath('data.mcp_url', null);
+
+        $this->switchMcpServer(true);
+        $this->mcp($token, 'tools/list')->assertOk();
+    }
+
     public function test_calls_are_limited_per_token(): void
     {
         $owner = User::factory()->owner()->create();

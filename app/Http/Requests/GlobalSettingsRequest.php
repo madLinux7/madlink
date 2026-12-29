@@ -27,6 +27,9 @@ class GlobalSettingsRequest extends FormRequest
             if (array_diff(array_keys($this->all()), [...$keys, 'limits']) !== []) {
                 $validator->errors()->add('settings', 'Unknown setting.');
             }
+            if ($this->isMethod('PUT') && $this->all() === []) {
+                $validator->errors()->add('settings', 'No setting to change.');
+            }
         }];
     }
 
@@ -67,10 +70,9 @@ class GlobalSettingsRequest extends FormRequest
                 },
             ],
         ];
-        $hasFeatures = $this->hasAny(array_map(fn (GlobalSetting $setting): string => $setting->value, GlobalSetting::cases()));
         foreach (GlobalSetting::cases() as $setting) {
             $rules[$setting->value] = [
-                $hasFeatures || ! $this->has('limits') ? 'required' : 'sometimes',
+                'sometimes',
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (! \is_bool($value)) {
                         $fail('The value must be a boolean.');

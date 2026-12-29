@@ -26,7 +26,7 @@ class GlobalSettingsTest extends TestCase
             ->getJson('/api/v1/auth/features')
             ->assertOk()
             ->assertExactJson([
-                'data' => ['forgot_password_feature' => false, 'email_invites_feature' => false, 'central_legal_text_management' => false, 'strict_eu_compliance_mode' => false],
+                'data' => ['forgot_password_feature' => false, 'email_invites_feature' => false, 'central_legal_text_management' => false, 'strict_eu_compliance_mode' => false, 'mcp_server' => false],
                 'message' => 'Success',
                 'errors' => null,
             ]);
@@ -56,7 +56,7 @@ class GlobalSettingsTest extends TestCase
                 'email_invites_feature' => false,
             ])->assertUnprocessable();
         }
-        $this->putJson('/api/v1/settings/global', ['email_invites_feature' => false])->assertUnprocessable();
+        $this->putJson('/api/v1/settings/global', [])->assertUnprocessable();
         $this->putJson('/api/v1/settings/global', [...$this->flags(), 'unknown' => false])->assertUnprocessable();
         $this->putJson('/api/v1/settings/global', $this->flags(true))->assertUnprocessable();
         $this->assertSame(['false', 'false'], DB::table('global_settings')->whereIn('key', ['forgot_password_feature', 'email_invites_feature'])->pluck('value')->all());
@@ -223,7 +223,22 @@ class GlobalSettingsTest extends TestCase
 
     private function flags(bool $value = false): array
     {
-        return ['forgot_password_feature' => $value, 'central_legal_text_management' => $value, 'strict_eu_compliance_mode' => $value, 'email_invites_feature' => $value];
+        return ['forgot_password_feature' => $value, 'central_legal_text_management' => $value, 'strict_eu_compliance_mode' => $value, 'email_invites_feature' => $value, 'mcp_server' => $value];
+    }
+
+    public function test_one_switch_changes_and_the_others_stay(): void
+    {
+        DB::table('global_settings')->where('key', 'strict_eu_compliance_mode')->update(['value' => 'true']);
+        $this->actingAs(User::factory()->superadmin()->create());
+
+        // An installation that was set up before the switch existed has no row for it.
+        DB::table('global_settings')->where('key', 'mcp_server')->delete();
+        $this->getJson('/api/v1/settings/global')->assertOk()->assertJsonPath('data.effective.mcp_server', false);
+
+        $this->putJson('/api/v1/settings/global', ['mcp_server' => true])
+            ->assertOk()
+            ->assertJsonPath('data.effective.mcp_server', true)
+            ->assertJsonPath('data.stored', [...$this->flags(), 'strict_eu_compliance_mode' => true, 'mcp_server' => true]);
     }
 
     public function test_strict_mode_is_independent_of_mail_and_central_legal_management(): void

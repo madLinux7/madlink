@@ -197,6 +197,8 @@ final class InstanceToolsTest extends TestCase
         $this->assertTrue($settings['stored']['strict_eu_compliance_mode']);
         $this->assertTrue($settings['stored']['central_legal_text_management']);
         $this->assertSame([], $settings['pages_with_generated_privacy_policy']);
+        $this->assertTrue($settings['stored']['mcp_server']);
+        $this->assertStringContainsString('no argument named mcp_server', $this->toolRefusal($this->token, 'update_instance_settings', ['mcp_server' => false]));
         $this->assertStringContainsString('between 200 and 16383', $this->toolRefusal($this->token, 'update_instance_settings', ['limits' => ['max_image_dimension' => 5]]));
     }
 

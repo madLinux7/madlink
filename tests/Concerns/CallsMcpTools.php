@@ -4,11 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Concerns;
 
+use App\Enums\GlobalSetting;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use SensitiveParameter;
 
 trait CallsMcpTools
 {
+    /** Laravel calls this once the database is ready. */
+    protected function setUpCallsMcpTools(): void
+    {
+        $this->switchMcpServer(true);
+    }
+
+    protected function switchMcpServer(bool $enabled): void
+    {
+        DB::table('global_settings')->updateOrInsert(['key' => GlobalSetting::McpServer->value], ['value' => $enabled ? 'true' : 'false']);
+    }
+
     /** @param array<string, mixed> $params */
     protected function mcp(#[SensitiveParameter] string $token, string $method, array $params = [], string $origin = ''): TestResponse
     {

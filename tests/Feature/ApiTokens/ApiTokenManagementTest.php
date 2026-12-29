@@ -11,6 +11,7 @@ use App\Models\PageAccess;
 use App\Models\SecurityAudit;
 use App\Models\User;
 use Database\Factories\UserFactory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -295,6 +296,7 @@ class ApiTokenManagementTest extends TestCase
     public function test_server_address_comes_from_the_configuration(): void
     {
         config(['app.url' => 'https://pages.example.com/', 'dashboard.origin' => null]);
+        DB::table('global_settings')->where('key', 'mcp_server')->update(['value' => 'true']);
         $this->asDashboard(User::factory()->owner()->create());
         $address = fn (): string => $this
             ->withServerVariables(['HTTP_X_FORWARDED_HOST' => 'forged.example'])

@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Override;
 
 #[Name('update_instance_settings')]
-#[Description('Changes settings of the instance. Only the values you send change. Switching central_legal_text_management changes the privacy policies of the pages that get_instance_settings lists.')]
+#[Description('Changes settings of the instance. Only the values you send change. The MCP server itself is switched on and off in the dashboard. Switching central_legal_text_management changes the privacy policies of the pages that get_instance_settings lists.')]
 #[IsDestructive(false)]
 #[IsOpenWorld(false)]
 final class UpdateInstanceSettingsTool extends MadlinkTool
@@ -23,7 +23,11 @@ final class UpdateInstanceSettingsTool extends MadlinkTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            ...array_fill_keys(array_column(GlobalSetting::cases(), 'value'), $schema->boolean()),
+            ...array_fill_keys(
+                // An assistant that switched off the MCP server could not switch it on again.
+                array_diff(array_column(GlobalSetting::cases(), 'value'), [GlobalSetting::McpServer->value]),
+                $schema->boolean(),
+            ),
             'limits' => $schema->object([
                 'max_image_dimension' => $schema->integer()->description('Pixels, 200 to 16383'),
                 'max_media_size' => $schema->integer()->min(1)->description('Bytes'),
@@ -40,10 +44,6 @@ final class UpdateInstanceSettingsTool extends MadlinkTool
     #[Override]
     protected function run(array $input): array
     {
-        $settings = array_diff_key($input, ['limits' => 0]);
-        // The REST API takes the switches only as a complete set.
-        $stored = $settings === [] ? [] : $this->rest('GET', 'settings/global')['stored'];
-
-        return $this->rest('PUT', 'settings/global', [...$stored, ...$input]);
+        return $this->rest('PUT', 'settings/global', $input);
     }
 }

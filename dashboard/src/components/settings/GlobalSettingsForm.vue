@@ -37,6 +37,7 @@ const draft = ref<FeatureFlags>({
   email_invites_feature: false,
   central_legal_text_management: false,
   strict_eu_compliance_mode: false,
+  mcp_server: false,
 })
 const loading = shallowRef(true)
 const { busy, run, successMessage, errorMessage, successToastOpen, errorToastOpen } =
@@ -46,6 +47,7 @@ const keys: FeatureKey[] = [
   'email_invites_feature',
   'central_legal_text_management',
   'strict_eu_compliance_mode',
+  'mcp_server',
 ]
 const rows = computed(() => keys.map((key) => ({ key, label: t(`global_settings.${key}`) })))
 const columns = computed(() => [{ key: 'enabled', label: t('global_settings.enabled') }])

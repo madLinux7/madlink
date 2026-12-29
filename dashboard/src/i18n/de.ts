@@ -355,6 +355,7 @@ export default {
     enabled: 'Aktiviert',
     forgot_password_feature: 'Passwort vergessen',
     email_invites_feature: 'Einladungen per E-Mail',
+    mcp_server: 'MCP-Server für KI-Assistenten',
     saved: 'Globale Einstellungen gespeichert.',
     mail_not_configured: 'Kein E-Mail-Versand eingerichtet.',
     mail_invalid_configuration: 'E-Mail-Konfiguration unvollständig oder ungültig.',
