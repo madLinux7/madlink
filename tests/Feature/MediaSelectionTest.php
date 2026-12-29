@@ -74,78 +74,28 @@ class MediaSelectionTest extends TestCase
     }
 
     #[DataProvider('thumbnailLinkAccess')]
-    public function test_thumbnail_upload_response_respects_link_read_access(string $linkAccess): void
+    public function test_thumbnail_is_placed_and_removed_without_link_write_access_and_shows_no_link_data(string $linkAccess): void
     {
         [$employee, $page, $link] = $this->privateThumbnailSlot($linkAccess, 'write');
-        $base = "/api/v1/pages/{$page->slug}/links/{$link->id}";
+        $base = "/api/v1/pages/{$page->slug}";
+        $place = fn (): array => ['revisions' => ['links' => $page->fresh()?->links_revision], 'link_id' => $link->id];
         $this->actingAs($employee);
-        $this->getJson($base)->assertStatus($linkAccess === 'none' ? 403 : 200);
 
-        $response = $this
-            ->postJson($base.'/thumbnail', [
-                'thumbnail' => UploadedFile::fake()->image('thumbnail.png', 400, 400),
-            ])
-            ->assertOk()
-            ->assertJsonPath('data.id', $link->id)
-            ->assertJsonPath('data.title', $link->title);
+        $uploaded = $this
+            ->postJson($base.'/images/link-thumbnail', [...$place(), 'file' => UploadedFile::fake()->image('thumbnail.png', 400, 400)])
+            ->assertOk();
+        $medium = Media::query()->sole();
+        $this->assertSame($medium->path, $link->fresh()?->thumbnail_path);
+        $this->assertSame(['revisions' => ['links' => 1], 'outdated_revisions' => []], $uploaded->json('data'));
 
-        $this->assertNotNull($link->fresh()?->thumbnail_path);
-        $this->assertIsString($response->json('data.thumbnail_url'));
-        $this->get($response->json('data.thumbnail_url'))->assertOk();
-        if ($linkAccess === 'none') {
-            $this->assertSame(['id', 'title', 'thumbnail_url'], array_keys($response->json('data')));
-            $this->getJson($base)->assertForbidden();
-        } else {
-            $response
-                ->assertJsonPath('data.url', $link->url)
-                ->assertJsonPath('data.custom_css', $link->custom_css)
-                ->assertJsonPath('data.is_visible', false)
-                ->assertJsonPath('data.schedule_start', $link->schedule_start->toIso8601String())
-                ->assertJsonPath('data.schedule_end', $link->schedule_end->toIso8601String());
-        }
-    }
-
-    #[DataProvider('thumbnailLinkAccess')]
-    public function test_thumbnail_delete_response_respects_link_read_access(string $linkAccess): void
-    {
-        [$employee, $page, $link] = $this->privateThumbnailSlot($linkAccess, 'write');
-        $medium = Media::query()->create([
-            'account_owner_id' => $page->owner_user_id,
-            'mime_type' => 'image/webp',
-            'display_name' => 'thumbnail.webp',
-            'path' => 'thumbnail.webp',
-            'disk' => 'local',
-            'bytes' => 10,
-            'width' => 400,
-            'height' => 400,
-        ]);
-        Storage::disk('local')->put($medium->path, 'thumbnail');
-        $link->update(['thumbnail_path' => $medium->path]);
-        $base = "/api/v1/pages/{$page->slug}/links/{$link->id}";
-        $this->actingAs($employee);
-        $this->getJson($base)->assertStatus($linkAccess === 'none' ? 403 : 200);
-
-        $response = $this
-            ->deleteJson($base.'/thumbnail')
-            ->assertOk()
-            ->assertJsonPath('data.id', $link->id)
-            ->assertJsonPath('data.title', $link->title)
-            ->assertJsonPath('data.thumbnail_url', null);
-
+        $removed = $this->deleteJson($base.'/images/link-thumbnail', $place())->assertOk();
         $this->assertNull($link->fresh()?->thumbnail_path);
+        $this->assertSame(['revisions' => ['links' => 2], 'outdated_revisions' => []], $removed->json('data'));
         $this->assertModelExists($medium);
         Storage::disk('local')->assertExists($medium->path);
-        if ($linkAccess === 'none') {
-            $this->assertSame(['id', 'title', 'thumbnail_url'], array_keys($response->json('data')));
-            $this->getJson($base)->assertForbidden();
-        } else {
-            $response
-                ->assertJsonPath('data.url', $link->url)
-                ->assertJsonPath('data.custom_css', $link->custom_css)
-                ->assertJsonPath('data.is_visible', false)
-                ->assertJsonPath('data.schedule_start', $link->schedule_start->toIso8601String())
-                ->assertJsonPath('data.schedule_end', $link->schedule_end->toIso8601String());
-        }
+
+        $this->getJson("{$base}/links/{$link->id}")->assertStatus($linkAccess === 'none' ? 403 : 200);
+        $this->assertSame('https://example.com/private-target', $link->fresh()?->url);
     }
 
     public function test_picker_filters_formats_marks_crop_sources_and_hides_unshared_usages(): void

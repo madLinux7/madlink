@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\Link;
 use App\Models\Page;
 use App\Models\User;
 use App\Services\ColorService;
-use App\Services\ImageService;
 use App\Services\TemporaryAssetService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -24,17 +22,13 @@ class ImageServiceTest extends TestCase
 
     private string $pageId;
 
-    private string $linkId;
-
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
         Storage::fake('local');
-        $page = Page::factory()->create();
-        $this->pageId = $page->id;
-        $this->linkId = Link::factory()->for($page)->create()->id;
+        $this->pageId = Page::factory()->create()->id;
     }
 
     public function test_profile_images_are_capped_at_the_configured_dimension(): void
@@ -91,10 +85,8 @@ class ImageServiceTest extends TestCase
     {
         DB::table('global_settings')->insert(['key' => 'max_image_dimension', 'value' => '300']);
 
-        $path = app(ImageService::class)->storeThumbnail(
-            $this->imageFile(600, 300),
-            $this->linkId,
-        );
+        $path = $this->storeDraft('link-thumbnail',
+            $this->imageFile(600, 300));
 
         $this->assertSame([300, 150], $this->dimensions($path));
     }
@@ -102,7 +94,7 @@ class ImageServiceTest extends TestCase
     public function test_an_svg_is_stored_sanitized_as_thumbnail_and_background_and_refused_as_profile_image(): void
     {
         $paths = [
-            app(ImageService::class)->storeThumbnail($this->svgFile('script-onload.svg'), $this->linkId),
+            $this->storeDraft('link-thumbnail', $this->svgFile('script-onload.svg')),
             $this->storeDraft('background', $this->svgFile('script-onload.svg')),
         ];
         foreach ($paths as $path) {
@@ -153,7 +145,7 @@ class ImageServiceTest extends TestCase
         $this->assertLessThan(3.0, microtime(true) - $started);
     }
 
-    /** Uploads a draft and saves it, which is how the profile image and the background reach the page. */
+    /** Uploads a draft and saves it, which is how every image reaches the page. */
     private function storeDraft(string $kind, UploadedFile $file): string
     {
         $assets = app(TemporaryAssetService::class);

@@ -11,7 +11,6 @@ use App\Http\Requests\LinkBulkActionRequest;
 use App\Http\Requests\LinkReorderRequest;
 use App\Http\Requests\LinkStoreRequest;
 use App\Http\Requests\LinkUpdateRequest;
-use App\Http\Requests\ThumbnailUploadRequest;
 use App\Http\Resources\LinkResource;
 use App\Http\Traits\ApiResponse;
 use App\Models\Link;
@@ -19,13 +18,10 @@ use App\Models\Page;
 use App\Models\User;
 use App\Services\AccountQuotaService;
 use App\Services\FaviconService;
-use App\Services\ImageService;
 use App\Services\LinkBulkActionService;
-use App\Services\TemporaryAssetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use InvalidArgumentException;
 
 final class LinkController extends Controller
 {
@@ -33,7 +29,6 @@ final class LinkController extends Controller
 
     public function __construct(
         private readonly AccountQuotaService $quotas,
-        private readonly ImageService $imageService,
         private readonly FaviconService $faviconService,
         private readonly LinkBulkActionService $linkBulkActionService,
     ) {}
@@ -140,46 +135,5 @@ final class LinkController extends Controller
             'action' => $action->value,
             'links' => LinkResource::collection($links)->resolve($request),
         ]);
-    }
-
-    public function uploadThumbnail(ThumbnailUploadRequest $request, Page $page, Link $link): JsonResponse
-    {
-        if ($link->page_id !== $page->id) {
-            return $this->notFound('Link not found.');
-        }
-
-        try {
-            $path = $request->filled('source_key')
-                ? app(TemporaryAssetService::class)->storeSource($page, $request->user(), 'link-thumbnail', $request->validated('source_key'), $link->id)
-                : $this->imageService->storeThumbnail($request->file('thumbnail'), $link->id);
-            $link->update(['thumbnail_path' => $path]);
-            $page->increment('links_revision');
-
-            return $this->thumbnailResponse($request, $page, $link->fresh());
-        } catch (InvalidArgumentException $e) {
-            return $this->error($e->getMessage(), 422);
-        }
-    }
-
-    public function deleteThumbnail(Request $request, Page $page, Link $link): JsonResponse
-    {
-        Gate::authorize('writeMedia', $page);
-        if ($link->page_id !== $page->id) {
-            return $this->notFound('Link not found.');
-        }
-        $link->update(['thumbnail_path' => null]);
-        $page->increment('links_revision');
-
-        return $this->thumbnailResponse($request, $page, $link->fresh());
-    }
-
-    private function thumbnailResponse(Request $request, Page $page, Link $link): JsonResponse
-    {
-        $data = new LinkResource($link)->resolve($request);
-        if (Gate::denies('readLinks', $page)) {
-            $data = array_intersect_key($data, array_flip(['id', 'title', 'thumbnail_url']));
-        }
-
-        return $this->success($data);
     }
 }

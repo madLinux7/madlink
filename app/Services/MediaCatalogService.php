@@ -33,16 +33,12 @@ class MediaCatalogService
         ?User $user,
         string $kind,
         int $bytes,
-        string $disk = 'local',
-        ?string $path = null,
     ): TemporaryAsset {
         return $this->quotas->transaction($page->owner_user_id, function (User $owner) use (
             $page,
             $user,
             $kind,
             $bytes,
-            $disk,
-            $path,
         ): TemporaryAsset {
             $this->quotas->assertGrowth($owner, QuotaType::StorageBytes, $bytes);
             $key = (string) Str::ulid();
@@ -53,8 +49,8 @@ class MediaCatalogService
                 'page_id' => $page->id,
                 'kind' => $kind,
                 'key' => $key,
-                'disk' => $disk,
-                'path' => $path ?? "tmp/{$kind}/{$key}",
+                'disk' => 'local',
+                'path' => "tmp/{$kind}/{$key}",
                 'reserved_bytes' => $bytes,
                 'size' => 0,
                 'is_public' => false,
@@ -170,15 +166,12 @@ class MediaCatalogService
         Page $page,
         ?User $user,
         string $name,
-        int $bytes,
         Closure $write,
-        ?TemporaryAsset $reservation = null,
-        ?string $outputPath = null,
-        ?string $mediaId = null,
+        TemporaryAsset $asset,
+        string $path,
+        string $mediaId,
         bool $svg = false,
     ): string {
-        $asset = $reservation ?? $this->reserve($page, $user, 'processing', $bytes, 'local', $outputPath);
-        $path = $outputPath;
         $sourceCleanup = null;
         try {
             $path = $write();
@@ -234,23 +227,8 @@ class MediaCatalogService
 
             return $result;
         } catch (Throwable $exception) {
-            if ($reservation === null) {
-                if (Storage::disk($asset->disk)->exists($asset->path)) {
-                    $asset->update([
-                        'reserved_bytes' => Storage::disk($asset->disk)->size($asset->path),
-                        'expires_at' => now(),
-                    ]);
-                }
-                $this->release($asset);
-            } elseif (isset($path)) {
-                $cleanup = $this->reserveCleanup($page, $user, $path);
-                $this->release($cleanup);
-            }
+            $this->release($this->reserveCleanup($page, $user, $path));
             throw $exception;
-        } finally {
-            if ($reservation === null && $asset->fresh()?->media_id !== null) {
-                $this->release($asset);
-            }
         }
     }
 

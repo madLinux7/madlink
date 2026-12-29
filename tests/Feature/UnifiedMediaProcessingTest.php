@@ -270,7 +270,7 @@ class UnifiedMediaProcessingTest extends TestCase
         $link = Link::factory()->for($page)->create();
         $this->actingAs($owner)->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg('script-onload.svg')])
             ->assertOk()->assertJsonPath('data.revisions.design', 1);
-        $this->postJson($base."/links/{$link->id}/thumbnail", ['thumbnail' => $this->svg('script-onload.svg')])->assertOk();
+        $this->postJson($base.'/images/link-thumbnail', ['revisions' => $page->fresh()?->revisions(), 'link_id' => $link->id, 'file' => $this->svg('script-onload.svg')])->assertOk();
         $this->assertSvgMedium($page->refresh()->background_path);
         $this->assertSvgMedium($link->refresh()->thumbnail_path);
         $this->assertCount(2, Storage::disk('local')->allFiles());
@@ -299,7 +299,7 @@ class UnifiedMediaProcessingTest extends TestCase
         $this->postJson($base.'/temporary-assets/background', ['file' => $this->svg($fixture)])
             ->assertOk()->assertJsonPath('data.mime_type', 'image/svg+xml');
         $this->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg($fixture)])->assertOk();
-        $this->postJson($base."/links/{$link->id}/thumbnail", ['thumbnail' => $this->svg($fixture)])->assertOk();
+        $this->postJson($base.'/images/link-thumbnail', ['revisions' => $page->fresh()?->revisions(), 'link_id' => $link->id, 'file' => $this->svg($fixture)])->assertOk();
         $media = Media::query()->where('path', $link->refresh()->thumbnail_path)->firstOrFail();
         $this->assertSame(['image/svg+xml', null, null], [$media->mime_type, $media->width, $media->height]);
     }
@@ -327,7 +327,7 @@ class UnifiedMediaProcessingTest extends TestCase
                 ->assertUnprocessable()->assertJsonValidationErrorFor('file');
         }
         $this->postJson($base.'/images/background', ['revisions' => ['design' => $page->fresh()?->design_revision], 'file' => $this->svg('logo.svg', $content)])->assertUnprocessable();
-        $this->postJson($base."/links/{$link->id}/thumbnail", ['thumbnail' => $this->svg('logo.svg', $content)])
+        $this->postJson($base.'/images/link-thumbnail', ['revisions' => $page->fresh()?->revisions(), 'link_id' => $link->id, 'file' => $this->svg('logo.svg', $content)])
             ->assertUnprocessable();
         // Behind the request rules the service refuses it as well, whatever finfo calls the file.
         try {

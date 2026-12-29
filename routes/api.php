@@ -215,8 +215,6 @@ Route::domain(config('dashboard.host'))->prefix('v1')->group(function () {
                 Route::get('/links/{link}', [LinkController::class, 'show']);
                 Route::put('/links/{link}', [LinkController::class, 'update']);
                 Route::delete('/links/{link}', [LinkController::class, 'destroy']);
-                Route::post('/links/{link}/thumbnail', [LinkController::class, 'uploadThumbnail']);
-                Route::delete('/links/{link}/thumbnail', [LinkController::class, 'deleteThumbnail']);
 
                 // Analytics
                 Route::get('/analytics/overview', [AnalyticsController::class, 'overview']);

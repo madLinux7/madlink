@@ -134,8 +134,8 @@ class MediaCatalogTest extends TestCase
         $this
             ->actingAs($owner)
             ->postJson(
-                "/api/v1/pages/{$page->slug}/links/{$link->id}/thumbnail",
-                ['thumbnail' => UploadedFile::fake()->image('a.png', 400, 400)],
+                "/api/v1/pages/{$page->slug}/images/link-thumbnail",
+                ['revisions' => $page->fresh()?->revisions(), 'link_id' => $link->id, 'file' => UploadedFile::fake()->image('a.png', 400, 400)],
             )
             ->assertOk();
         $medium = Media::query()->firstOrFail();
@@ -429,7 +429,7 @@ class MediaCatalogTest extends TestCase
         Storage::disk('local')->assertExists($asset->path);
     }
 
-    public function test_partial_public_write_and_failed_cleanup_keep_one_actual_byte_record(): void
+    public function test_partial_write_and_failed_cleanup_keep_one_counted_record(): void
     {
         $owner = User::factory()->owner()->create();
         $page = Page::factory()->create(['owner_user_id' => $owner->id]);
@@ -446,14 +446,16 @@ class MediaCatalogTest extends TestCase
             });
         $mock->shouldReceive('delete')->andReturnFalse();
         Storage::set('local', $mock);
+        $file = UploadedFile::fake()->image('a.png', 600, 600);
         $this
             ->actingAs($owner)
-            ->postJson("/api/v1/pages/{$page->slug}/links/{$link->id}/thumbnail", ['thumbnail' => UploadedFile::fake()->image('a.png', 600, 600)])
+            ->postJson("/api/v1/pages/{$page->slug}/images/link-thumbnail", ['revisions' => $page->fresh()?->revisions(), 'link_id' => $link->id, 'file' => $file])
             ->assertInternalServerError();
         $this->assertDatabaseCount('media', 0);
         $this->assertDatabaseCount('temporary_assets', 1);
-        $this->getJson('/api/v1/account/quota')->assertOk()->assertJsonPath('data.quotas.storage_bytes.reserved', 7);
+        $this->getJson('/api/v1/account/quota')->assertOk()->assertJsonPath('data.quotas.storage_bytes.reserved', $file->getSize());
         Storage::set('local', $disk);
+        $this->travel(2)->days();
         $this->artisan('temporary-assets:sweep')->assertSuccessful();
         $this->getJson('/api/v1/account/quota')->assertOk()->assertJsonPath('data.quotas.storage_bytes.usage', 0);
     }
@@ -521,7 +523,6 @@ class MediaCatalogTest extends TestCase
                 $page,
                 $owner,
                 'processed',
-                10,
                 function (): string {
                     Storage::disk('local')->put('uploads/processed', str_repeat('y', 10));
 
@@ -529,6 +530,7 @@ class MediaCatalogTest extends TestCase
                 },
                 $asset,
                 'uploads/processed',
+                (string) Str::ulid(),
             );
             $this->fail('The simulated database failure must propagate.');
         } catch (RuntimeException $exception) {
@@ -567,7 +569,6 @@ class MediaCatalogTest extends TestCase
                 $page,
                 $owner,
                 'processed',
-                10,
                 function (): string {
                     Storage::disk('local')->put('uploads/processed', str_repeat('y', 10));
 
@@ -575,6 +576,7 @@ class MediaCatalogTest extends TestCase
                 },
                 $asset,
                 'uploads/processed',
+                (string) Str::ulid(),
             );
         } finally {
             Event::forget($event);
@@ -611,19 +613,19 @@ class MediaCatalogTest extends TestCase
             $page,
             $owner,
             'first',
-            10,
             fn (): string => $write('uploads/first'),
             $asset,
             'uploads/first',
+            (string) Str::ulid(),
         );
         $second = $catalog->store(
             $page,
             $owner,
             'second',
-            10,
             fn (): string => $write('uploads/second'),
             $stale,
             'uploads/second',
+            (string) Str::ulid(),
         );
         $this->assertSame($first, $second);
         $this->assertDatabaseCount('media', 1);
@@ -692,7 +694,6 @@ class MediaCatalogTest extends TestCase
                 $page,
                 $owner,
                 'processed',
-                10,
                 function (): string {
                     Storage::disk('local')->put('uploads/processed', str_repeat('y', 11));
 
@@ -700,6 +701,7 @@ class MediaCatalogTest extends TestCase
                 },
                 $asset,
                 'uploads/processed',
+                (string) Str::ulid(),
             );
             $this->fail('One byte over the final limit must fail.');
         } catch (QuotaExceededException $exception) {

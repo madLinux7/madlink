@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Enums\UploadMediaType;
-use App\Models\Link;
 use App\Models\Page;
-use App\Models\TemporaryAsset;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -22,18 +19,6 @@ class ImageService
         private readonly MediaLimitsService $limits,
         private readonly ImageProcessingService $processor,
     ) {}
-
-    public function storeThumbnail(UploadedFile $file, string $linkId, ?TemporaryAsset $reservation = null): string
-    {
-        $pageId = $reservation->page_id ?? Link::query()->findOrFail($linkId)->page_id;
-
-        return $this->store(
-            $file,
-            Page::withoutGlobalScopes()->findOrFail($pageId),
-            $this->limits->maxImageDimension(),
-            $reservation,
-        );
-    }
 
     public function storeProfileImageFromUrl(string $url, string $pageId): ?string
     {
@@ -61,52 +46,17 @@ class ImageService
             }
             $file = new UploadedFile(Storage::disk('local')->path($asset->path), 'profile', null, null, true);
 
-            return $this->store(
-                $file,
-                $page,
-                $this->limits->maxImageDimension(),
-                $asset,
-                square: true,
-            );
+            $this->validation->validate($file, 'profile-image');
+            $mediaId = (string) Str::ulid();
+            $path = $mediaId.'.webp';
+
+            return $this->catalog->store($page, auth()->user(), 'profile', function () use ($file, $path): string {
+                $this->processor->store($file->getPathname(), $path, $this->limits->maxImageDimension());
+
+                return $path;
+            }, $asset, $path, $mediaId);
         } finally {
             $this->catalog->release($asset);
         }
-    }
-
-    private function store(
-        UploadedFile $file,
-        Page $page,
-        int $maxDimension,
-        ?TemporaryAsset $reservation,
-        bool $square = false,
-    ): string {
-        $type = $this->validation->validate($file, $square ? 'profile-image' : 'link-thumbnail');
-        $svg = $type === UploadMediaType::Svg;
-        $passthrough = $svg || \in_array($type, [UploadMediaType::Gif, UploadMediaType::Mp4, UploadMediaType::Webm], true);
-        $mediaId = (string) Str::ulid();
-        $path = $mediaId.'.'.($passthrough ? $type->extension() : 'webp');
-        $name = $reservation->original_name ?? MediaNameService::fromUploadFilename($file->getClientOriginalName());
-
-        return $this->catalog->store(
-            $page,
-            auth()->user(),
-            $name,
-            $file->getSize(),
-            function () use ($file, $svg, $passthrough, $maxDimension, $path): string {
-                if ($svg) {
-                    $this->processor->storeSvg($file->getPathname(), $path);
-                } elseif ($passthrough) {
-                    $this->processor->put($file->getPathname(), $path);
-                } else {
-                    $this->processor->store($file->getPathname(), $path, $maxDimension);
-                }
-
-                return $path;
-            },
-            $reservation,
-            $path,
-            $mediaId,
-            $svg,
-        );
     }
 }

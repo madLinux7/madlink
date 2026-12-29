@@ -42,17 +42,3 @@ export async function reorderLinks(
 ): Promise<void> {
   await client.post(`/pages/${slug}/links/reorder`, { links: items })
 }
-
-export async function uploadThumbnail(slug: string, id: string, file: File): Promise<Link> {
-  const form = new FormData()
-  form.append('thumbnail', file)
-  const res = await client.post<ApiEnvelope<Link>>(`/pages/${slug}/links/${id}/thumbnail`, form, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
-  return res.data.data
-}
-
-export async function deleteThumbnail(slug: string, id: string): Promise<Link> {
-  const res = await client.delete<ApiEnvelope<Link>>(`/pages/${slug}/links/${id}/thumbnail`)
-  return res.data.data
-}

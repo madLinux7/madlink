@@ -89,17 +89,6 @@ class TemporaryAssetService
         });
     }
 
-    public function storeSource(Page $page, User $user, string $kind, string $key, string $targetId): string
-    {
-        $staged = $this->stageSource($page, $user, $kind, $key);
-        try {
-            return $this->promoteMedia($page, $user, $staged['key'], $kind, $targetId)
-                ?? throw new RuntimeException('The prepared media could not be stored.');
-        } finally {
-            $this->consumeMedia($page, $user, $staged['key'], $kind);
-        }
-    }
-
     /** @return array{key: string, url: string, mime_type: string} */
     public function stageRemoteMedia(Page $page, User $user, string $kind, string $url): array
     {
@@ -228,7 +217,7 @@ class TemporaryAssetService
             $mediaId = (string) Str::ulid();
             $path = $mediaId.'.'.pathinfo($asset->path, PATHINFO_EXTENSION);
 
-            return $this->catalog->store($page, $user, $asset->original_name ?? 'image', $asset->size, function () use ($asset, $path): string {
+            return $this->catalog->store($page, $user, $asset->original_name ?? 'image', function () use ($asset, $path): string {
                 if (! Storage::disk('local')->copy($asset->path, $path)) {
                     throw new RuntimeException('The media file could not be stored.');
                 }

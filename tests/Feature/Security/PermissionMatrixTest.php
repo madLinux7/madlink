@@ -162,7 +162,6 @@ class PermissionMatrixTest extends TestCase
                 ])
                 ->assertStatus($expectedStatus);
         }
-        $this->deleteJson("{$base}/links/{$link->id}/thumbnail")->assertStatus($expectedStatus);
 
         $detached = $level === 'write';
         $this->assertSame($detached ? null : 'profile.webp', $page->fresh()?->image_path);
