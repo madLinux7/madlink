@@ -6,6 +6,8 @@ v0.2 elevates madLink to a new level of professionalism.
 
 Inconspicuous but critical exploits are fixed and features nobody should miss in a modern web application are introduced ~
 
+(also, of course - as we live in the era of AI - we got a MCP server!)
+
 ### BREAKING CHANGES - Before you upgrade!
 
 - **Rename pages that use a legal address.** `imprint`, `impressum`, `data-privacy`, `datenschutz`, `tos`, `agb`, `cancellation-policy` and `widerruf` are now reserved. madLink v0.2 does not start while a page uses one of them.
@@ -21,10 +23,15 @@ Inconspicuous but critical exploits are fixed and features nobody should miss in
   - Roadmap: [Click the avatar in the live preview to open its settings](https://roadmap.madl.ink/posts/21)
 - A notice in the legal settings that states who is responsible for legal texts and link destinations.
   - Roadmap: [Tell page owners they are responsible for their links](https://roadmap.madl.ink/posts/30)
+- ⭐ MCP server for AI assistants at `/api/mcp`: Build and edit pages, links, designs, images and legal texts, read statistics, and manage employees and the instance if you allow it. The README explains [how to connect one](README.md#connect-an-ai-assistant).
+- ⭐ API tokens for the MCP server and the REST API, on the new dashboard page "API tokens". Each token has a lifetime and either your permissions or a selection of them. The security audit log records when a token is created, gets more permissions and is revoked.
+- One REST endpoint for every image of a page, `/api/v1/pages/{page}/images/{slot}`. It accepts a file, a web address or a file from the media library.
 
 ### Changed
 
 - Custom CSS of a link is limited to 2,000 characters, down from 10,000
+- Legal texts name only the pages you can reach. Other pages that use a text appear as a number.
+- Saving an employee's permissions is refused with a notice if someone else has changed them in the meantime. The dashboard also says when an employee was disabled because the last right was withdrawn.
 - `MADLINK_DOMAIN` is no longer needed. The bundled Caddy now takes the domain from `APP_URL`.
   - Roadmap: [Derive MADLINK_DOMAIN from APP_URL](https://roadmap.madl.ink/posts/1)
 - Public pages load with less work on the server. Custom CSS is sanitized when it is saved instead of on every view, and simultaneous visits no longer wait for each other to read the theme.
