@@ -857,6 +857,9 @@ export default {
     move_down: 'Move {platform} down (entry {row})',
     remove_link: 'Remove {platform} (entry {row})',
     url: 'URL',
+    invalid_support_value: 'Enter a web address or a crypto address.',
+    invalid_wallet_address:
+      'This is not a valid {platform} address. Check it for typing errors.',
     invalid_social_url: 'Enter a valid URL for this platform.',
     categories: {
       social_media: 'Social Media',

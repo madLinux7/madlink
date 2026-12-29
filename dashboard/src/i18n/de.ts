@@ -871,6 +871,9 @@ export default {
     move_down: '{platform} nach unten verschieben (Eintrag {row})',
     remove_link: '{platform} entfernen (Eintrag {row})',
     url: 'URL',
+    invalid_support_value: 'Gib eine Webadresse oder eine Krypto-Adresse ein.',
+    invalid_wallet_address:
+      'Das ist keine gültige {platform}-Adresse. Prüfe sie auf Tippfehler.',
     invalid_social_url: 'Gib eine gültige URL für diese Plattform ein.',
     categories: {
       social_media: 'Social Media',

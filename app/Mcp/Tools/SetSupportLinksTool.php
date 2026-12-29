@@ -27,7 +27,7 @@ final class SetSupportLinksTool extends MadlinkTool
             'revisions' => $this->revisionsSchema($schema),
             'support_links' => $schema->array()->required()->items($schema->object([
                 'platform' => $schema->string()->enum(SupportLinkValue::PLATFORMS)->required(),
-                'url' => $schema->string()->description('Web address of the service, or the crypto address')->required(),
+                'url' => $schema->string()->description('Web address of the service, or the plain crypto address without a name or a prefix like bitcoin:')->required(),
             ])->withoutAdditionalProperties()),
         ];
     }

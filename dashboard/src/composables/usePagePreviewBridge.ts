@@ -100,10 +100,20 @@ export function usePagePreviewBridge(
     } catch (error: unknown) {
       if (activeController.signal.aborted || disposed || id !== requestId) return
       if ((error as { name?: string }).name === 'CanceledError') return
+      const response = (
+        error as { response?: { status?: number; data?: { errors?: Record<string, unknown> } } }
+      ).response
+      const isSupportRejected =
+        response?.status === 422 &&
+        draftStore.markRejectedSupport(
+          Object.keys(response.data?.errors ?? {}),
+          snapshot.page?.support_links ?? undefined,
+        )
       const cssKeys = rejectedCssKeys(error, snapshot)
       if (cssKeys) return draftStore.setInvalidCss(cssKeys)
       // Without a verdict on the CSS, a stale mark would keep Save disabled; a save re-marks it.
       draftStore.setInvalidCss([])
+      if (isSupportRejected) return
       port?.postMessage({
         type: 'madlink-preview-error',
         pageId: page.id,

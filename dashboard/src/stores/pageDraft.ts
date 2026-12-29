@@ -9,7 +9,7 @@ import {
   serializeDraftLink,
   type PersistableDraftLink,
 } from '@/api/pageDraftPayload'
-import type { DraftLink, Link, Page, PageRevisions, ThemeConfig } from '@/types'
+import type { DraftLink, Link, Page, PageRevisions, SocialLink, ThemeConfig } from '@/types'
 import { usePageStore } from './page'
 import { useLinksStore } from './links'
 import { useLegalStore } from './legal'
@@ -17,6 +17,7 @@ import { useSaveStore } from './save'
 import { useThemeStore } from './theme'
 import { resolveThemeConfig, resetThemeConfig } from '@/utils/themeConfig'
 import { resolveThemeFontSelection } from '@/utils/fonts'
+import { SUPPORT_PLATFORM_NAMES } from '@/utils/platforms'
 
 type DraftDomain = keyof PageRevisions
 type Conflict = { domains: DraftDomain[]; revisions: PageRevisions }
@@ -182,6 +183,8 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
   const errors = ref<Record<string, string>>({})
   const uploadCount = ref(0)
   const invalidCss = ref<string[]>([])
+  // Keyed by the value itself: a rejected address stays wrong, and a corrected one is free at once.
+  const rejectedSupport = ref(new Set<string>())
   const previewBridgeCount = ref(0)
   const themeStore = useThemeStore()
 
@@ -227,7 +230,11 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
         !link.url.trim() ||
         (donationPlatforms.has(link.platform) && !/^https?:\/\/\S+$/i.test(link.url))
       ) {
-        next[`support_links.${index}.url`] = 'Enter a valid support value.'
+        next[`support_links.${index}.url`] = i18n.global.t('profile.invalid_support_value')
+      } else if (rejectedSupport.value.has(supportKey(link))) {
+        next[`support_links.${index}.url`] = i18n.global.t('profile.invalid_wallet_address', {
+          platform: SUPPORT_PLATFORM_NAMES[link.platform] ?? link.platform,
+        })
       }
     })
     if (uploadCount.value > 0) next.uploads = 'Wait for staged uploads to finish.'
@@ -576,6 +583,20 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     invalidCss.value = [...new Set(keys)]
   }
 
+  function supportKey(link: SocialLink): string {
+    return `${link.platform} ${link.url}`
+  }
+
+  /** Marks the support entries that a 422 response names and reports whether there were any. */
+  function markRejectedSupport(fields: string[], sent: SocialLink[] = []): boolean {
+    const rejected = fields.flatMap((field) => {
+      const link = sent[Number(/\bsupport_links\.(\d+)\.url$/.exec(field)?.[1])]
+      return link ? [supportKey(link)] : []
+    })
+    if (rejected.length) rejectedSupport.value = new Set([...rejectedSupport.value, ...rejected])
+    return rejected.length > 0
+  }
+
   function setPreviewBridgeConnected(connected: boolean): void {
     previewBridgeCount.value += connected ? 1 : -1
   }
@@ -726,6 +747,10 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
       ).response
       const themeErrors = response?.data?.errors?.['design.theme']
       if (response?.status === 422 && response.data?.errors) {
+        markRejectedSupport(
+          Object.keys(response.data.errors),
+          sentPayload.support?.support_links ?? undefined,
+        )
         setInvalidCss(
           Object.keys(response.data.errors).flatMap((field) => {
             if (field === 'design.custom_css') return [PAGE_CSS]
@@ -843,6 +868,7 @@ export const usePageDraftStore = defineStore('pageDraft', () => {
     beginUpload,
     endUpload,
     setInvalidCss,
+    markRejectedSupport,
     setPreviewBridgeConnected,
     save,
     discard,

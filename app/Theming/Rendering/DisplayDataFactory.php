@@ -206,7 +206,7 @@ final readonly class DisplayDataFactory
                     'string',
                     Rule::in($support ? SupportLinkValue::PLATFORMS : SocialLinkUrl::PLATFORMS),
                 ],
-                'entry.url' => ['required', 'string', 'max:2048', $support ? new SupportLinkValue : new SocialLinkUrl],
+                'entry.url' => ['required', 'string', 'max:2048', $support ? new SupportLinkValue(checkAddress: false) : new SocialLinkUrl],
             ]);
 
             if ($validation->passes()) {

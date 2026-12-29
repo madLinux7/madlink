@@ -702,20 +702,15 @@ class PagePreviewRenderTest extends TestCase
     public function test_xss_payloads_are_rejected_or_encoded_in_canonical_preview_html(): void
     {
         $user = User::factory()->superadmin()->create();
-        $page = Page::factory()->create(['theme' => 'humilis']);
+        $support = ['support_links' => [['platform' => 'monero', 'url' => "');alert(1);//"]]];
+        $page = Page::factory()->create(['theme' => 'humilis', ...$support]);
 
-        $this
-            ->actingAs($user)
-            ->postJson("/api/v1/pages/{$page->slug}/preview/render", [
-                'revision' => 1,
-                'page' => ['social_links' => [['platform' => 'github', 'url' => 'javascript:alert(1)']]],
-            ])
-            ->assertUnprocessable();
+        $this->actingAs($user);
+        foreach ([['social_links' => [['platform' => 'github', 'url' => 'javascript:alert(1)']]], $support] as $draft) {
+            $this->postJson("/api/v1/pages/{$page->slug}/preview/render", ['revision' => 1, 'page' => $draft])->assertUnprocessable();
+        }
 
-        $response = $this->postJson("/api/v1/pages/{$page->slug}/preview/render", [
-            'revision' => 2,
-            'page' => ['support_links' => [['platform' => 'monero', 'url' => "');alert(1);//"]]],
-        ])->assertOk();
+        $response = $this->postJson("/api/v1/pages/{$page->slug}/preview/render", ['revision' => 2])->assertOk();
 
         $html = $response->json('data.html');
         $this->assertStringNotContainsString("copyToClipboard(\$event, ');alert(1);//)", $html);

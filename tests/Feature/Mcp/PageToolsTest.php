@@ -104,6 +104,24 @@ final class PageToolsTest extends TestCase
         $this->assertSame($ignoreTime($before), $ignoreTime($page->links()->orderBy('sort_order')->get()->toArray()));
     }
 
+    public function test_a_mistyped_crypto_address_is_refused(): void
+    {
+        $page = Page::factory()->create(['owner_user_id' => $this->owner->id]);
+        $save = fn (string $address): array => ['page' => $page->slug, 'revisions' => ['support' => 0], 'support_links' => [
+            ['platform' => 'kofi', 'url' => 'https://ko-fi.com/band'],
+            ['platform' => 'bitcoin', 'url' => $address],
+        ]];
+
+        $this->assertStringContainsString(
+            'support_links.1.url is not a valid bitcoin address',
+            $this->toolRefusal($this->token, 'set_support_links', $save('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5')),
+        );
+        $this->assertNull($page->fresh()?->support_links);
+
+        $this->toolResult($this->token, 'set_support_links', $save('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'));
+        $this->assertCount(2, $page->fresh()?->support_links ?? []);
+    }
+
     public function test_empty_list_removes_all_support_links(): void
     {
         $page = Page::factory()->create(['owner_user_id' => $this->owner->id]);
