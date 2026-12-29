@@ -8,6 +8,7 @@ use App\Enums\LegalType;
 use App\Models\Legal;
 use App\Models\Page;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -203,6 +204,8 @@ readonly class LegalService
         }
 
         if ($type->supportsTemplate() && $legal->privacy_config !== null) {
+            // The policy shows the controller from the columns, but a request may name it only in the config.
+            $legal->fill(array_diff_key(Arr::only($data['privacy_config'] ?? [], ['company', 'address', 'email']), $data));
             $this->generate($legal, $this->infrastructureSnapshot());
         }
     }

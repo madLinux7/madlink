@@ -67,6 +67,10 @@ final class LegalToolsTest extends TestCase
         $this->toolResult($this->token, 'save_legal_text', ['id' => $privacy, 'privacy_config' => ['company' => 'New Ltd']]);
         $this->toolResult($this->token, 'save_legal_text', ['id' => $terms, 'name' => 'Our terms']);
         $this->assertSame(['New Ltd', 'info@example.com'], [Legal::query()->findOrFail($privacy)->privacy_config['company'], Legal::query()->findOrFail($privacy)->privacy_config['email']]);
+        foreach (['content_html', 'content_html_en'] as $html) {
+            $this->assertStringContainsString('<strong>New Ltd</strong>', Legal::query()->findOrFail($privacy)->{$html});
+            $this->assertStringContainsString('info@example.com', Legal::query()->findOrFail($privacy)->{$html});
+        }
         $this->assertSame(['Our terms', '# Terms'], [Legal::query()->findOrFail($terms)->name, Legal::query()->findOrFail($terms)->content_markdown]);
 
         $this->toolResult($this->token, 'save_legal_text', ['id' => $terms, 'external_url' => 'https://example.com/terms']);
