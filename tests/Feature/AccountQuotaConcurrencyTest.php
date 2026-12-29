@@ -6,9 +6,12 @@ namespace Tests\Feature;
 
 use App\Models\Page;
 use App\Models\PageAccess;
+use App\Models\TemporaryAsset;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Laravel\Sanctum\Sanctum;
+use Override;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -18,7 +21,7 @@ class AccountQuotaConcurrencyTest extends TestCase
 
     private string $barrier;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,7 +35,7 @@ class AccountQuotaConcurrencyTest extends TestCase
         $this->artisan('migrate', ['--force' => true, '--no-interaction' => true])->assertExitCode(0);
     }
 
-    #[\Override]
+    #[Override]
     protected function tearDown(): void
     {
         DB::disconnect('sqlite');
@@ -50,7 +53,7 @@ class AccountQuotaConcurrencyTest extends TestCase
 
             unlink($path);
         }
-        \Illuminate\Support\Facades\File::deleteDirectory($this->database.'-media');
+        File::deleteDirectory($this->database.'-media');
         parent::tearDown();
     }
 
@@ -109,7 +112,7 @@ class AccountQuotaConcurrencyTest extends TestCase
                 'data.quotas.storage_bytes.reserved',
                 filesize(base_path('tests/Fixtures/background.mp4')),
             );
-        $this->assertSame(1, \App\Models\TemporaryAsset::query()->count());
+        $this->assertSame(1, TemporaryAsset::query()->count());
     }
 
     /** @param list<array{string, string, array<string, mixed>}> $requests */
@@ -123,7 +126,7 @@ class AccountQuotaConcurrencyTest extends TestCase
             config(['database.default' => 'sqlite', 'database.connections.sqlite.url' => null,
                 'database.connections.sqlite.database' => $argv[1], 'database.connections.sqlite.busy_timeout' => 5000,
                 'cache.default' => 'array', 'session.driver' => 'array', 'madlink.quotas.'.$argv[6] => $argv[6] === 'storage_bytes' ? filesize(base_path('tests/Fixtures/background.mp4')) : 1,
-                'filesystems.disks.local.root' => $argv[1].'-media']);
+                'filesystems.disks.local.root' => $argv[1].'-media', 'filesystems.disks.public.root' => $argv[1].'-media']);
             Illuminate\Support\Facades\DB::purge('sqlite');
             Illuminate\Support\Facades\Http::fake();
             $app->instance('request', Illuminate\Http\Request::create('/'));

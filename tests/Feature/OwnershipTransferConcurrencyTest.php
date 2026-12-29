@@ -8,7 +8,9 @@ use App\Models\Media;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Laravel\Sanctum\Sanctum;
+use Override;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -18,7 +20,7 @@ class OwnershipTransferConcurrencyTest extends TestCase
 
     private string $barrier;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,7 +34,7 @@ class OwnershipTransferConcurrencyTest extends TestCase
         $this->artisan('migrate', ['--force' => true, '--no-interaction' => true])->assertExitCode(0);
     }
 
-    #[\Override]
+    #[Override]
     protected function tearDown(): void
     {
         DB::disconnect('sqlite');
@@ -50,6 +52,7 @@ class OwnershipTransferConcurrencyTest extends TestCase
 
             unlink($path);
         }
+        File::deleteDirectory($this->database.'-media');
         parent::tearDown();
     }
 
@@ -135,7 +138,7 @@ class OwnershipTransferConcurrencyTest extends TestCase
             [$admin->id, 'PUT', $url, ['owner_user_id' => $target->id, 'confirmation' => $confirmation]],
             [$source->id, 'PUT', "/api/v1/pages/{$page->slug}", ['title' => 'Saved before transfer']],
         ]);
-        $this->assertTrue(in_array($statuses, [[200, 403], [200, 409]], true), json_encode($statuses));
+        $this->assertTrue(\in_array($statuses, [[200, 403], [200, 409]], true), json_encode($statuses));
         if ($page->fresh()?->owner_user_id === $target->id) {
             $this->assertSame('Before', $page->fresh()?->title);
         }
@@ -149,7 +152,7 @@ class OwnershipTransferConcurrencyTest extends TestCase
             [$admin->id, 'DELETE', "/api/v1/accounts/{$owner->id}", []],
             [$owner->id, 'POST', '/api/v1/pages', ['slug' => 'new-during-deletion']],
         ]);
-        $this->assertTrue(in_array($statuses, [[200, 404], [201, 422]], true), json_encode($statuses));
+        $this->assertTrue(\in_array($statuses, [[200, 404], [201, 422]], true), json_encode($statuses));
         $this->assertSame(
             0,
             DB::table('pages')
@@ -179,7 +182,7 @@ class OwnershipTransferConcurrencyTest extends TestCase
                 ['limits' => ['pages' => ['mode' => 'custom', 'value' => 0]]],
             ],
         ]);
-        $this->assertTrue(in_array($statuses, [[200, 200], [200, 409]], true), json_encode($statuses));
+        $this->assertTrue(\in_array($statuses, [[200, 200], [200, 409]], true), json_encode($statuses));
         $this->assertSame(0, $target->fresh()?->quota_overrides['pages']['value']);
         if ($page->fresh()?->owner_user_id === $target->id) {
             // Existing content survives a later reduction; no transfer can bypass an earlier reduction.
@@ -226,7 +229,8 @@ class OwnershipTransferConcurrencyTest extends TestCase
             $kernel->bootstrap();
             config(['database.default' => 'sqlite', 'database.connections.sqlite.url' => null,
                 'database.connections.sqlite.database' => $argv[1], 'database.connections.sqlite.busy_timeout' => 5000,
-                'cache.default' => 'array', 'session.driver' => 'array']);
+                'cache.default' => 'array', 'session.driver' => 'array',
+                'filesystems.disks.local.root' => $argv[1].'-media', 'filesystems.disks.public.root' => $argv[1].'-media']);
             Illuminate\Support\Facades\DB::purge('sqlite');
             $app->instance('request', Illuminate\Http\Request::create('/'));
             Laravel\Sanctum\Sanctum::actingAs(App\Models\User::findOrFail($argv[2]));
