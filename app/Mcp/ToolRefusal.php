@@ -14,8 +14,8 @@ final class ToolRefusal extends RuntimeException
     {
         return new self(match (true) {
             $response->status === 401 => 'This API token is no longer valid. The user has to create a new one in the dashboard.',
-            $response->status === 403 => self::sentences("Not allowed. This needs {$right->value}.", \in_array($response->message, ['Forbidden.', 'This action is unauthorized.'], true) ? '' : $response->message),
-            $response->status === 404 => self::sentences($response->message, 'Check the address or ID with the tool that lists it. Pages are in get_overview.'),
+            $response->status === 403 => 'Not allowed. '.(\in_array($response->message, ['Forbidden.', 'This action is unauthorized.'], true) ? "This needs {$right->value}." : $response->message),
+            $response->status === 404 => self::sentences(str_starts_with($response->message, 'No query results for model') ? 'Not found.' : $response->message, 'Check the address or ID with the tool that lists it. Pages are in get_overview.'),
             $response->status === 429 => 'Too many requests. Try again in '.($response->retryAfter ?? 60).' seconds.',
             isset($response->errors['conflicting_domains']) => self::outdated($response->errors['conflicting_domains']),
             $response->status === 409, $response->status === 422 => self::sentences(

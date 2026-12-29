@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Enums\GlobalSetting;
+use App\Mcp\ToolRefusal;
 use App\Mcp\ToolRight;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -44,6 +45,10 @@ final class UpdateInstanceSettingsTool extends MadlinkTool
     #[Override]
     protected function run(array $input): array
     {
+        if ($input === []) {
+            throw new ToolRefusal('Nothing to change: name at least one value.');
+        }
+
         return $this->rest('PUT', 'settings/global', $input);
     }
 }

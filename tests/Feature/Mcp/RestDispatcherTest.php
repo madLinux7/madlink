@@ -9,7 +9,9 @@ use App\Mcp\RestDispatcher;
 use App\Mcp\RestResponse;
 use App\Models\Page;
 use App\Models\User;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -19,6 +21,21 @@ use Tests\TestCase;
 final class RestDispatcherTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_a_read_does_not_fall_back_to_the_body_of_the_outer_request(): void
+    {
+        $source = null;
+        $this->mock(Kernel::class)->shouldReceive('handle')->once()->andReturnUsing(function (Request $request) use (&$source): Response {
+            $source = stream_get_meta_data($request->getContent(true))['uri'];
+
+            return new Response;
+        });
+
+        app(RestDispatcher::class)->send('GET', 'pages');
+
+        // Without a body of its own the request reads php://input, which PHPUnit leaves empty and a server fills.
+        $this->assertSame('php://temp', $source);
+    }
 
     public function test_the_outer_request_is_restored_after_success_and_refusal(): void
     {

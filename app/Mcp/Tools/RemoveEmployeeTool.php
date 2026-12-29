@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Override;
 
 #[Name('remove_employee')]
-#[Description('Deletes the user account of an employee for good. To block the sign-in only, use update_employee with is_active.')]
+#[Description('Deletes the user account of an employee of the own account for good. For other accounts use delete_account. To block the sign-in only, use update_employee with is_active.')]
 #[IsDestructive]
 #[IsOpenWorld(false)]
 final class RemoveEmployeeTool extends MadlinkTool

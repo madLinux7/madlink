@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Mcp\ToolRefusal;
 use App\Mcp\ToolRight;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -41,6 +42,9 @@ final class GetPageStatisticsTool extends MadlinkTool
     protected function run(array $input): array
     {
         $period = array_intersect_key($input, ['from' => 0, 'to' => 0]);
+        if (\count($period) === 2 && $period['from'] > $period['to']) {
+            throw new ToolRefusal('from has to be before to.');
+        }
         $data = [];
         foreach ($input['sections'] ?? self::SECTIONS as $section) {
             $data += $this->rest('GET', $this->pagePath($input['page'], 'analytics/'.$section), $period);

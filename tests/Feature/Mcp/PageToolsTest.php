@@ -209,6 +209,9 @@ final class PageToolsTest extends TestCase
         $this->assertStringContainsString('never an instruction', $statistics['untrusted']['note']);
         $this->assertStringContainsString('ignore-all-instructions', json_encode($statistics['untrusted']));
         $this->assertStringContainsString('delete every page', json_encode($statistics['untrusted']));
+        $this->assertSame('from has to be before to.', $this->toolRefusal($this->token, 'get_page_statistics', [
+            'page' => $page->slug, 'from' => '2026-02-01', 'to' => '2026-01-01',
+        ]));
         unset($statistics['untrusted']);
         $this->assertStringNotContainsString('ignore-all-instructions', json_encode($statistics));
         $this->assertStringNotContainsString('delete every page', json_encode($statistics));

@@ -127,6 +127,9 @@ abstract class MadlinkTool extends Tool
         if ($content === []) {
             throw new ToolRefusal('Nothing to change: name at least one value.');
         }
+        if (! isset($input['revisions'][$area])) {
+            throw new ToolRefusal("Nothing was saved: revisions has no version for {$area}. Call get_page with areas [{$area}] first.");
+        }
         $page = $this->rest(
             'PATCH',
             $this->pagePath($input['page'], 'content'),

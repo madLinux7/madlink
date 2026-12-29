@@ -78,7 +78,8 @@ final readonly class RestDispatcher
                 ...array_intersect_key($outer->server->all(), array_flip(self::FORWARDED_SERVER_KEYS)),
                 'CONTENT_TYPE' => 'application/json',
             ],
-            content: $isRead ? null : json_encode((object) $data, JSON_THROW_ON_ERROR),
+            // Without a body of its own the inner request would read the one of the MCP call.
+            content: $isRead ? '' : json_encode((object) $data, JSON_THROW_ON_ERROR),
         );
         $inner->headers->set('Authorization', $outer->headers->get('Authorization'));
         $inner->headers->add($headers);

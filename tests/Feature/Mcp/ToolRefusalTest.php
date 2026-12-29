@@ -57,7 +57,10 @@ final class ToolRefusalTest extends TestCase
 
     public function test_unknown_page_points_to_the_overview(): void
     {
-        $this->assertStringContainsString('get_overview', $this->toolRefusal($this->token, 'get_page', ['page' => 'unknown']));
+        $this->assertSame(
+            "Not found.\nCheck the address or ID with the tool that lists it. Pages are in get_overview.",
+            $this->toolRefusal($this->token, 'get_page', ['page' => 'unknown']),
+        );
     }
 
     public function test_outdated_version_names_the_area_and_the_tool_to_read_it_with(): void
@@ -69,6 +72,26 @@ final class ToolRefusalTest extends TestCase
         ]);
 
         $this->assertStringContainsString('Call get_page with areas [profile]', $refusal);
+    }
+
+    public function test_change_without_the_version_of_its_area_names_the_tool_to_read_it_with(): void
+    {
+        $read = $this->toolResult($this->token, 'get_page', ['page' => $this->page->slug]);
+
+        $refusal = $this->toolRefusal($this->token, 'create_links', [
+            'page' => $this->page->slug, 'revisions' => $read['revisions'], 'links' => [['title' => 'A', 'url' => 'https://example.com']],
+        ]);
+
+        $this->assertStringContainsString('Call get_page with areas [links] first', $refusal);
+    }
+
+    public function test_reason_for_a_refusal_is_not_covered_by_the_name_of_a_right(): void
+    {
+        $token = $this->plainToken($this->tokenFor(User::factory()->superadmin()->create()));
+
+        $this->assertSame('Not allowed. Central legal text management is disabled.', $this->toolRefusal($token, 'update_legal_infrastructure', [
+            'revision' => 0, 'categories' => ['mail' => ['status' => 'not_used']],
+        ]));
     }
 
     public function test_invalid_link_is_named_by_its_title(): void
